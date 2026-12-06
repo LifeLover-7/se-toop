@@ -1,7 +1,7 @@
 extends Node2D
 ## سه‌توپ — بازی آرکید دونفره با Godot 4.7
 
-enum GameState { MENU, TURN_SETUP, WAITING_FOR_INPUT, BALLS_MOVING, TRANSITION, MATCH_OVER }
+enum GameState { MENU, TURN_SETUP, WAITING_FOR_INPUT, BALLS_MOVING, TRANSITION, MATCH_OVER, PAUSED }
 enum ShotKind { NONE, PASS, GOAL, FOUL }
 
 # ---------------------------------------------------------------- پیکربندی
@@ -42,6 +42,7 @@ const USER_SETTINGS_PATH := "user://se_toop_settings.cfg"
 
 # ---------------------------------------------------------------- وضعیت
 var state: GameState = GameState.WAITING_FOR_INPUT
+var state_before_pause: GameState = GameState.WAITING_FOR_INPUT
 var balls: Array[RigidBody2D] = []
 var ball_visuals: Array[Node2D] = []
 var ball_crease_lines: Array[Line2D] = []
@@ -81,6 +82,7 @@ var tournament_round := 1
 var tournament_remaining: Array[String] = []
 var tournament_opponent := ""
 var tournament_champion := ""
+var tournament_log: Array[String] = []
 var vs_ai := false
 var ai_difficulty := 2
 var ai_turn_pending := false
@@ -88,6 +90,24 @@ var selected_net_style := 0
 var music_style := 0
 var music_frame := 0
 var selected_menu_page := 0
+var daily_challenge := false
+var practice_mode := false
+var practice_pass_done := false
+var practice_gate_done := false
+var theme_cycle_button: Button
+var theme_index := 0
+var daily_seed := 0
+var daily_challenge_date := ""
+var settings_daily_won_date := ""
+var tutorial_step := 0
+var match_recorded := false
+var stats := {"matches": 0, "wins": 0, "goals": 0, "pro_goals": 0, "cups": 0, "daily_wins": 0}
+var unlocked_achievements: Array[String] = []
+var haptics_enabled := true
+var reduced_motion := false
+var colorblind_palette := false
+var music_volume := 0.45
+var sfx_volume := 0.75
 
 # ---------------------------------------------------------------- نودها
 var main_camera: Camera2D
@@ -142,6 +162,12 @@ var tutorial_title: Label
 var tutorial_text: Label
 var tutorial_guide_demo: Label
 var tutorial_continue_button: Button
+var pause_overlay: ColorRect
+var pause_panel: Panel
+var pause_title: Label
+var bracket_label: Label
+var pause_resume_button: Button
+var pause_menu_button: Button
 var victory_overlay: ColorRect
 var victory_panel: Panel
 var victory_cup: Label
@@ -160,6 +186,18 @@ var vs_ai_button: Button
 var ai_difficulty_button: Button
 var net_style_button: Button
 var music_style_button: Button
+var haptics_button: Button
+var reduced_motion_button: Button
+var colorblind_button: Button
+var daily_challenge_button: Button
+var quick_game_button: Button
+var progress_label: Label
+var achievement_label: Label
+var music_volume_label: Label
+var sfx_volume_label: Label
+var tutorial_step_label: Label
+var music_volume_slider: HSlider
+var sfx_volume_slider: HSlider
 var menu_tab_buttons: Array[Button] = []
 var menu_title: Label
 var menu_hint: Label
@@ -240,7 +278,8 @@ func _setup_font() -> void:
 		p2_score_value, turn_info_label, status_label, banner_label, toast_label,
 		menu_kicker, menu_title, menu_hint, menu_emblem, move_count_label,
 		score_target_label, tutorial_title, tutorial_text, tutorial_guide_demo,
-		victory_cup, victory_title, victory_summary]
+		victory_cup, victory_title, victory_summary, progress_label, achievement_label,
+		music_volume_label, sfx_volume_label, pause_title, bracket_label]
 	for lbl in labels:
 		if lbl != null:
 			lbl.add_theme_font_override("font", sys_font)
@@ -269,6 +308,10 @@ func _setup_font() -> void:
 	tutorial_continue_button.add_theme_font_override("font", sys_font)
 	victory_replay_button.add_theme_font_override("font", sys_font)
 	victory_menu_button.add_theme_font_override("font", sys_font)
+	for button in [haptics_button, reduced_motion_button, colorblind_button, theme_cycle_button,
+			daily_challenge_button, quick_game_button, pause_resume_button, pause_menu_button]:
+		if button != null:
+			button.add_theme_font_override("font", sys_font)
 
 func _setup_audio() -> void:
 	audio_out = AudioStreamPlayer.new()
@@ -290,7 +333,7 @@ func _setup_audio() -> void:
 	music_generator.mix_rate = MIX_RATE
 	music_generator.buffer_length = 0.45
 	music_player.stream = music_generator
-	music_player.volume_db = -17.0
+	music_player.volume_db = linear_to_db(maxf(music_volume, 0.001))
 	add_child(music_player)
 	_update_music_mix()
 
@@ -337,7 +380,7 @@ func _play_sfx(freq_start: float, freq_end: float, duration: float,
 	gen.mix_rate = MIX_RATE
 	gen.buffer_length = maxf(duration + 0.05, 0.10)
 	audio_sfx.stream = gen
-	audio_sfx.volume_db = volume_db
+	audio_sfx.volume_db = volume_db + linear_to_db(maxf(sfx_volume, 0.001))
 	audio_sfx.play()
 	var playback := audio_sfx.get_stream_playback() as AudioStreamGeneratorPlayback
 	if playback == null:
@@ -499,6 +542,7 @@ func _update_surface_visuals() -> void:
 				var px := x + fposmod(i * 19.0, w - 4.0)
 				var py := y + fposmod(i * 103.0, h - 2.0)
 				_set_surface_pattern(i, Vector2(px, py), Vector2(2, 20), Color(0.88, 0.93, 0.87, 0.095))
+	_apply_visual_theme()
 
 func _add_futsal_line(points: PackedVector2Array) -> void:
 	var line := Line2D.new()
@@ -709,7 +753,7 @@ func _set_gate(open: bool, instant: bool = false) -> void:
 	if gate_tween != null and gate_tween.is_valid():
 		gate_tween.kill()
 
-	if instant:
+	if instant or reduced_motion:
 		gate_left.position.x = left_x
 		gate_right.position.x = right_x
 		return
@@ -720,6 +764,9 @@ func _set_gate(open: bool, instant: bool = false) -> void:
 	gate_tween.tween_property(gate_right, "position:x", right_x, 0.34)
 
 	if open and changed:
+		if practice_mode:
+			practice_gate_done = true
+			status_label.text = "تمرین ۳/۳ · مسیر باز شد؛ توپ را به دروازه بفرست!"
 		if gate_particles != null:
 			gate_particles.restart()
 		_play_sfx(420.0, 880.0, 0.20)
@@ -802,6 +849,7 @@ func _build_hud() -> void:
 	hud_root.name = "HudRoot"
 	hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.process_mode = Node.PROCESS_MODE_ALWAYS
 	hud.add_child(hud_root)
 
 	top_bar = ColorRect.new()
@@ -849,7 +897,7 @@ func _build_hud() -> void:
 	goal_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.add_child(goal_meter)
 
-	menu_button = _new_button(hud_root, "منو  ☰")
+	menu_button = _new_button(hud_root, "توقف Ⅱ")
 	_style_button(menu_button, Color(0.30, 0.22, 0.13, 1.0))
 	menu_button.pressed.connect(_on_menu_pressed)
 
@@ -914,7 +962,7 @@ func _build_hud() -> void:
 	menu_accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_panel.add_child(menu_accent)
 	menu_tab_buttons.clear()
-	var menu_tab_names := ["مسابقه", "جام", "زمین و صدا"]
+	var menu_tab_names := ["مسابقه", "جام", "زمین و صدا", "رکوردها"]
 	for tab_index in range(menu_tab_names.size()):
 		var tab := _new_button(menu_panel, menu_tab_names[tab_index])
 		tab.pressed.connect(_set_menu_tab.bind(tab_index))
@@ -945,6 +993,42 @@ func _build_hud() -> void:
 	net_style_button.pressed.connect(_cycle_net_style)
 	music_style_button = _new_button(menu_panel, "موسیقی زمینه: خاموش")
 	music_style_button.pressed.connect(_cycle_music_style)
+	haptics_button = _new_button(menu_panel, "لرزش: روشن")
+	haptics_button.pressed.connect(_toggle_haptics)
+	reduced_motion_button = _new_button(menu_panel, "کاهش حرکت: خاموش")
+	reduced_motion_button.pressed.connect(_toggle_reduced_motion)
+	colorblind_button = _new_button(menu_panel, "رنگ‌بندی دسترس‌پذیر: خاموش")
+	colorblind_button.pressed.connect(_toggle_colorblind_palette)
+	theme_cycle_button = _new_button(menu_panel, "پوستهٔ میز: چوب کلاسیک")
+	theme_cycle_button.pressed.connect(_cycle_visual_theme)
+	music_volume_slider = HSlider.new()
+	music_volume_slider.min_value = 0.0
+	music_volume_slider.max_value = 1.0
+	music_volume_slider.step = 0.05
+	music_volume_slider.value = music_volume
+	music_volume_slider.value_changed.connect(_on_music_volume_changed)
+	music_volume_slider.mouse_filter = Control.MOUSE_FILTER_STOP
+	menu_panel.add_child(music_volume_slider)
+	music_volume_label = _label(menu_panel, Vector2.ZERO, 16, Color(0.86, 0.82, 0.74))
+	music_volume_label.text = "صدای موسیقی"
+	sfx_volume_slider = HSlider.new()
+	sfx_volume_slider.min_value = 0.0
+	sfx_volume_slider.max_value = 1.0
+	sfx_volume_slider.step = 0.05
+	sfx_volume_slider.value = sfx_volume
+	sfx_volume_slider.value_changed.connect(_on_sfx_volume_changed)
+	sfx_volume_slider.mouse_filter = Control.MOUSE_FILTER_STOP
+	menu_panel.add_child(sfx_volume_slider)
+	sfx_volume_label = _label(menu_panel, Vector2.ZERO, 16, Color(0.86, 0.82, 0.74))
+	sfx_volume_label.text = "صدای افکت‌ها"
+	progress_label = _label(menu_panel, Vector2.ZERO, 20, Color(0.95, 0.91, 0.84))
+	progress_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	progress_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	achievement_label = _label(menu_panel, Vector2.ZERO, 19, Color(1.0, 0.84, 0.49))
+	achievement_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	achievement_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	daily_challenge_button = _new_button(menu_panel, "چالش روزانه")
+	daily_challenge_button.pressed.connect(_start_daily_challenge)
 	tournament_kind_button = _new_button(menu_panel, "جام ملت‌ها · لمس برای انتخاب جام باشگاه‌ها")
 	tournament_kind_button.pressed.connect(_cycle_tournament_kind)
 	tournament_size_button = _new_button(menu_panel, "تعداد تیم‌ها: ۴")
@@ -955,8 +1039,11 @@ func _build_hud() -> void:
 	tournament_team2_button.pressed.connect(_cycle_tournament_team.bind(1))
 	tournament_start_button = _new_button(menu_panel, "🏆 شروع جام حذفی دونفره · بهترین از ۳ بازی")
 	tournament_start_button.pressed.connect(_on_tournament_start_pressed)
-	start_game_button = _new_button(menu_panel, "شروع بازی")
+	start_game_button = _new_button(menu_panel, "شروع بازی با تنظیمات")
+	quick_game_button = _new_button(menu_panel, "بازی سریع · دو گل، سه حرکت")
+	quick_game_button.pressed.connect(_on_quick_game_pressed)
 	_style_button(start_game_button, Color(0.43, 0.25, 0.10, 1.0))
+	_style_button(quick_game_button, Color(0.16, 0.27, 0.31, 1.0))
 	_style_button(professional_button, Color(0.48, 0.30, 0.11, 1.0))
 	_style_button(surface_cycle_button, Color(0.14, 0.18, 0.18, 1.0))
 	_style_button(net_style_button, Color(0.15, 0.22, 0.24, 1.0))
@@ -1011,6 +1098,7 @@ func _build_hud() -> void:
 	_style_button(tutorial_continue_button, Color(0.43, 0.25, 0.10, 1.0))
 	tutorial_continue_button.pressed.connect(_on_tutorial_continue_pressed)
 	_build_victory_overlay()
+	_build_pause_overlay()
 	_set_menu_tab(0)
 	_refresh_tournament_menu()
 
@@ -1039,6 +1127,32 @@ func _build_victory_overlay() -> void:
 	_style_button(victory_menu_button, Color(0.16, 0.18, 0.20, 1.0))
 	victory_replay_button.pressed.connect(_on_victory_replay_pressed)
 	victory_menu_button.pressed.connect(_show_main_menu)
+
+func _build_pause_overlay() -> void:
+	pause_overlay = ColorRect.new()
+	pause_overlay.color = Color(0.01, 0.02, 0.03, 0.84)
+	pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	pause_overlay.visible = false
+	pause_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud_root.add_child(pause_overlay)
+	pause_panel = Panel.new()
+	pause_panel.add_theme_stylebox_override("panel", _panel_style(
+		Color(0.065, 0.08, 0.095, 0.99), Color(0.88, 0.70, 0.40, 0.9), 28))
+	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_overlay.add_child(pause_panel)
+	pause_title = _label(pause_panel, Vector2.ZERO, 38, Color(1.0, 0.83, 0.48))
+	pause_title.text = "بازی متوقف شد"
+	pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bracket_label = _label(pause_panel, Vector2.ZERO, 18, Color(0.90, 0.92, 0.92))
+	bracket_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bracket_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	bracket_label.text = "جدول جام پس از شروع رقابت اینجا نمایش داده می‌شود."
+	pause_resume_button = _new_button(pause_panel, "ادامهٔ بازی")
+	pause_resume_button.pressed.connect(_resume_game)
+	pause_menu_button = _new_button(pause_panel, "بازگشت به منو")
+	pause_menu_button.pressed.connect(_leave_match_for_menu)
+	_style_button(pause_resume_button, Color(0.14, 0.37, 0.32, 1.0))
+	_style_button(pause_menu_button, Color(0.24, 0.16, 0.13, 1.0))
 
 func _label(parent: Control, initial_position: Vector2, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -1154,6 +1268,7 @@ func _layout_hud(view_size: Vector2, landscape: bool) -> void:
 	menu_button.add_theme_font_size_override("font_size", roundi(20 * scale_ui))
 	_layout_menu(view_size, landscape)
 	_layout_victory(view_size)
+	_layout_pause(view_size)
 
 func _layout_victory(view_size: Vector2) -> void:
 	if victory_overlay == null:
@@ -1181,6 +1296,28 @@ func _layout_victory(view_size: Vector2) -> void:
 	victory_replay_button.add_theme_font_size_override("font_size", roundi(22 * ui_scale))
 	victory_menu_button.add_theme_font_size_override("font_size", roundi(22 * ui_scale))
 
+func _layout_pause(view_size: Vector2) -> void:
+	if pause_overlay == null:
+		return
+	pause_overlay.position = Vector2.ZERO
+	pause_overlay.size = view_size
+	var ui_scale := minf(minf(view_size.x / 720.0, view_size.y / 660.0), 1.0)
+	var panel_size := Vector2(620, 620) * ui_scale
+	pause_panel.position = (view_size - panel_size) * 0.5
+	pause_panel.size = panel_size
+	pause_title.position = Vector2(30, 20) * ui_scale
+	pause_title.size = Vector2(560, 66) * ui_scale
+	pause_title.add_theme_font_size_override("font_size", roundi(34 * ui_scale))
+	pause_resume_button.position = Vector2(48, 96) * ui_scale
+	pause_resume_button.size = Vector2(524, 66) * ui_scale
+	pause_menu_button.position = Vector2(48, 174) * ui_scale
+	pause_menu_button.size = Vector2(524, 64) * ui_scale
+	bracket_label.position = Vector2(42, 260) * ui_scale
+	bracket_label.size = Vector2(536, 330) * ui_scale
+	bracket_label.add_theme_font_size_override("font_size", roundi(18 * ui_scale))
+	pause_resume_button.add_theme_font_size_override("font_size", roundi(23 * ui_scale))
+	pause_menu_button.add_theme_font_size_override("font_size", roundi(22 * ui_scale))
+
 func _layout_menu(view_size: Vector2, _landscape: bool) -> void:
 	menu_overlay.position = Vector2.ZERO
 	menu_overlay.size = view_size
@@ -1197,11 +1334,12 @@ func _layout_menu(view_size: Vector2, _landscape: bool) -> void:
 	_layout_label(menu_emblem, _scaled_rect(Rect2(Vector2(36, 142), Vector2(panel_ref.x - 72, 46)), panel_scale), roundi(32 * panel_scale))
 	menu_accent.position = Vector2(72, 198) * panel_scale
 	menu_accent.size = Vector2(panel_ref.x - 144, 2) * panel_scale
-	var tab_width := (panel_ref.x - 176) / 3.0
+	var tab_gap := 8.0
+	var tab_width := (panel_ref.x - 144.0 - 3.0 * tab_gap) / 4.0
 	for i in range(menu_tab_buttons.size()):
-		menu_tab_buttons[i].position = Vector2(72 + i * (tab_width + 16), 212) * panel_scale
+		menu_tab_buttons[i].position = Vector2(72 + i * (tab_width + tab_gap), 212) * panel_scale
 		menu_tab_buttons[i].size = Vector2(tab_width, 48) * panel_scale
-		menu_tab_buttons[i].add_theme_font_size_override("font_size", roundi(17 * panel_scale))
+		menu_tab_buttons[i].add_theme_font_size_override("font_size", roundi(15 * panel_scale))
 	menu_row_panels[0].position = Vector2(76, 274) * panel_scale
 	menu_row_panels[0].size = Vector2(panel_ref.x - 152, 58) * panel_scale
 	menu_row_panels[1].position = Vector2(76, 342) * panel_scale
@@ -1221,10 +1359,28 @@ func _layout_menu(view_size: Vector2, _landscape: bool) -> void:
 	_layout_label(vs_ai_button, _scaled_rect(Rect2(Vector2(86, 414), Vector2(panel_ref.x - 172, 54)), panel_scale), roundi(18 * panel_scale))
 	_layout_label(ai_difficulty_button, _scaled_rect(Rect2(Vector2(86, 476), Vector2(panel_ref.x - 172, 54)), panel_scale), roundi(18 * panel_scale))
 	_layout_label(professional_button, _scaled_rect(Rect2(Vector2(86, 544), Vector2(panel_ref.x - 172, 62)), panel_scale), roundi(19 * panel_scale))
-	_layout_label(start_game_button, _scaled_rect(Rect2(Vector2(72, 626), Vector2(panel_ref.x - 144, 70)), panel_scale), roundi(24 * panel_scale))
-	_layout_label(surface_cycle_button, _scaled_rect(Rect2(Vector2(86, 280), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(18 * panel_scale))
-	_layout_label(net_style_button, _scaled_rect(Rect2(Vector2(86, 348), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(18 * panel_scale))
-	_layout_label(music_style_button, _scaled_rect(Rect2(Vector2(86, 416), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(18 * panel_scale))
+	_layout_label(start_game_button, _scaled_rect(Rect2(Vector2(72, 626), Vector2(panel_ref.x - 144, 62)), panel_scale), roundi(22 * panel_scale))
+	_layout_label(quick_game_button, _scaled_rect(Rect2(Vector2(86, 698), Vector2(panel_ref.x - 172, 54)), panel_scale), roundi(18 * panel_scale))
+	_layout_label(surface_cycle_button, _scaled_rect(Rect2(Vector2(86, 258), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(17 * panel_scale))
+	_layout_label(net_style_button, _scaled_rect(Rect2(Vector2(86, 314), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(17 * panel_scale))
+	_layout_label(music_style_button, _scaled_rect(Rect2(Vector2(86, 370), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(17 * panel_scale))
+	music_volume_label.position = Vector2(96, 428) * panel_scale
+	music_volume_label.size = Vector2(panel_ref.x - 192, 24) * panel_scale
+	music_volume_label.add_theme_font_size_override("font_size", roundi(15 * panel_scale))
+	music_volume_slider.position = Vector2(96, 450) * panel_scale
+	music_volume_slider.size = Vector2(panel_ref.x - 192, 24) * panel_scale
+	sfx_volume_label.position = Vector2(96, 480) * panel_scale
+	sfx_volume_label.size = Vector2(panel_ref.x - 192, 24) * panel_scale
+	sfx_volume_label.add_theme_font_size_override("font_size", roundi(15 * panel_scale))
+	sfx_volume_slider.position = Vector2(96, 502) * panel_scale
+	sfx_volume_slider.size = Vector2(panel_ref.x - 192, 24) * panel_scale
+	_layout_label(haptics_button, _scaled_rect(Rect2(Vector2(86, 532), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(16 * panel_scale))
+	_layout_label(reduced_motion_button, _scaled_rect(Rect2(Vector2(86, 586), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(16 * panel_scale))
+	_layout_label(colorblind_button, _scaled_rect(Rect2(Vector2(86, 640), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(16 * panel_scale))
+	_layout_label(theme_cycle_button, _scaled_rect(Rect2(Vector2(86, 694), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(16 * panel_scale))
+	_layout_label(progress_label, _scaled_rect(Rect2(Vector2(72, 278), Vector2(panel_ref.x - 144, 180)), panel_scale), roundi(21 * panel_scale))
+	_layout_label(achievement_label, _scaled_rect(Rect2(Vector2(72, 470), Vector2(panel_ref.x - 144, 200)), panel_scale), roundi(20 * panel_scale))
+	_layout_label(daily_challenge_button, _scaled_rect(Rect2(Vector2(86, 692), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(17 * panel_scale))
 	_layout_label(tournament_kind_button, _scaled_rect(Rect2(Vector2(86, 280), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(18 * panel_scale))
 	_layout_label(tournament_size_button, _scaled_rect(Rect2(Vector2(86, 348), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(18 * panel_scale))
 	var team_gap := 12.0
@@ -1291,6 +1447,20 @@ func _load_winning_score() -> void:
 		music_style = clampi(settings.get_value("game", "music_style", 0), 0, 2)
 		vs_ai = settings.get_value("game", "vs_ai", false)
 		ai_difficulty = clampi(settings.get_value("game", "ai_difficulty", 2), 1, 3)
+		settings_daily_won_date = settings.get_value("progress", "daily_won_date", "")
+		theme_index = clampi(settings.get_value("accessibility", "theme", 0), 0, 3)
+		haptics_enabled = settings.get_value("accessibility", "haptics", true)
+		reduced_motion = settings.get_value("accessibility", "reduced_motion", false)
+		colorblind_palette = settings.get_value("accessibility", "colorblind", false)
+		music_volume = clampf(settings.get_value("audio", "music_volume", 0.45), 0.0, 1.0)
+		sfx_volume = clampf(settings.get_value("audio", "sfx_volume", 0.75), 0.0, 1.0)
+		var saved_stats: Dictionary = settings.get_value("progress", "stats", {})
+		for key in stats:
+			stats[key] = int(saved_stats.get(key, stats[key]))
+		var saved_achievements: Array = settings.get_value("progress", "achievements", [])
+		unlocked_achievements.clear()
+		for achievement in saved_achievements:
+			unlocked_achievements.append(str(achievement))
 
 func _save_winning_score() -> void:
 	var settings := ConfigFile.new()
@@ -1304,6 +1474,15 @@ func _save_winning_score() -> void:
 	settings.set_value("game", "music_style", music_style)
 	settings.set_value("game", "vs_ai", vs_ai)
 	settings.set_value("game", "ai_difficulty", ai_difficulty)
+	settings.set_value("audio", "music_volume", music_volume)
+	settings.set_value("audio", "sfx_volume", sfx_volume)
+	settings.set_value("accessibility", "haptics", haptics_enabled)
+	settings.set_value("accessibility", "reduced_motion", reduced_motion)
+	settings.set_value("accessibility", "colorblind", colorblind_palette)
+	settings.set_value("accessibility", "theme", theme_index)
+	settings.set_value("progress", "stats", stats)
+	settings.set_value("progress", "achievements", unlocked_achievements)
+	settings.set_value("progress", "daily_won_date", settings_daily_won_date)
 	settings.save(USER_SETTINGS_PATH)
 
 func _tournament_team_pool() -> Array:
@@ -1328,6 +1507,8 @@ func _team_color_for_name(team_name: String) -> Color:
 
 func _player_team_color(player_idx: int) -> Color:
 	if not tournament_mode:
+		if colorblind_palette:
+			return Color("#0072B2") if player_idx == 1 else Color("#E69F00")
 		return Color("#3799d0") if player_idx == 1 else Color("#d95560")
 	return _team_color_for_name(_player_display_name(player_idx))
 
@@ -1355,9 +1536,10 @@ func _refresh_tournament_menu() -> void:
 	tournament_team1_button.text = "تیم شما · %s" % teams[tournament_team_indices[0]]
 	tournament_team2_button.text = "حریف آغازین · %s" % teams[tournament_team_indices[1]]
 	tournament_start_button.text = "🏆 شروع جام حذفی · %s تیم · بهترین از ۳" % _fa(tournament_size)
+	_refresh_progress_ui()
 
 func _set_menu_tab(page: int) -> void:
-	selected_menu_page = clampi(page, 0, 2)
+	selected_menu_page = clampi(page, 0, 3)
 	for i in range(menu_tab_buttons.size()):
 		if i == selected_menu_page:
 			_style_button(menu_tab_buttons[i], Color(0.45, 0.30, 0.13, 1.0))
@@ -1366,17 +1548,22 @@ func _set_menu_tab(page: int) -> void:
 	var play_visible := selected_menu_page == 0
 	var cup_visible := selected_menu_page == 1
 	var arena_visible := selected_menu_page == 2
+	var stats_visible := selected_menu_page == 3
 	for row in menu_row_panels:
 		row.visible = play_visible
 	for control in [move_count_label, moves_down_button, moves_up_button, score_target_label,
 			score_down_button, score_up_button, vs_ai_button, ai_difficulty_button,
-			professional_button, start_game_button]:
+			professional_button, start_game_button, quick_game_button]:
 		control.visible = play_visible
 	for control in [tournament_kind_button, tournament_size_button, tournament_team1_button,
 			tournament_team2_button, tournament_start_button]:
 		control.visible = cup_visible
-	for control in [surface_cycle_button, net_style_button, music_style_button]:
+	for control in [surface_cycle_button, net_style_button, music_style_button,
+			music_volume_slider, music_volume_label, sfx_volume_slider, sfx_volume_label,
+			haptics_button, reduced_motion_button, colorblind_button, theme_cycle_button]:
 		control.visible = arena_visible
+	for control in [progress_label, achievement_label, daily_challenge_button]:
+		control.visible = stats_visible
 
 func _toggle_ai_mode() -> void:
 	vs_ai = not vs_ai
@@ -1430,6 +1617,8 @@ func _cycle_tournament_team(player_idx: int) -> void:
 	_refresh_tournament_menu()
 
 func _on_tournament_start_pressed() -> void:
+	practice_mode = false
+	daily_challenge = false
 	professional_mode = false
 	vs_ai = true
 	tournament_mode = true
@@ -1437,6 +1626,7 @@ func _on_tournament_start_pressed() -> void:
 	tournament_match = 1
 	tournament_round = 1
 	tournament_champion = ""
+	tournament_log = ["شروع جام · %s تیم" % _fa(tournament_size)]
 	var pool := _tournament_team_pool()
 	var entrants: Array[String] = []
 	entrants.append(str(pool[tournament_team_indices[0]]))
@@ -1450,6 +1640,10 @@ func _on_tournament_start_pressed() -> void:
 		entrants.append(str(remaining_pool.pop_back()))
 	tournament_remaining = entrants
 	tournament_opponent = tournament_remaining[1]
+	tournament_log.append("دور %s: %s در برابر %s" % [
+		_fa(tournament_round), tournament_remaining[0], tournament_opponent
+	])
+	_refresh_tournament_bracket()
 	_save_winning_score()
 	_launch_configured_game()
 
@@ -1475,12 +1669,173 @@ func _change_configured_moves(amount: int) -> void:
 		_minimum_configured_moves(), MAX_MOVES_PER_TURN)
 	_update_move_count_label()
 
+func _toggle_haptics() -> void:
+	haptics_enabled = not haptics_enabled
+	_refresh_tournament_menu()
+	_save_winning_score()
+
+func _toggle_reduced_motion() -> void:
+	reduced_motion = not reduced_motion
+	_refresh_tournament_menu()
+	_save_winning_score()
+
+func _toggle_colorblind_palette() -> void:
+	colorblind_palette = not colorblind_palette
+	_refresh_tournament_menu()
+	_save_winning_score()
+	if state != GameState.MENU and state != GameState.MATCH_OVER:
+		_start_turn(current_player)
+
+func _on_music_volume_changed(value: float) -> void:
+	music_volume = clampf(value, 0.0, 1.0)
+	music_player.volume_db = linear_to_db(maxf(music_volume, 0.001))
+	music_volume_label.text = "صدای موسیقی · %s٪" % _fa(roundi(music_volume * 100.0))
+	_save_winning_score()
+
+func _on_sfx_volume_changed(value: float) -> void:
+	sfx_volume = clampf(value, 0.0, 1.0)
+	sfx_volume_label.text = "صدای افکت‌ها · %s٪" % _fa(roundi(sfx_volume * 100.0))
+	_save_winning_score()
+
+func _cycle_visual_theme() -> void:
+	var goals := int(stats["goals"])
+	var unlocked := [0]
+	if goals >= 5:
+		unlocked.append(1)
+	if goals >= 15:
+		unlocked.append(2)
+	if goals >= 30:
+		unlocked.append(3)
+	theme_index = unlocked[(unlocked.find(theme_index) + 1) % unlocked.size()]
+	var names := ["چوب کلاسیک", "اقیانوس", "زمرد", "شب نئون"]
+	theme_cycle_button.text = "پوستهٔ میز: %s · %s" % [names[theme_index], _fa(goals)]
+	_apply_visual_theme()
+	_save_winning_score()
+
+func _apply_visual_theme() -> void:
+	if table_surface == null or selected_surface != 3:
+		return
+	var palettes := [Color("#764d2b"), Color("#164b63"), Color("#20533b"), Color("#302650")]
+	table_surface.color = palettes[clampi(theme_index, 0, palettes.size() - 1)]
+
+func _current_date_key() -> String:
+	var date := Time.get_date_dict_from_system()
+	return "%04d-%02d-%02d" % [date.year, date.month, date.day]
+
+func _start_daily_challenge() -> void:
+	practice_mode = false
+	daily_challenge = true
+	daily_challenge_date = _current_date_key()
+	daily_seed = absi(daily_challenge_date.hash())
+	seed(daily_seed)
+	tournament_mode = false
+	professional_mode = false
+	vs_ai = true
+	winning_score = 1
+	configured_moves = 2 + daily_seed % 3
+	selected_surface = daily_seed % SURFACE_IDS.size()
+	_update_surface_visuals()
+	_refresh_futsal_markings()
+	for ball in balls:
+		ball.linear_damp = SURFACE_DAMPING[selected_surface]
+	_save_winning_score()
+	_launch_configured_game()
+
+func _on_quick_game_pressed() -> void:
+	practice_mode = false
+	daily_challenge = false
+	tournament_mode = false
+	professional_mode = false
+	winning_score = DEFAULT_WINNING_SCORE
+	configured_moves = DEFAULT_MOVES_PER_TURN
+	selected_surface = 3
+	vs_ai = false
+	_update_surface_visuals()
+	_refresh_futsal_markings()
+	for ball in balls:
+		ball.linear_damp = SURFACE_DAMPING[selected_surface]
+	_save_winning_score()
+	_launch_configured_game()
+
+func _refresh_tournament_bracket() -> void:
+	if bracket_label == null:
+		return
+	var start := maxi(tournament_log.size() - 8, 0)
+	var recent: Array[String] = []
+	for i in range(start, tournament_log.size()):
+		recent.append(tournament_log[i])
+	bracket_label.text = "براکت جام\n" + ("\n".join(PackedStringArray(recent)) if not recent.is_empty() else "جامی در جریان نیست.")
+
+func _refresh_progress_ui() -> void:
+	if progress_label == null:
+		return
+	progress_label.text = "بازی‌ها: %s  ·  بردها: %s  ·  گل‌ها: %s\nگل حرفه‌ای: %s  ·  قهرمانی جام: %s  ·  چالش روز: %s" % [
+		_fa(int(stats["matches"])), _fa(int(stats["wins"])), _fa(int(stats["goals"])), _fa(int(stats["pro_goals"])),
+		_fa(int(stats["cups"])), _fa(int(stats["daily_wins"]))
+	]
+	var names := {
+		"first_goal": "⚽ اولین گل",
+		"first_win": "🏅 اولین پیروزی",
+		"pro_goal": "✦ گل حرفه‌ای",
+		"first_cup": "🏆 قهرمان جام",
+		"daily_win": "☀️ قهرمان چالش روز"
+	}
+	var earned: Array[String] = []
+	for achievement in unlocked_achievements:
+		if names.has(achievement):
+			earned.append(names[achievement])
+	var theme_names := ["چوب کلاسیک", "اقیانوس (۵ گل)", "زمرد (۱۵ گل)", "شب نئون (۳۰ گل)"]
+	var unlocked_themes: Array[String] = [theme_names[0]]
+	if int(stats["goals"]) >= 5: unlocked_themes.append(theme_names[1])
+	if int(stats["goals"]) >= 15: unlocked_themes.append(theme_names[2])
+	if int(stats["goals"]) >= 30: unlocked_themes.append(theme_names[3])
+	achievement_label.text = "دستاوردها\n" + ("  ·  ".join(PackedStringArray(earned)) if not earned.is_empty() else "هنوز دستاوردی باز نشده؛ اولین گل را بزن!") + "\nپوسته‌های باز: " + "، ".join(PackedStringArray(unlocked_themes))
+	var already_done := settings_daily_won_date == _current_date_key()
+	daily_challenge_button.text = "چالش امروز · ثبت شده ✓" if already_done else "☀️ چالش روزانه · بازی ثابت امروز"
+	music_volume_slider.value = music_volume
+	sfx_volume_slider.value = sfx_volume
+	music_volume_label.text = "صدای موسیقی · %s٪" % _fa(roundi(music_volume * 100.0))
+	sfx_volume_label.text = "صدای افکت‌ها · %s٪" % _fa(roundi(sfx_volume * 100.0))
+	haptics_button.text = "بازخورد لرزشی: %s" % ("روشن" if haptics_enabled else "خاموش")
+	reduced_motion_button.text = "کاهش حرکت: %s" % ("روشن" if reduced_motion else "خاموش")
+	colorblind_button.text = "رنگ‌بندی کوررنگی: %s" % ("روشن" if colorblind_palette else "خاموش")
+	var theme_names := ["چوب کلاسیک", "اقیانوس", "زمرد", "شب نئون"]
+	theme_cycle_button.text = "پوستهٔ میز: %s" % theme_names[clampi(theme_index, 0, 3)]
+
+func _unlock_achievement(key: String) -> void:
+	if unlocked_achievements.has(key):
+		return
+	unlocked_achievements.append(key)
+	_save_winning_score()
+	_refresh_progress_ui()
+	var labels := {"first_goal": "اولین گل", "first_win": "اولین پیروزی",
+		"pro_goal": "گل حرفه‌ای", "first_cup": "قهرمان جام", "daily_win": "چالش روزانه"}
+	_show_toast("دستاورد تازه: %s" % labels.get(key, key))
+
+func _record_match_result(winner: int) -> void:
+	if match_recorded:
+		return
+	match_recorded = true
+	stats["matches"] = int(stats["matches"]) + 1
+	if winner == 1:
+		stats["wins"] = int(stats["wins"]) + 1
+		_unlock_achievement("first_win")
+	if daily_challenge and winner == 1 and settings_daily_won_date != daily_challenge_date:
+		settings_daily_won_date = daily_challenge_date
+		stats["daily_wins"] = int(stats["daily_wins"]) + 1
+		_unlock_achievement("daily_win")
+	_save_winning_score()
+	_refresh_progress_ui()
+
 func _change_winning_score(amount: int) -> void:
 	winning_score = clampi(winning_score + amount, MIN_WINNING_SCORE, MAX_WINNING_SCORE)
 	_save_winning_score()
 	_update_move_count_label()
 
 func _show_main_menu() -> void:
+	get_tree().paused = false
+	if pause_overlay != null:
+		pause_overlay.visible = false
 	state = GameState.MENU
 	tournament_mode = false
 	if victory_overlay != null:
@@ -1507,14 +1862,18 @@ func _show_main_menu() -> void:
 	_layout_hud(get_viewport().get_visible_rect().size, false)
 
 func _on_menu_pressed() -> void:
-	_show_main_menu()
+	_pause_game()
 
 func _on_start_game_pressed() -> void:
+	practice_mode = false
+	daily_challenge = false
 	tournament_mode = false
 	professional_mode = false
 	_launch_configured_game()
 
 func _on_professional_mode_pressed() -> void:
+	practice_mode = false
+	daily_challenge = false
 	tournament_mode = false
 	professional_mode = true
 	configured_moves = clampi(configured_moves, MIN_MOVES_PER_TURN, _professional_move_cap())
@@ -1535,10 +1894,8 @@ func _launch_configured_game() -> void:
 	menu_overlay.visible = false
 	tutorial_overlay.visible = false
 	if professional_mode and not _tutorial_has_been_seen():
-		tutorial_text.text = "۱) فلیک رو به جلو بزنید؛ فشار انگشت قدرت شوت را تعیین می‌کند، نه نگه‌داشتن یا کشیدن طولانی.\n\n" \
-			+ "۲) هر شوت باید از شکاف دو توپ دیگر عبور کند؛ برخورد با توپ یا نرسیدن به شکاف خطاست.\n\n" \
-			+ "۳) پس از عبور توپ از خط میانی، مسیر دروازه باز می‌شود. گل پیش از حرکت %s پذیرفته نیست؛ سقف این زمین %s حرکت در نوبت است." % [
-				_fa(mini(3, moves_per_turn)), _fa(moves_per_turn)]
+		tutorial_step = 0
+		_refresh_tutorial_step()
 		tutorial_overlay.visible = true
 		return
 	_start_game_now()
@@ -1549,12 +1906,33 @@ func _tutorial_has_been_seen() -> bool:
 		return false
 	return settings.get_value("progress", "tutorial_seen", false) == true
 
+func _refresh_tutorial_step() -> void:
+	var pages := [
+		["فلیک و قدرت", "در حالت حرفه‌ای توپ را در جهت شوت فلیک کنید. اگر دستگاه فشار لمس را پشتیبانی کند، همان فشار قدرت را تعیین می‌کند؛ وگرنه سرعت فلیک مهم است.", "فلیک  ➜  توپ  ─────▶  مسیر"],
+		["پاس از شکاف", "هر شوت باید از فاصلهٔ میان دو توپ دیگر عبور کند. خطای برخورد یا ردنشدن از شکاف، نوبت را می‌سوزاند.", "توپ  ─────▶  ○  شکاف  ○"],
+		["بازکردن دروازه", "بعد از پاس، توپ را از خط هجوم عبور دهید تا مسیر دروازه باز شود. وقتی راه باز شد، هدف را به سمت دروازه بگیرید.", "پاس ✓  ·  عبور از خط  ·  مسیر آزاد"],
+		["قانون زمین شما", "سقف این زمین %s حرکت در هر نوبت است. گل پیش از حرکت %s پذیرفته نمی‌شود. حالا آمادهٔ تمرین هستید!" % [
+			_fa(moves_per_turn), _fa(mini(3, moves_per_turn))], "سقف حرفه‌ای: %s حرکت" % _fa(_professional_move_cap())]
+	]
+	var page: Array = pages[clampi(tutorial_step, 0, pages.size() - 1)]
+	tutorial_title.text = "آموزش حرفه‌ای · %s/%s" % [_fa(tutorial_step + 1), _fa(pages.size())]
+	tutorial_text.text = page[1]
+	tutorial_guide_demo.text = page[2]
+	tutorial_continue_button.text = "شروع تمرین" if tutorial_step == pages.size() - 1 else "مرحلهٔ بعد ←"
+
 func _on_tutorial_continue_pressed() -> void:
+	if tutorial_step < 3:
+		tutorial_step += 1
+		_refresh_tutorial_step()
+		return
 	var settings := ConfigFile.new()
 	settings.load(USER_SETTINGS_PATH)
 	settings.set_value("progress", "tutorial_seen", true)
 	settings.save(USER_SETTINGS_PATH)
 	tutorial_overlay.visible = false
+	practice_mode = true
+	practice_pass_done = false
+	practice_gate_done = false
 	_start_game_now()
 
 func _start_game_now() -> void:
@@ -1591,7 +1969,7 @@ func _spawn_paper_confetti() -> void:
 	var palette := [winner_color, winner_color.lightened(0.32), runner_color,
 		runner_color.lightened(0.28), Color(1.0, 0.86, 0.52)]
 	var view_size := get_viewport().get_visible_rect().size
-	for i in range(110):
+	for i in range(0 if reduced_motion else 110):
 		var piece := ColorRect.new()
 		piece.color = palette[i % palette.size()]
 		piece.size = Vector2(randf_range(7.0, 15.0), randf_range(4.0, 9.0))
@@ -1610,8 +1988,11 @@ func _spawn_paper_confetti() -> void:
 func _show_banner(text: String, color: Color = Color(1, 0.95, 0.3)) -> void:
 	banner_label.text = text
 	banner_label.modulate = color
-	banner_label.scale = Vector2(0.72, 0.72)
+	banner_label.scale = Vector2.ONE if reduced_motion else Vector2(0.72, 0.72)
 	banner_label.pivot_offset = banner_label.size * 0.5
+	if reduced_motion:
+		banner_label.modulate.a = 1.0
+		return
 	var tw := create_tween()
 	tw.tween_property(banner_label, "scale", Vector2(1.04, 1.04), 0.18) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -1717,6 +2098,9 @@ func _spawn_balls() -> void:
 
 
 func _start_new_match() -> void:
+	match_recorded = false
+	if daily_challenge:
+		seed(daily_seed)
 	scores = [0, 0]
 	current_player = 1
 	_start_turn(2 if tournament_mode and tournament_match % 2 == 0 else 1)
@@ -1759,13 +2143,17 @@ func _start_turn(player_idx: int) -> void:
 			Transform2D(randf_range(0.0, TAU), p)
 		)
 		var visual := ball_visuals[i]
-		visual.position = Vector2(0, -56)
-		visual.scale = Vector2(0.82, 0.58)
-		var drop_tween := create_tween().set_parallel(true)
-		drop_tween.tween_property(visual, "position", Vector2.ZERO, 0.38) \
-			.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		drop_tween.tween_property(visual, "scale", Vector2.ONE, 0.38) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if reduced_motion:
+			visual.position = Vector2.ZERO
+			visual.scale = Vector2.ONE
+		else:
+			visual.position = Vector2(0, -56)
+			visual.scale = Vector2(0.82, 0.58)
+			var drop_tween := create_tween().set_parallel(true)
+			drop_tween.tween_property(visual, "position", Vector2.ZERO, 0.38) \
+				.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+			drop_tween.tween_property(visual, "scale", Vector2.ONE, 0.38) \
+				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	status_label.text = "توپ‌ها روی میز پخش می‌شوند"
 	_show_banner("نوبت %s" % _player_display_name(current_player),
@@ -1773,6 +2161,14 @@ func _start_turn(player_idx: int) -> void:
 	_update_hud()
 	if current_player == 2 and (vs_ai or tournament_mode):
 		call_deferred("_queue_ai_turn")
+
+func _segment_distance_to_point(start: Vector2, finish: Vector2, point: Vector2) -> float:
+	var segment := finish - start
+	var length_squared := segment.length_squared()
+	if length_squared <= 0.001:
+		return start.distance_to(point)
+	var projection := clampf((point - start).dot(segment) / length_squared, 0.0, 1.0)
+	return point.distance_to(start + segment * projection)
 
 func _queue_ai_turn() -> void:
 	if ai_turn_pending or current_player != 2 or (not vs_ai and not tournament_mode):
@@ -1791,36 +2187,55 @@ func _queue_ai_turn() -> void:
 		ai_turn_pending = false
 		return
 	var best_ball: RigidBody2D = null
-	var best_others: Array[RigidBody2D] = []
+	var best_aim := Vector2.UP
 	var best_cost := INF
+	var goal_target := Vector2(GOAL_RECT.get_center().x, GOAL_RECT.end.y + BALL_RADIUS * 1.5)
 	for candidate in balls:
-		var obstacles: Array[RigidBody2D] = []
+		var blockers: Array[RigidBody2D] = []
 		for other in balls:
 			if other != candidate:
-				obstacles.append(other)
-		if obstacles.size() != 2:
+				blockers.append(other)
+		if blockers.size() != 2:
 			continue
-		var gap_midpoint: Vector2 = (obstacles[0].global_position + obstacles[1].global_position) * 0.5
-		var goal_aim := Vector2(GOAL_RECT.get_center().x, GOAL_RECT.end.y + BALL_RADIUS * 2.0)
-		var cost := candidate.global_position.distance_to(gap_midpoint) \
-			+ absf(candidate.global_position.x - goal_aim.x) * 0.16
-		if gap_midpoint.y >= candidate.global_position.y:
-			cost += 5000.0
-		if cost < best_cost:
-			best_cost = cost
-			best_ball = candidate
-			best_others = obstacles
+		var gap_midpoint := (blockers[0].global_position + blockers[1].global_position) * 0.5
+		var targets: Array[Vector2] = [goal_target,
+			Vector2(TABLE_RECT.get_center().x, _attack_line_y() - BALL_RADIUS),
+			gap_midpoint + Vector2(0, 420), gap_midpoint - Vector2(0, 420)]
+		for blocker in blockers:
+			var away := (candidate.global_position - blocker.global_position).normalized()
+			targets.append(blocker.global_position + away * BALL_RADIUS * 3.0)
+		for target in targets:
+			var direction := (target - candidate.global_position).normalized()
+			if direction.length_squared() < 0.001:
+				continue
+			var cost := candidate.global_position.distance_to(target) * 0.12
+			cost += absf(target.x - goal_target.x) * 0.035
+			var clearance0 := _segment_distance_to_point(candidate.global_position, target,
+				blockers[0].global_position)
+			var clearance1 := _segment_distance_to_point(candidate.global_position, target,
+				blockers[1].global_position)
+			cost += maxf(BALL_RADIUS * 2.6 - clearance0, 0.0) * 1.2
+			cost += maxf(BALL_RADIUS * 2.6 - clearance1, 0.0) * 1.2
+			var gap_clearance := _segment_distance_to_point(candidate.global_position, target, gap_midpoint)
+			if gap_clearance < BALL_RADIUS * 1.8:
+				cost -= 460.0
+			if target.y < _attack_line_y():
+				cost -= 190.0 if gate_open else 45.0
+			if target.distance_to(goal_target) < BALL_RADIUS * 2.0 and not gate_open:
+				cost += 1100.0
+			if candidate.linear_velocity.length() > 60.0:
+				cost += 35.0
+			if cost < best_cost:
+				best_cost = cost
+				best_ball = candidate
+				best_aim = direction
 	if best_ball == null:
 		ai_turn_pending = false
 		return
-	var midpoint: Vector2 = (best_others[0].global_position + best_others[1].global_position) * 0.5
-	var through_direction := (midpoint - best_ball.global_position).normalized()
-	if through_direction.length_squared() < 0.001:
-		through_direction = Vector2.UP
-	var target := midpoint + through_direction * 620.0
-	var aim := (target - best_ball.global_position).normalized()
+	var aim := best_aim
 	var spread: float = [0.20, 0.09, 0.025][clampi(ai_difficulty - 1, 0, 2)]
-	aim = aim.rotated(randf_range(-spread, spread))
+	if ai_difficulty < 3:
+		aim = aim.rotated(randf_range(-spread, spread))
 	var power: float = [2050.0, 2700.0, 3150.0][clampi(ai_difficulty - 1, 0, 2)]
 	active_ball = best_ball
 	ai_turn_pending = false
@@ -1832,6 +2247,9 @@ func _switch_turn() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_back_request()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and state != GameState.MENU \
+			and state != GameState.MATCH_OVER and state != GameState.PAUSED:
+		_pause_game()
 
 func _handle_back_request() -> void:
 	if exit_confirmation != null and exit_confirmation.visible:
@@ -1840,10 +2258,31 @@ func _handle_back_request() -> void:
 		tutorial_overlay.visible = false
 		menu_overlay.visible = true
 		state = GameState.MENU
+	elif state == GameState.PAUSED:
+		_resume_game()
 	elif state != GameState.MENU:
-		_show_main_menu()
+		_pause_game()
 	elif exit_confirmation != null:
 		exit_confirmation.popup_centered()
+
+func _pause_game() -> void:
+	if state == GameState.MENU or state == GameState.MATCH_OVER or state == GameState.PAUSED:
+		return
+	state_before_pause = state
+	state = GameState.PAUSED
+	pause_overlay.visible = true
+	_refresh_tournament_bracket()
+	get_tree().paused = true
+
+func _resume_game() -> void:
+	get_tree().paused = false
+	pause_overlay.visible = false
+	state = state_before_pause
+
+func _leave_match_for_menu() -> void:
+	get_tree().paused = false
+	pause_overlay.visible = false
+	_show_main_menu()
 
 func _on_exit_confirmed() -> void:
 	get_tree().quit()
@@ -2023,6 +2462,7 @@ func _shoot_ball(ball: RigidBody2D, impulse: Vector2) -> void:
 	ball.sleeping = false
 	ball.apply_central_impulse(impulse)
 	ball.apply_torque_impulse(randf_range(-1400.0, 1400.0))
+	_vibrate_haptics(0.035)
 	_play_sfx(280.0, 150.0, 0.08)
 	status_label.text = ""
 	_update_hud()
@@ -2048,7 +2488,13 @@ func _process(delta: float) -> void:
 		goal_meter.size.x = goal_meter_bg.size.x * ratio
 
 func _trigger_shake(amount: float) -> void:
+	if reduced_motion:
+		return
 	shake_strength = maxf(shake_strength, amount)
+
+func _vibrate_haptics(duration: float = 0.05) -> void:
+	if haptics_enabled and OS.has_feature("mobile"):
+		Input.vibrate_handheld(roundi(duration * 1000.0))
 
 func _physics_process(_delta: float) -> void:
 	if state == GameState.TURN_SETUP:
@@ -2168,17 +2614,32 @@ func _professional_early_goal_message() -> String:
 	]
 	return messages.pick_random()
 
+func _match_target_score() -> int:
+	return 1 if daily_challenge else winning_score
+
 func _finish_shot(kind: ShotKind, foul_reason: String = "") -> void:
 	match kind:
 		ShotKind.GOAL:
+			if practice_mode and practice_pass_done and practice_gate_done:
+				practice_mode = false
+				_show_toast("تمرین کامل شد؛ عالی بود!")
 			scores[current_player - 1] += 1
+			stats["goals"] = int(stats["goals"]) + 1
+			_unlock_achievement("first_goal")
+			if professional_mode:
+				stats["pro_goals"] = int(stats["pro_goals"]) + 1
+				_unlock_achievement("pro_goal")
+			_save_winning_score()
+			_vibrate_haptics(0.12)
+			_refresh_progress_ui()
 			goal_particles.restart()
 			_trigger_shake(14.0)
 			_play_sfx(440.0, 900.0, 0.24)
 			_update_hud()
-			if scores[current_player - 1] >= winning_score and tournament_mode:
+			if scores[current_player - 1] >= _match_target_score() and tournament_mode:
 				_finish_tournament_match()
-			elif scores[current_player - 1] >= winning_score:
+			elif scores[current_player - 1] >= _match_target_score():
+				_record_match_result(current_player)
 				state = GameState.MATCH_OVER
 				status_label.text = "%s برنده شد!" % _player_display_name(current_player)
 				_show_banner("قهرمان: %s" % _player_display_name(current_player), Color(0.3, 1.0, 0.5))
@@ -2191,6 +2652,7 @@ func _finish_shot(kind: ShotKind, foul_reason: String = "") -> void:
 			return
 
 		ShotKind.FOUL:
+			_vibrate_haptics(0.08)
 			_trigger_shake(8.0)
 			_play_sfx(220.0, 110.0, 0.20)
 			_after_mistake(foul_reason if foul_reason != "" else "خطا!")
@@ -2202,6 +2664,9 @@ func _finish_shot(kind: ShotKind, foul_reason: String = "") -> void:
 	# هر پاس موفق یک حرکت از سهمیه کم می‌کند.
 	if kind == ShotKind.PASS:
 		_play_sfx(540.0, 780.0, 0.10)
+		if practice_mode and not practice_pass_done:
+			practice_pass_done = true
+			status_label.text = "تمرین ۱/۳ · پاس عالی! از خط هجوم عبور کن تا مسیر باز شود."
 	moves_left -= 1
 	if moves_left <= 0:
 		state = GameState.TRANSITION
@@ -2223,6 +2688,12 @@ func _finish_tournament_match() -> void:
 		_show_banner("یک برد تا صعود!", Color(1.0, 0.82, 0.38))
 		_delayed_tournament_match(2.0)
 		return
+	var winner_name := _player_display_name(current_player)
+	var loser_name := _player_display_name(2 if current_player == 1 else 1)
+	tournament_log.append("نتیجهٔ سری: %s %s–%s %s" % [
+		winner_name, _fa(tournament_wins[current_player - 1]),
+		_fa(tournament_wins[1 if current_player == 1 else 0]), loser_name
+	])
 	if current_player != 1:
 		var survivors: Array[String] = []
 		for team_index in range(1, tournament_remaining.size()):
@@ -2233,11 +2704,16 @@ func _finish_tournament_match() -> void:
 			var next_survivors: Array[String] = []
 			for i in range(0, survivors.size(), 2):
 				if i + 1 < survivors.size():
-					next_survivors.append(survivors[i] if randf() < 0.5 else survivors[i + 1])
+					var winner := survivors[i] if randf() < 0.5 else survivors[i + 1]
+					var loser := survivors[i + 1] if winner == survivors[i] else survivors[i]
+					tournament_log.append("شبیه‌سازی: %s به سود %s" % [loser, winner])
+					next_survivors.append(winner)
 				else:
 					next_survivors.append(survivors[i])
 			survivors = next_survivors
 		tournament_champion = survivors[0]
+		_record_match_result(2)
+		_refresh_tournament_bracket()
 		state = GameState.MATCH_OVER
 		status_label.text = "%s شما را از جام حذف کرد." % tournament_champion
 		_show_banner("پایان رقابت", Color(1.0, 0.48, 0.42))
@@ -2245,6 +2721,11 @@ func _finish_tournament_match() -> void:
 		return
 	if tournament_remaining.size() <= 2:
 		tournament_champion = tournament_remaining[0] if not tournament_remaining.is_empty() else _player_display_name(current_player)
+		tournament_log.append("قهرمان جام: %s" % tournament_champion)
+		stats["cups"] = int(stats["cups"]) + 1
+		_unlock_achievement("first_cup")
+		_record_match_result(1)
+		_refresh_tournament_bracket()
 		state = GameState.MATCH_OVER
 		status_label.text = "%s قهرمان جام شد!" % tournament_champion
 		_show_banner("قهرمان جام: %s" % tournament_champion, Color(0.3, 1.0, 0.5))
@@ -2253,12 +2734,19 @@ func _finish_tournament_match() -> void:
 	var next_round: Array[String] = [tournament_remaining[0]]
 	for i in range(2, tournament_remaining.size(), 2):
 		if i + 1 < tournament_remaining.size():
-			next_round.append(tournament_remaining[i] if randf() < 0.5 else tournament_remaining[i + 1])
+			var simulated_winner := tournament_remaining[i] if randf() < 0.5 else tournament_remaining[i + 1]
+			var simulated_loser := tournament_remaining[i + 1] if simulated_winner == tournament_remaining[i] else tournament_remaining[i]
+			next_round.append(simulated_winner)
+			tournament_log.append("شبیه‌سازی: %s به سود %s" % [simulated_loser, simulated_winner])
 		else:
 			next_round.append(tournament_remaining[i])
 	tournament_remaining = next_round
 	tournament_round += 1
 	tournament_opponent = tournament_remaining[1]
+	tournament_log.append("دور %s: %s در برابر %s" % [
+		_fa(tournament_round), tournament_remaining[0], tournament_opponent
+	])
+	_refresh_tournament_bracket()
 	tournament_wins = [0, 0]
 	tournament_match = 0
 	state = GameState.TRANSITION
@@ -2293,10 +2781,12 @@ func _update_hud() -> void:
 	var mark2 := "▶ " if current_player == 2 else "   "
 	p1_score_label.text = "%s%s" % [mark1, _player_display_name(1)]
 	p2_score_label.text = "%s%s" % [mark2, _player_display_name(2)]
-	p1_score_value.text = "%s/%s" % [_fa(scores[0]), _fa(winning_score)]
-	p2_score_value.text = "%s/%s" % [_fa(scores[1]), _fa(winning_score)]
+	p1_score_value.text = "%s/%s" % [_fa(scores[0]), _fa(_match_target_score())]
+	p2_score_value.text = "%s/%s" % [_fa(scores[1]), _fa(_match_target_score())]
 
 	var gate_txt := "آزاد" if gate_open else "مسدود"
+	if practice_mode:
+		status_label.text = "تمرین %s/۳ · %s" % ["۳" if practice_gate_done else "۲" if practice_pass_done else "۱", "شوت به دروازه!" if practice_gate_done else "عبور از خط هجوم" if practice_pass_done else "پاس از شکاف توپ‌ها"]
 	var total_tournament_rounds := 1 if tournament_size == 2 else 2 if tournament_size == 4 else 3
 	var cup_score := " | جام %s/%s · %s–%s" % [
 		_fa(tournament_round), _fa(total_tournament_rounds),

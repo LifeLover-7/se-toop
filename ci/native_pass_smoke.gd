@@ -12,6 +12,26 @@ func _run() -> void:
 	root.add_child(game)
 	await process_frame
 	print("Smoke checkpoint: scene booted")
+	var setup_failures: Array[String] = []
+	if game.menu_tab_buttons.size() != 4:
+		setup_failures.append("Pre-release settings and offline progress tabs are missing")
+	if game.daily_challenge_button == null or game.quick_game_button == null:
+		setup_failures.append("Daily challenge or quick play control is missing")
+	if game.pause_overlay == null or game.theme_cycle_button == null:
+		setup_failures.append("Pause overlay or unlockable visual theme control is missing")
+	game.tournament_log = ["Round 1 · Team A vs Team B"]
+	game._refresh_tournament_bracket()
+	if not game.bracket_label.text.contains("Team A"):
+		setup_failures.append("Visual tournament bracket did not render its round log")
+	game.tutorial_step = 0
+	game._refresh_tutorial_step()
+	if not game.tutorial_title.text.contains("۱/۴"):
+		setup_failures.append("Interactive tutorial stepper did not initialize")
+	if not setup_failures.is_empty():
+		for failure_message in setup_failures:
+			push_error(failure_message)
+		quit(1)
+		return
 
 	game.professional_mode = false
 	game.moves_per_turn = 3
@@ -55,6 +75,19 @@ func _run() -> void:
 		return
 	print("Smoke checkpoint: pass-gap shot completed")
 	var failures: Array[String] = []
+	game._pause_game()
+	if game.state != 6 or not game.pause_overlay.visible or not get_tree().paused:
+		failures.append("Pause overlay did not freeze and expose the live game")
+	game._resume_game()
+	if game.state != WAITING_FOR_INPUT or get_tree().paused:
+		failures.append("Resume did not restore the active turn")
+	game.stats["goals"] = 5
+	game.theme_index = 0
+	game._cycle_visual_theme()
+	if game.theme_index != 1:
+		failures.append("Five-goal milestone did not unlock the ocean theme")
+	game.stats["goals"] = 0
+	game.theme_index = 0
 	if game._minimum_configured_moves() != 2:
 		failures.append("Normal-mode minimum move count is not two")
 	game.professional_mode = true
