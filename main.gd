@@ -2260,6 +2260,8 @@ func _handle_back_request() -> void:
 		state = GameState.MENU
 	elif state == GameState.PAUSED:
 		_resume_game()
+	elif state == GameState.MATCH_OVER:
+		_show_main_menu()
 	elif state != GameState.MENU:
 		_pause_game()
 	elif exit_confirmation != null:
