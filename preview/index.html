@@ -75,7 +75,11 @@
   .mode-pick button.selected{border-color:#76c8ed;color:#aee5ff;box-shadow:0 0 18px rgba(75,186,232,.16)}
   .team-picks{display:flex;gap:8px;width:min(100%,430px);margin:0 auto 10px}
   .team-picks button{flex:1;min-width:0;padding:8px 5px;min-height:42px;font-size:.82rem;background:linear-gradient(180deg,#343d48,#20262e);color:#f6e8cf}
-  #tournament-start{width:min(100%,430px);margin:0 auto 14px;color:#f9efd8;background:linear-gradient(130deg,#173b51,#236b87 52%,#47a4b0);border-color:rgba(146,224,240,.45);font-weight:800}
+  #page-cup .note{margin:0!important;padding:4px 2px;line-height:1.85!important;max-width:430px}
+  #page-cup.active{display:flex;flex-direction:column;gap:14px}
+  #page-cup.active>.setup-select,#page-cup.active>.team-picks{margin:0 auto}
+  #page-cup.active>#tournament-start{margin:0 auto 2px}
+  #tournament-start{width:min(100%,430px);margin:12px auto 18px;color:#f9efd8;background:linear-gradient(130deg,#173b51,#236b87 52%,#47a4b0);border-color:rgba(146,224,240,.45);font-weight:800}
   .note{font-size:.84rem!important;color:#9d9b98!important;margin:19px 0 0!important}
   .tutorial-diagram{margin:8px auto 20px;padding:12px 10px 6px;border:1px solid rgba(64,220,255,.2);border-radius:18px;background:rgba(10,22,28,.56)}
   .tutorial-diagram svg{display:block;width:100%;height:auto;max-height:105px}
@@ -83,9 +87,16 @@
   @media(max-width:430px){.card{padding:27px 18px 22px}.move-row{gap:8px}.move-row strong{min-width:0;flex:1;font-size:clamp(1rem,3.5vw,1.2rem)}.paper-ball{width:32px;height:32px}}
   @media(max-width:360px){.card{padding-inline:12px}.move-row{gap:4px;padding-inline:4px}.move-row strong{min-width:150px;font-size:1rem}#move-minus,#move-plus,#score-minus,#score-plus{width:46px;min-width:46px;padding:6px}}
 
-#pause-screen{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#05090dd9;padding:18px}.hidden{display:none!important}
+#pause-screen{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#05090dd9;padding:18px;box-sizing:border-box}.hidden{display:none!important}
+#pause-screen .winner-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 26px 28px;box-sizing:border-box;overflow-y:auto;max-height:calc(100dvh - 36px)}
+#pause-screen .winner-card h2,#pause-screen .winner-card p,#pause-screen .winner-actions{margin:0!important}
+#bracket-view.hidden{display:none!important}
+#bracket-view{line-height:1.8;white-space:pre-line;max-height:34dvh;overflow:auto;padding:0 4px}
+#pause-screen .winner-actions{margin-top:8px!important;gap:14px}
 #quick-game,#practice-game{width:min(100%,430px);margin:9px auto 0;background:#203d49;color:#f8e8c6;border:1px solid #618493}
 #practice-game{margin-top:8px;background:#284538;border-color:#6e9b7c}
+#menu .card>.note{margin:18px auto 2px!important;padding-top:8px;line-height:1.7!important;border-top:1px solid rgba(255,255,255,.06)}
+#page-play .tutorial-note{margin:14px auto 0!important;padding-top:10px!important;line-height:1.7!important;border-top:1px solid rgba(255,255,255,.06)}
 #page-progress .note{line-height:1.9}.setup-select input[type=range]{width:min(55%,240px);accent-color:#dfb060}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #57dff4;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -110,6 +121,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
         <span class="mode-icon" aria-hidden="true">✦</span><span class="mode-copy"><strong>ورود به میدان حرفه‌ای</strong><small>بازی سریع · قدرت با فشار یا فلیک</small></span>
       </button>
       <button id="start-game">شروع مسابقه</button><button id="quick-game" type="button">⚡ بازی سریع · دو گل، سه حرکت</button><button id="practice-game" type="button">🎯 تمرین تعاملی · پاس، بازکردن مسیر، گل</button>
+      <p class="note tutorial-note">راهنمای کامل حرفه‌ای فقط در نخستین ورود نمایش داده می‌شود.</p>
     </div>
     <div class="menu-page" id="page-cup">
       <label class="setup-select"><span>رقابت</span><select id="tournament-kind"><option value="national">جام ملت‌ها</option><option value="club">جام باشگاه‌ها</option></select></label>
@@ -123,7 +135,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
         <option value="grass">چمن طبیعی</option><option value="indoor">سالن فوتسال</option><option value="asphalt">آسفالت</option>
         <option value="table">میز چوبی</option><option value="glass">شیشه</option><option value="rug">فرش</option><option value="carpet">موکت</option>
       </select></label>
-      <label class="setup-select"><span>تور دروازه</span><select id="net-style"><option value="classic">کلاسیک</option><option value="mesh">توری فلزی</option><option value="team">رنگ تیم</option><option value="paper">کاغذی</option></select></label>
+      <label class="setup-select"><span>تور دروازه</span><select id="net-style"><option value="classic">کلاسیک</option><option value="mesh">توری فلزی</option><option value="team">رنگ تیم</option><option value="paper">کاغذ چین‌خورده</option><option value="soft">تور نرم و ارتعاشی</option></select></label>
       <label class="setup-select"><span>موسیقی زمینه</span><select id="music-style"><option value="off">خاموش</option><option value="arcade">آرکید</option><option value="stadium">استادیومی</option></select></label>
       <label class="setup-select"><span>صدای موسیقی</span><input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.45"></label>
       <label class="setup-select"><span>صدای افکت‌ها</span><input id="sfx-volume" type="range" min="0" max="1" step="0.05" value="0.75"></label>
@@ -136,10 +148,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
       <p id="stats-summary" class="note">بازی‌ها ۰ · بردها ۰ · گل‌ها ۰</p><p id="achievement-list" class="note">دستاوردها</p>
       <button id="daily-challenge" type="button">☀️ چالش روزانهٔ ثابت</button>
     </div>
-    <p class="note">راهنمای کامل حرفه‌ای فقط در نخستین ورود نمایش داده می‌شود.</p>
   </section>
 </div>
-<div id="pause-screen" class="hidden" role="dialog" aria-modal="true" aria-label="بازی متوقف شد"><section class="winner-card"><h2>بازی متوقف شد</h2><p id="bracket-view" class="note">براکت جام پس از آغاز نمایش داده می‌شود.</p><div class="winner-actions"><button id="pause-resume">ادامه</button><button id="pause-menu">بازگشت به منو</button></div></section></div>
+<div id="pause-screen" class="hidden" role="dialog" aria-modal="true" aria-label="بازی متوقف شد"><section class="winner-card"><h2>بازی متوقف شد</h2><p id="bracket-view" class="note hidden" aria-live="polite"></p><div class="winner-actions"><button id="pause-resume">ادامه</button><button id="pause-menu">بازگشت به منو</button></div></section></div>
 <div id="winner-screen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="winner-name">
   <section class="winner-card">
     <div class="winner-cup" aria-hidden="true">🏆</div>
@@ -224,13 +235,14 @@ const TEAM_POOLS={
   club:["پرسپولیس","استقلال","بارسلونا","رئال مادرید","لیورپول","منچسترسیتی","بایرن مونیخ","الهلال"]
 };
 let selectedSurface="table", tournamentKind="national", teamIndices=[0,1];
+let configuredAIDifficulty=2;
 try{selectedSurface=localStorage.getItem("se-toop-surface")||selectedSurface;}catch(e){}
 if(!SURFACES.some(s=>s.id===selectedSurface))selectedSurface="table";
 let tournamentMode=false,tournamentMatch=1,tournamentWins=[0,0];
 let tournamentSize=4,tournamentRound=1,tournamentRemaining=[],tournamentOpponent="",tournamentChampion="";
 let vsAI=false,aiDifficulty=1,netStyle="classic",musicStyle="off",backgroundSource=null;
 try{netStyle=localStorage.getItem("se-toop-net")||netStyle;musicStyle=localStorage.getItem("se-toop-music")||musicStyle;}catch(e){}
-if(!["classic","mesh","team","paper"].includes(netStyle))netStyle="classic";
+if(!["classic","mesh","team","paper","soft"].includes(netStyle))netStyle="classic";
 if(!["off","arcade","stadium"].includes(musicStyle))musicStyle="off";
 
 // ------------------------------ وضعیت
@@ -255,7 +267,14 @@ let shake = 0, parts = [], timers = [];
 let professionalMode = false;
 let statusText = "", turnText = "", banner = {text:"", color:"#fff", t:0, on:false};
 let lastT = 0, timeAcc = 0;
-let matchTarget=0,dailyMode=false,dailyDate="",dailySeed=0,randomBeforeDaily=null;
+const DAILY_RULES=Object.freeze({moves:3,target:1,surface:"table",aiDifficulty:2});
+let matchTarget=0,dailyMode=false,dailyDate="",dailySeed=0,randomBeforeDaily=null,dailySavedSetup=null;
+let practiceStep=0,practiceComplete=false,netVibration=0;
+const PRACTICE_LAYOUTS=[
+  [{x:540,y:1200},{x:400,y:1450},{x:680,y:1450}],
+  [{x:540,y:1350},{x:400,y:1140},{x:680,y:1140}],
+  [{x:540,y:1500},{x:400,y:1250},{x:680,y:1250}]
+];
 let tournamentLog=[];
 const defaultStats={matches:0,wins:0,goals:0,proGoals:0,cups:0,dailyWins:0};
 let progress={...defaultStats}, achievements=[], haptics=true,reducedMotion=false,colorblind=false;
@@ -264,7 +283,7 @@ const THEMES=[{name:"چوب کلاسیک",min:0,table:"#763c1f",frame:"#54341d"}
 function loadProgress(){try{const x=JSON.parse(localStorage.getItem("se-toop-progress")||"{}");progress={...defaultStats,...x.stats};achievements=Array.isArray(x.achievements)?x.achievements:[];haptics=x.haptics!==false;reducedMotion=!!x.reducedMotion;colorblind=!!x.colorblind;musicVolume=Number.isFinite(x.musicVolume)?x.musicVolume:.45;sfxVolume=Number.isFinite(x.sfxVolume)?x.sfxVolume:.75;themeIndex=Number.isInteger(x.themeIndex)?x.themeIndex:0;}catch(e){}}
 function saveProgress(){try{localStorage.setItem("se-toop-progress",JSON.stringify({stats:progress,achievements,haptics,reducedMotion,colorblind,musicVolume,sfxVolume,themeIndex,dailyWon:localStorage.getItem("se-toop-daily-won")}));}catch(e){}}
 function unlock(key){if(!achievements.includes(key)){achievements.push(key);saveProgress();refreshProgressUI();}}
-function refreshProgressUI(){const a=document.getElementById("stats-summary"),b=document.getElementById("achievement-list"),t=document.getElementById("theme-cycle");if(a)a.textContent=`بازی‌ها ${fa(progress.matches)} · بردها ${fa(progress.wins)} · گل‌ها ${fa(progress.goals)} · گل حرفه‌ای ${fa(progress.proGoals)} · جام‌ها ${fa(progress.cups)} · چالش روز ${fa(progress.dailyWins)}`;if(b)b.textContent="دستاوردها: "+(achievements.length?achievements.join(" · "):"اولین گل را بزنید!")+"\nپوسته‌های باز: "+THEMES.filter(t=>progress.goals>=t.min).map(t=>t.name).join(" · ");if(t)t.textContent=THEMES[themeIndex]?.name||THEMES[0].name;const d=document.getElementById("daily-challenge");if(d&&localStorage.getItem("se-toop-daily-won")===new Date().toISOString().slice(0,10))d.textContent="☀️ چالش امروز ثبت شده ✓";}
+function refreshProgressUI(){const a=document.getElementById("stats-summary"),b=document.getElementById("achievement-list"),t=document.getElementById("theme-cycle");if(a)a.textContent=`بازی‌ها ${fa(progress.matches)} · بردها ${fa(progress.wins)} · گل‌ها ${fa(progress.goals)} · گل حرفه‌ای ${fa(progress.proGoals)} · جام‌ها ${fa(progress.cups)} · چالش روز ${fa(progress.dailyWins)}`;if(b)b.textContent="دستاوردها: "+(achievements.length?achievements.join(" · "):"اولین گل را بزنید!")+"\nپوسته‌های باز: "+THEMES.filter(t=>progress.goals>=t.min).map(t=>t.name).join(" · ");if(t)t.textContent=THEMES[themeIndex]?.name||THEMES[0].name;const d=document.getElementById("daily-challenge");if(d&&localStorage.getItem("se-toop-daily-won")===localDateKey())d.textContent="☀️ چالش امروز ثبت شده ✓";}
 function persistSettings(){try{localStorage.setItem("se-toop-accessibility",JSON.stringify({haptics,reducedMotion,colorblind,musicVolume,sfxVolume,themeIndex}));}catch(e){}}
 function pointSegmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;if(!l)return dist(p,a);const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0,1);return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
 function localDateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
@@ -325,11 +344,10 @@ function makeBall(){
 function setGate(open, instant){
   const changed = gateOpen !== open;
   if(open&&changed&&practiceMode){practiceGate=true;statusText="تمرین ۳/۳ · دروازه باز شد؛ حالا شوت کن!";}
-  if(reducedMotion&&!instant){gateAnim.l=gateAnim.lt;gateAnim.r=gateAnim.rt;}
   gateOpen = open;
   gateAnim.lt = open ? GOAL.x - 150 : GOAL.x;
   gateAnim.rt = open ? GOAL.x + GOAL.w : GOAL.x + 150;
-  if(instant){ gateAnim.l = gateAnim.lt; gateAnim.r = gateAnim.rt; }
+  if(instant||reducedMotion){ gateAnim.l = gateAnim.lt; gateAnim.r = gateAnim.rt; }
   if(open && changed){
     burst(GOAL.x + GOAL.w/2, GOAL.y + 70, 26, "#40ffa6", 0.55, 120, 280);
     sfx(420, 880, 0.20); shake = Math.max(shake, 6);
@@ -348,21 +366,34 @@ function startTurn(p){
   state = ST.SETUP;
   activeBall=null; otherBalls=[]; dragBall=null; dragging=false; gapCrossed=false;
   shotCollided=false; passLineA=null; passLineB=null;
-  setGate(false, true);
+  setGate(practiceMode&&practiceStep>=2, true);
   const base=[{x:360,y:1520},{x:540,y:1390},{x:720,y:1520}];
   balls.forEach((b,i)=>{
-    b.p = {x: base[i].x + rnd(-58,58), y: base[i].y + rnd(-46,46)};
+    const pos=practiceMode?PRACTICE_LAYOUTS[practiceStep][i]:base[i];
+    b.p = practiceMode?{...pos}:{x:pos.x+rnd(-58,58),y:pos.y+rnd(-46,46)};
     const scatterAngle=rnd(0,Math.PI*2), scatterSpeed=rnd(150,245);
-    b.v = {x:Math.cos(scatterAngle)*scatterSpeed,y:Math.sin(scatterAngle)*scatterSpeed};
-    b.spin=rnd(-6,6); b.a=rnd(0,6.28); b.dropT=0;
+    b.v = practiceMode?{x:0,y:0}:{x:Math.cos(scatterAngle)*scatterSpeed,y:Math.sin(scatterAngle)*scatterSpeed};
+    b.spin=practiceMode?0:rnd(-6,6); b.a=rnd(0,6.28); b.dropT=practiceMode?1:0;
   });
   statusText = "";
   showBanner("نوبت " + playerName(p), p===1 ? "#73c8ff" : "#ff8585");
   updateHud();
   queueAITurn();
 }
+function loadPracticeDrill(){
+  const layout=PRACTICE_LAYOUTS[practiceStep];
+  balls.forEach((b,i)=>{b.p={...layout[i]};b.v={x:0,y:0};b.spin=0;b.dropT=1;});
+  activeBall=null;dragBall=null;dragging=false;player=1;movesLeft=movesPerTurn;
+  setGate(practiceStep>=2,true);gapCrossed=false;shotCollided=false;
+  state=ST.WAIT;statusText="";updateHud();showBanner(`تمرین ${fa(practiceStep+1)}/۳`,"#86e3ff");
+}
+function startPractice(){
+  finishDailyRng();practiceMode=true;practiceComplete=false;practiceStep=0;practicePass=false;practiceGate=false;
+  dailyMode=false;tournamentMode=false;professionalMode=false;vsAI=false;hideMenuAndStart(false);
+}
 function startMatch(){
   matchRecorded=false;scores=[0,0];
+  if(dailyMode){if(!randomBeforeDaily)randomBeforeDaily=Math.random;Math.random=dailyRand(dailySeed);}
   const openingPlayer=tournamentMode&&tournamentMatch%2===0?2:1;
   startTurn(openingPlayer);
 }
@@ -391,13 +422,14 @@ function queueAITurn(){
       }
     }
     if(!ball)return;
-    const jitter=aiDifficulty===1?.18:aiDifficulty===2?.07:.018;
+    const activeDifficulty=dailyMode?DAILY_RULES.aiDifficulty:aiDifficulty;
+    const jitter=activeDifficulty===1?.18:activeDifficulty===2?.07:.018;
     const angle=Math.atan2(bestAim.y,bestAim.x)+(aiDifficulty<3?rnd(-jitter,jitter):0);
-    const power=[1050,1850,2500][aiDifficulty-1];    activeBall=ball;shoot(ball,{x:Math.cos(angle)*power,y:Math.sin(angle)*power});
+    const power=[1050,1850,2500][activeDifficulty-1];    activeBall=ball;shoot(ball,{x:Math.cos(angle)*power,y:Math.sin(angle)*power});
   });
 }
 function updateHud(){
-  if(practiceMode)statusText=practiceGate?"تمرین ۳/۳ · شوت به دروازه!":practicePass?"تمرین ۲/۳ · عبور از خط هجوم":"تمرین ۱/۳ · پاس از شکاف توپ‌ها";
+  if(practiceMode)statusText=["تمرین ۱/۳ · توپ میانی را از شکاف پایینی عبور بده.","تمرین ۲/۳ · از شکاف عبور کن و توپ را بالاتر از خط هجوم نگه دار.","تمرین ۳/۳ · دروازه باز است؛ از شکاف عبور کن و گل بزن."][practiceStep];
   const cupText=tournamentMode?" | جام · دور "+fa(tournamentRound)+"/"+fa(Math.log2(tournamentSize))+"":"";
   turnText = "نوبت " + playerName(player) + " | حرکت " + fa(movesLeft) + "/" + fa(movesPerTurn)
            + " | هدف " + fa(dailyMode?1:winningScore) + " | مسیر " + (gateOpen ? "آزاد" : "بسته")+cupText;
@@ -469,7 +501,8 @@ function stepPhysics(){
     }
   }
   // دیواره‌ها
-  for(const b of balls) for(const w of WALLS){
+  for(const b of balls) for(let wi=0;wi<WALLS.length;wi++){
+    const w=WALLS[wi];
     const cx=clamp(b.p.x,w.x,w.x+w.w), cy=clamp(b.p.y,w.y,w.y+w.h);
     let dx=b.p.x-cx, dy=b.p.y-cy, dd=Math.hypot(dx,dy);
     if(dd < R){
@@ -477,7 +510,7 @@ function stepPhysics(){
       const nx=dx/dd, ny=dy/dd;
       b.p.x+=nx*(R-dd); b.p.y+=ny*(R-dd);
       const vn=b.v.x*nx + b.v.y*ny;
-      if(vn<0){ const restitution=1+(w.bounce??0.55); b.v.x-=restitution*vn*nx; b.v.y-=restitution*vn*ny; }
+      if(vn<0){ const restitution=1+(w.bounce??0.55); b.v.x-=restitution*vn*nx; b.v.y-=restitution*vn*ny;if(wi===5&&netStyle==="soft"&&!reducedMotion)netVibration=1; }
     }
   }
   // درهای دروازه (AnimatableBody2D)
@@ -557,6 +590,7 @@ function professionalEarlyGoalMessage(){
 }
 
 function showVictoryScreen(){
+  if(practiceComplete){winnerNameEl.textContent="تمرین کامل شد!";document.querySelector(".winner-kicker").textContent="مربی‌گری سه‌توپ";winnerSummaryEl.textContent="سه مهارت را تمرین کردی: پاس دقیق، بازکردن دروازه و شوت نهایی.";winnerScreenEl.classList.remove("hidden");return;}
   const winner=tournamentMode?tournamentChampion:playerName(player);
   winnerNameEl.textContent=winner;
   document.querySelector(".winner-kicker").textContent=tournamentMode?"قهرمان جام سه‌توپ":"قهرمان مسابقه";
@@ -612,7 +646,10 @@ function beginTournament(replay=false){
 }
 function finish(kind, reason){
   if(kind==="GOAL"){
-    if(practiceMode&&practicePass&&practiceGate){practiceMode=false;statusText="تمرین کامل شد؛ عالی بود!";showBanner(statusText,"#68f0ab");}
+    if(practiceMode){
+      if(practiceStep<2){aftermath("هنوز به مرحلهٔ شوت نرسیدی؛ مرحلهٔ تمرین را کامل کن.");return;}
+      practiceMode=false;practiceComplete=true;state=ST.OVER;statusText="تمرین کامل شد؛ عالی بود!";showBanner(statusText,"#68f0ab");showVictoryScreen();return;
+    }
     scores[player-1] += 1;progress.goals++;unlock("اولین گل");if(professionalMode){progress.proGoals++;unlock("گل حرفه‌ای");}saveProgress();refreshProgressUI();
     updateHud();
     if(scores[player-1] >= (dailyMode?1:winningScore)){
@@ -634,7 +671,14 @@ function finish(kind, reason){
     aftermath(reason || "خطا!");
     return;
   }
-  if(kind==="PASS"){sfx(540,780,0.10);if(practiceMode&&!practicePass){practicePass=true;statusText="تمرین ۲/۳ · پاس موفق؛ از خط هجوم عبور کن.";}}
+  if(kind==="PASS"){
+    sfx(540,780,0.10);
+    if(practiceMode){
+      if(practiceStep<2){practiceStep++;loadPracticeDrill();}
+      else{movesLeft=movesPerTurn;state=ST.WAIT;updateHud();}
+      return;
+    }
+  }
   movesLeft -= 1;
   if(movesLeft <= 0){
     state = ST.TRANS;
@@ -650,6 +694,7 @@ function finish(kind, reason){
   }
 }
 function aftermath(reason){
+  if(practiceMode){loadPracticeDrill();statusText="تلاش دوباره · "+reason;return;}
   state = ST.TRANS;
   statusText = reason;
   const earlyProGoal=reason.startsWith("عجله")||reason.startsWith("یواش")||reason.startsWith("چه عجله‌ای");
@@ -735,7 +780,8 @@ function updateMoveCount(){
   refreshTournamentMenu();
 }
 function showMenu(){
-  finishDailyRng();dailyMode=false;practiceMode=false;state=ST.MENU; dragging=false; dragBall=null; activeBall=null;
+  if(dailyMode)restoreDailySetup();
+  finishDailyRng();dailyMode=false;practiceMode=false;practiceComplete=false;state=ST.MENU; dragging=false; dragBall=null; activeBall=null;
   tournamentMode=false;professionalMode=false;updateMoveCount();
   tutorialEl.classList.add("hidden");winnerScreenEl.classList.add("hidden");
   for(const b of balls){ b.v={x:0,y:0}; b.spin=0; }
@@ -752,7 +798,7 @@ function startConfiguredGame(){
 function hideMenuAndStart(proMode=false){
   professionalMode=proMode;
   if(professionalMode) configuredMoves=Math.min(configuredMoves,professionalMoveCap());
-  movesPerTurn=configuredMoves;
+  movesPerTurn=dailyMode?DAILY_RULES.moves:practiceMode?9:configuredMoves;
   updateMoveCount();
   menuEl.classList.add("hidden");
   if(professionalMode&&!tutorialWasSeen()){
@@ -770,7 +816,7 @@ const tutorialPages=[
  ["بازکردن مسیر","پس از پاس موفق، توپ را از خط هجوم عبور دهید تا مسیر دروازه باز شود؛ سپس به سمت دروازه شوت کنید."],
  ["آمادهٔ تمرین","سقف زمین فعلی "+fa(professionalMoveCap())+" حرکت در هر نوبت است. حالا وارد زمین شوید و بازی را تمرین کنید!"]
 ];
-function nextTutorial(){tutorialStep++;if(tutorialStep<tutorialPages.length){document.getElementById("tutorial-heading").textContent=`آموزش حرفه‌ای · ${fa(tutorialStep+1)}/۴`;document.getElementById("tutorial-copy").textContent=tutorialPages[tutorialStep][1];document.getElementById("tutorial-continue").textContent=tutorialStep===tutorialPages.length-1?"شروع تمرین":"مرحلهٔ بعد ←";return;}try{localStorage.setItem("se-toop-pro-tutorial-v1","seen");}catch(e){}practiceMode=true;practicePass=false;practiceGate=false;startConfiguredGame();}
+function nextTutorial(){tutorialStep++;if(tutorialStep<tutorialPages.length){document.getElementById("tutorial-heading").textContent=`آموزش حرفه‌ای · ${fa(tutorialStep+1)}/۴`;document.getElementById("tutorial-copy").textContent=tutorialPages[tutorialStep][1];document.getElementById("tutorial-continue").textContent=tutorialStep===tutorialPages.length-1?"شروع تمرین":"مرحلهٔ بعد ←";return;}try{localStorage.setItem("se-toop-pro-tutorial-v1","seen");}catch(e){}professionalMode=false;practiceMode=true;practiceComplete=false;practiceStep=0;practicePass=false;practiceGate=false;movesPerTurn=9;startConfiguredGame();}
 document.getElementById("tutorial-continue").addEventListener("click",nextTutorial);
 moveMinusEl.addEventListener("click",()=>{
   configuredMoves=Math.max(minimumMoveCount(),configuredMoves-1); updateMoveCount();
@@ -830,6 +876,7 @@ proModeEl.addEventListener("click",()=>{tournamentMode=false;hideMenuAndStart(tr
 tournamentStartEl.addEventListener("click",()=>beginTournament(false));
 document.getElementById("winner-rematch").addEventListener("click",()=>{
   winnerScreenEl.classList.add("hidden");
+  if(practiceComplete){practiceComplete=false;startPractice();return;}
   if(tournamentMode)beginTournament(true);else startMatch();
 });
 document.getElementById("winner-menu").addEventListener("click",showMenu);
@@ -839,9 +886,14 @@ const musicVolumeEl=document.getElementById("music-volume"),sfxVolumeEl=document
 musicVolumeEl.value=musicVolume;sfxVolumeEl.value=sfxVolume;
 function updateSettingsButtons(){document.getElementById("haptics-toggle").textContent=haptics?"روشن":"خاموش";document.getElementById("motion-toggle").textContent=reducedMotion?"روشن":"خاموش";document.getElementById("colorblind-toggle").textContent=colorblind?"روشن":"خاموش";refreshProgressUI();}
 function cycleTheme(){const available=THEMES.map((t,i)=>({t,i})).filter(x=>progress.goals>=x.t.min);const pos=available.findIndex(x=>x.i===themeIndex);themeIndex=available[(pos+1)%available.length].i;persistSettings();updateSettingsButtons();}
-function startDaily(){practiceMode=false;const day=localDateKey();dailyDate=day;let h=2166136261;for(const c of day)h=Math.imul(h^c.charCodeAt(0),16777619);dailySeed=h>>>0;if(!randomBeforeDaily)randomBeforeDaily=Math.random;Math.random=dailyRand(dailySeed);dailyMode=true;tournamentMode=false;professionalMode=false;vsAI=true;winningScore=1;configuredMoves=2+dailySeed%3;selectedSurface=SURFACES[dailySeed%SURFACES.length].id;hideMenuAndStart(false);}
+function startDaily(){
+  if(!dailySavedSetup)dailySavedSetup={winningScore,configuredMoves,selectedSurface,aiDifficulty,vsAI};
+  practiceMode=false;practiceComplete=false;dailyDate=localDateKey();let h=2166136261;for(const c of dailyDate)h=Math.imul(h^c.charCodeAt(0),16777619);dailySeed=h>>>0;
+  dailyMode=true;tournamentMode=false;professionalMode=false;vsAI=true;winningScore=DAILY_RULES.target;selectedSurface=DAILY_RULES.surface;aiDifficulty=DAILY_RULES.aiDifficulty;hideMenuAndStart(false);
+}
+function restoreDailySetup(){if(!dailySavedSetup)return;winningScore=dailySavedSetup.winningScore;configuredMoves=dailySavedSetup.configuredMoves;selectedSurface=dailySavedSetup.selectedSurface;aiDifficulty=dailySavedSetup.aiDifficulty;vsAI=dailySavedSetup.vsAI;dailySavedSetup=null;updateMoveCount();}
 document.getElementById("quick-game").addEventListener("click",()=>{finishDailyRng();practiceMode=false;dailyMode=false;tournamentMode=false;professionalMode=false;winningScore=2;configuredMoves=3;selectedSurface="table";vsAI=false;hideMenuAndStart(false);});
-document.getElementById("practice-game").addEventListener("click",()=>{finishDailyRng();practiceMode=true;practicePass=false;practiceGate=false;dailyMode=false;tournamentMode=false;professionalMode=false;vsAI=false;hideMenuAndStart(false);});
+document.getElementById("practice-game").addEventListener("click",startPractice);
 document.getElementById("daily-challenge").addEventListener("click",startDaily);
 document.getElementById("haptics-toggle").addEventListener("click",()=>{haptics=!haptics;persistSettings();updateSettingsButtons();});
 document.getElementById("motion-toggle").addEventListener("click",()=>{reducedMotion=!reducedMotion;persistSettings();updateSettingsButtons();});
@@ -850,7 +902,7 @@ document.getElementById("theme-cycle").addEventListener("click",cycleTheme);
 musicVolumeEl.addEventListener("input",()=>{musicVolume=+musicVolumeEl.value;if(backgroundSource&&backgroundSource.gainNode)backgroundSource.gainNode.gain.value=.48*musicVolume;persistSettings();});
 sfxVolumeEl.addEventListener("input",()=>{sfxVolume=+sfxVolumeEl.value;persistSettings();});
 const pauseScreen=document.getElementById("pause-screen");
-function pauseGame(){if([ST.MENU,ST.OVER,ST.PAUSED].includes(state))return;state=ST.PAUSED;pauseScreen.classList.remove("hidden");document.getElementById("bracket-view").textContent="براکت جام\n"+(tournamentLog.length?tournamentLog.slice(-8).join("\n"):"جامی در جریان نیست.");document.getElementById("pause-resume").focus();}
+function pauseGame(){if([ST.MENU,ST.OVER,ST.PAUSED].includes(state))return;state=ST.PAUSED;pauseScreen.classList.remove("hidden");const bracket=document.getElementById("bracket-view");bracket.classList.toggle("hidden",!tournamentMode);bracket.textContent=tournamentMode?"براکت جام\n"+tournamentLog.slice(-8).join("\n"):"";document.getElementById("pause-resume").focus();}
 function resumeGame(){if(state!==ST.PAUSED)return;pauseScreen.classList.add("hidden");state=pausedState;}
 let pausedState=ST.WAIT;const oldPauseGame=pauseGame;pauseGame=function(){if([ST.MENU,ST.OVER,ST.PAUSED].includes(state))return;pausedState=state;oldPauseGame();};
 document.getElementById("pause-resume").addEventListener("click",resumeGame);
@@ -1050,22 +1102,37 @@ function draw(){
   ctx.strokeStyle="rgba(255,224,77,0.70)"; ctx.lineWidth=5;
   ctx.beginPath(); ctx.moveTo(TABLE.x,ATTACK_Y); ctx.lineTo(TABLE.x+TABLE.w,ATTACK_Y); ctx.stroke();
 
-  // دروازه
-  const netBg=netStyle==="paper"?"#69563e":netStyle==="mesh"?"#26353b":netStyle==="team"?"#173a50":"#123d26";
+  // تور دروازه با قاب clip می‌شود تا هیچ رشته‌ای بیرون دهانه دیده نشود.
+  const netOffset=netStyle==="soft"&&!reducedMotion?netVibration*Math.sin(performance.now()*.09)*3:0;
+  ctx.save();ctx.translate(netOffset,0);
+  const netBg=netStyle==="paper"?"#a69371":netStyle==="mesh"?"#26353b":netStyle==="team"?"#173a50":netStyle==="soft"?"#123c56":"#123d26";
   ctx.fillStyle=netBg;ctx.fillRect(GOAL.x-16,GOAL.y-16,GOAL.w+32,GOAL.h+18);
-  ctx.fillStyle=netStyle==="paper"?"#b59a6f":netStyle==="mesh"?"#59656a":netStyle==="team"?"#225d82":"#1c7f49";
+  ctx.save();ctx.beginPath();ctx.rect(GOAL.x,GOAL.y,GOAL.w,GOAL.h);ctx.clip();
+  ctx.fillStyle=netStyle==="paper"?"#d8c9a8":netStyle==="mesh"?"#59656a":netStyle==="team"?"#225d82":netStyle==="soft"?"rgba(39,151,190,.40)":"#1c7f49";
   ctx.fillRect(GOAL.x,GOAL.y,GOAL.w,GOAL.h);
-  ctx.fillStyle="#21573b";ctx.fillRect(GOAL.x,GOAL.y-WALL,GOAL.w,WALL);
-  const netColor=netStyle==="paper"?"rgba(255,226,174,.52)":netStyle==="team"?playerColor(player):netStyle==="mesh"?"rgba(226,237,240,.58)":"rgba(255,255,255,.27)";
-  ctx.strokeStyle=netColor;ctx.lineWidth=netStyle==="paper"?2.5:netStyle==="team"?4:1.6;
-  if(netStyle==="mesh"){
-    for(let k=-80;k<380;k+=22){ctx.beginPath();ctx.moveTo(GOAL.x+k,GOAL.y);ctx.lineTo(GOAL.x+k+105,GOAL.y+GOAL.h);ctx.stroke();}
-    for(let k=-70;k<380;k+=22){ctx.beginPath();ctx.moveTo(GOAL.x+k,GOAL.y+GOAL.h);ctx.lineTo(GOAL.x+k+105,GOAL.y);ctx.stroke();}
+  const netColor=netStyle==="paper"?"rgba(255,246,218,.75)":netStyle==="team"?playerColor(player):netStyle==="mesh"?"rgba(226,237,240,.72)":netStyle==="soft"?"rgba(102,224,255,.44)":"rgba(255,255,255,.32)";
+  ctx.strokeStyle=netColor;ctx.lineWidth=netStyle==="paper"?3:netStyle==="team"?4:netStyle==="soft"?2.4:1.6;
+  if(netStyle==="paper"){
+    // Fibrous sheet: irregular folds, creases and torn-looking edge shading.
+    ctx.fillStyle="rgba(95,70,38,.18)";for(let i=0;i<30;i++){const fx=GOAL.x+(i*47%GOAL.w),fy=GOAL.y+(i*29%GOAL.h);ctx.fillRect(fx,fy,1+(i%3),1);}
+    ctx.lineWidth=1.6;ctx.strokeStyle="rgba(111,87,54,.35)";
+    for(let i=0;i<7;i++){const fx=GOAL.x+18+i*43;ctx.beginPath();ctx.moveTo(fx,GOAL.y+3);ctx.bezierCurveTo(fx-11,GOAL.y+25,fx+13,GOAL.y+48,fx+3,GOAL.y+GOAL.h-3);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(GOAL.x+5,GOAL.y+GOAL.h*.54);ctx.lineTo(GOAL.x+GOAL.w*.35,GOAL.y+GOAL.h*.48);ctx.lineTo(GOAL.x+GOAL.w*.68,GOAL.y+GOAL.h*.57);ctx.lineTo(GOAL.x+GOAL.w-5,GOAL.y+GOAL.h*.47);ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.24)";ctx.beginPath();ctx.moveTo(GOAL.x,GOAL.y);ctx.lineTo(GOAL.x+35,GOAL.y);ctx.lineTo(GOAL.x,GOAL.y+19);ctx.fill();
+  }else if(netStyle==="mesh"){
+    for(let k=-GOAL.w;k<GOAL.w;k+=20){ctx.beginPath();ctx.moveTo(GOAL.x+k,GOAL.y);ctx.lineTo(GOAL.x+k+GOAL.h,GOAL.y+GOAL.h);ctx.stroke();}
+    for(let k=-GOAL.w;k<GOAL.w;k+=20){ctx.beginPath();ctx.moveTo(GOAL.x+k,GOAL.y+GOAL.h);ctx.lineTo(GOAL.x+k+GOAL.h,GOAL.y);ctx.stroke();}
+  }else if(netStyle==="soft"){
+    const softPhase=reducedMotion?0:performance.now();
+    ctx.lineWidth=3;for(let yy=GOAL.y+7;yy<GOAL.y+GOAL.h;yy+=18){ctx.beginPath();ctx.moveTo(GOAL.x,yy);for(let x=GOAL.x;x<=GOAL.x+GOAL.w;x+=12)ctx.lineTo(x,yy+Math.sin(x*.045+yy*.08+softPhase*.012)*3);ctx.stroke();}
+    for(let xx=GOAL.x+8;xx<GOAL.x+GOAL.w;xx+=28){ctx.beginPath();ctx.moveTo(xx,GOAL.y);ctx.quadraticCurveTo(xx+Math.sin(softPhase*.01+xx)*4,GOAL.y+GOAL.h/2,xx+7,GOAL.y+GOAL.h);ctx.stroke();}
   }else{
     const step=netStyle==="team"?34:24;
     for(let x=GOAL.x;x<=GOAL.x+GOAL.w;x+=step){ctx.beginPath();ctx.moveTo(x,GOAL.y);ctx.lineTo(x,GOAL.y+GOAL.h);ctx.stroke();}
-    for(let y=GOAL.y;y<=GOAL.y+GOAL.h;y+=netStyle==="paper"?13:19){ctx.beginPath();ctx.moveTo(GOAL.x,y);ctx.lineTo(GOAL.x+GOAL.w,y);ctx.stroke();}
+    for(let y=GOAL.y;y<=GOAL.y+GOAL.h;y+=19){ctx.beginPath();ctx.moveTo(GOAL.x,y);ctx.lineTo(GOAL.x+GOAL.w,y);ctx.stroke();}
   }
+  ctx.restore();ctx.restore();
+  ctx.fillStyle="#21573b";ctx.fillRect(GOAL.x,GOAL.y-WALL,GOAL.w,WALL);
   // خط دروازه
   ctx.strokeStyle="rgba(89,255,140,0.55)"; ctx.lineWidth=4;
   ctx.beginPath(); ctx.moveTo(GOAL.x,GOAL.y+GOAL.h+6); ctx.lineTo(GOAL.x+GOAL.w,GOAL.y+GOAL.h+6); ctx.stroke();
@@ -1265,6 +1332,7 @@ function frame(now){
     state=ST.WAIT; updateHud();
   }
   shake = reducedMotion?0:(shake>0.1 ? lerp(shake,0,1-Math.pow(0.0001,dt)) : 0);
+  netVibration=reducedMotion?0:netVibration*Math.exp(-7*dt);
 
   for(let i=parts.length-1;i>=0;i--){
     const p=parts[i];

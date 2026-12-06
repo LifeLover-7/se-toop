@@ -80,6 +80,8 @@ func _run() -> void:
 	game._pause_game()
 	if game.state != 6 or not game.pause_overlay.visible or not paused:
 		failures.append("Pause overlay did not freeze and expose the live game")
+	if game.bracket_label.visible:
+		failures.append("Normal-game pause incorrectly displays tournament bracket content")
 	game._resume_game()
 	if game.state != WAITING_FOR_INPUT or paused:
 		failures.append("Resume did not restore the active turn")
@@ -195,6 +197,72 @@ func _run() -> void:
 		await physics_frame
 	if goal_probe.linear_velocity.y <= 0 or goal_probe.linear_velocity.y >= 270.0:
 		failures.append("Goal backstop bounce is missing or still too forceful")
+	var manual_score := game.winning_score
+	var manual_moves := game.configured_moves
+	var manual_surface := game.selected_surface
+	var manual_difficulty := game.ai_difficulty
+	var manual_ai := game.vs_ai
+	game.winning_score = 6
+	game.configured_moves = 7
+	game.selected_surface = 5
+	game.ai_difficulty = 1
+	game.vs_ai = false
+	game._start_daily_challenge()
+	if game._match_target_score() != 1 or game.moves_per_turn != 3 \
+			or game.selected_surface != 3 or game.ai_difficulty != 2 \
+			or not game.vs_ai or game.configured_moves != 7:
+		failures.append("Daily challenge rules were not fixed independently of manual settings")
+	game._save_winning_score()
+	var persisted_settings := ConfigFile.new()
+	if persisted_settings.load("user://se_toop_settings.cfg") != OK \
+			or int(persisted_settings.get_value("game", "winning_score", -1)) != 6 \
+			or int(persisted_settings.get_value("game", "surface", -1)) != 5 \
+			or int(persisted_settings.get_value("game", "ai_difficulty", -1)) != 1 \
+			or bool(persisted_settings.get_value("game", "vs_ai", true)):
+		failures.append("Saving daily progress overwrote the persisted manual game setup")
+	game._show_main_menu()
+	if game.winning_score != 6 or game.configured_moves != 7 \
+			or game.selected_surface != 5 or game.ai_difficulty != 1 or game.vs_ai:
+		failures.append("Daily challenge did not restore the player's manual setup")
+	game.winning_score = manual_score
+	game.configured_moves = manual_moves
+	game.selected_surface = manual_surface
+	game.ai_difficulty = manual_difficulty
+	game.vs_ai = manual_ai
+	game._save_winning_score()
+	game._on_practice_pressed()
+	if not game.practice_mode or game.moves_per_turn != 9 \
+			or game.practice_step != 0 or game.balls[0].global_position != Vector2(540, 1200):
+		failures.append("Practice did not launch its first fixed, guided drill")
+	game._finish_shot(1)
+	if game.practice_step != 1 or game.balls[0].global_position != Vector2(540, 1350):
+		failures.append("Practice did not advance to its second guided drill after a pass")
+	game._finish_shot(1)
+	if game.practice_step != 2 or not game.gate_open:
+		failures.append("Practice did not unlock the final open-goal drill")
+	game._finish_shot(2)
+	if not game.practice_completed or game.state != 5 or not game.victory_overlay.visible:
+		failures.append("Practice completion did not show its own completion flow")
+	game._on_victory_replay_pressed()
+	if not game.practice_mode or game.practice_step != 0:
+		failures.append("Completed practice could not be replayed from the victory screen")
+	game._show_main_menu()
+	game.selected_net_style = 1
+	game._refresh_goal_net()
+	for line in game.net_diagonal_lines:
+		for point in line.points:
+			if point.x < game.GOAL_RECT.position.x or point.x > game.GOAL_RECT.end.x \
+					or point.y < game.GOAL_RECT.position.y or point.y > game.GOAL_RECT.end.y:
+				failures.append("Metal net geometry extends outside the goal frame")
+	game.selected_net_style = 3
+	game._refresh_goal_net()
+	if game.paper_crease_lines.is_empty() or not game.paper_crease_lines[0].visible \
+			or game.net_vertical_lines[0].visible:
+		failures.append("Paper net does not read as a creased sheet")
+	game.selected_net_style = 4
+	game._refresh_goal_net()
+	if game.net_vertical_lines.is_empty() or not game.net_vertical_lines[0].visible:
+		failures.append("Soft vibrating net style did not render its net strands")
 	if not failures.is_empty():
 		for failure_message in failures:
 			push_error(failure_message)

@@ -17,6 +17,10 @@ const LINEAR_DAMP := 2.0
 const DEFAULT_WINNING_SCORE := 3
 const MIN_WINNING_SCORE := 1
 const MAX_WINNING_SCORE := 15
+const DAILY_MOVES_PER_TURN := 3
+const DAILY_WINNING_SCORE := 1
+const DAILY_SURFACE_INDEX := 3
+const DAILY_AI_DIFFICULTY := 2
 const DEFAULT_MOVES_PER_TURN := 3
 const MIN_MOVES_PER_TURN := 2
 const MAX_MOVES_PER_TURN := 9
@@ -94,10 +98,13 @@ var daily_challenge := false
 var practice_mode := false
 var practice_pass_done := false
 var practice_gate_done := false
+var practice_step := 0
+var practice_completed := false
 var theme_cycle_button: Button
 var theme_index := 0
 var daily_seed := 0
 var daily_challenge_date := ""
+var daily_saved_settings: Dictionary = {}
 var settings_daily_won_date := ""
 var tutorial_step := 0
 var match_recorded := false
@@ -130,6 +137,7 @@ var goal_mesh_panel: ColorRect
 var net_vertical_lines: Array[Line2D] = []
 var net_horizontal_lines: Array[Line2D] = []
 var net_diagonal_lines: Array[Line2D] = []
+var paper_crease_lines: Array[Line2D] = []
 var futsal_markings: Array[Line2D] = []
 var gate_open := false
 var gap_crossed := false
@@ -139,6 +147,7 @@ var pass_line_a := Vector2.ZERO
 var pass_line_b := Vector2.ZERO
 var pass_line_valid := false
 var gate_tween: Tween
+var net_vibration_tween: Tween
 
 var goal_particles: CPUParticles2D
 var gate_particles: CPUParticles2D
@@ -663,15 +672,31 @@ func _build_goal() -> void:
 		net_horizontal_lines.append(horizontal)
 	for direction in [-1.0, 1.0]:
 		for i in range(8):
-			var x := GOAL_RECT.position.x + float(i) * 45.0
+			var x := GOAL_RECT.position.x + float(i) * GOAL_RECT.size.x / 7.0
 			var diagonal := Line2D.new()
-			var end_x: float = x + float(direction) * 80.0
+			var end_x := clampf(x + direction * 68.0,
+				GOAL_RECT.position.x + 2.0, GOAL_RECT.end.x - 2.0)
 			diagonal.points = PackedVector2Array([
-				Vector2(x, GOAL_RECT.position.y), Vector2(end_x, GOAL_RECT.end.y)
+				Vector2(x, GOAL_RECT.position.y + 2.0), Vector2(end_x, GOAL_RECT.end.y - 2.0)
 			])
-			diagonal.width = 2.2
+			diagonal.width = 1.2
 			add_child(diagonal)
 			net_diagonal_lines.append(diagonal)
+	var crease_paths := [
+		PackedVector2Array([Vector2(0.06, 0.08), Vector2(0.15, 0.31), Vector2(0.09, 0.58), Vector2(0.19, 0.92)]),
+		PackedVector2Array([Vector2(0.36, 0.04), Vector2(0.29, 0.28), Vector2(0.42, 0.52), Vector2(0.34, 0.94)]),
+		PackedVector2Array([Vector2(0.68, 0.05), Vector2(0.59, 0.35), Vector2(0.75, 0.62), Vector2(0.66, 0.94)]),
+		PackedVector2Array([Vector2(0.97, 0.12), Vector2(0.84, 0.39), Vector2(0.94, 0.68)]),
+		PackedVector2Array([Vector2(0.04, 0.73), Vector2(0.31, 0.67), Vector2(0.58, 0.78), Vector2(0.94, 0.69)])
+	]
+	for i in range(crease_paths.size()):
+		var crease := Line2D.new()
+		for point in crease_paths[i]:
+			crease.add_point(GOAL_RECT.position + point * GOAL_RECT.size)
+		crease.width = 2.2 if i % 2 == 0 else 1.6
+		crease.default_color = Color(0.36, 0.27, 0.16, 0.42) if i % 2 == 0 else Color(1.0, 0.96, 0.85, 0.58)
+		add_child(crease)
+		paper_crease_lines.append(crease)
 	_refresh_goal_net()
 
 	gate_led_left = _rect(Vector2(GOAL_RECT.position.x - 30, GOAL_RECT.position.y + 40),
@@ -685,28 +710,50 @@ func _build_goal() -> void:
 func _refresh_goal_net() -> void:
 	if goal_mesh_panel == null:
 		return
-	var back_colors := [Color("#0e3e28"), Color("#26343a"), Color("#123a58"), Color("#59472f")]
-	var mesh_colors := [Color("#23864d"), Color("#637179"), _player_team_color(current_player), Color("#b49a70")]
+	var back_colors := [Color("#0e3e28"), Color("#172126"), Color("#123a58"),
+		Color("#827052"), Color("#122a42")]
+	var mesh_colors := [Color("#23864d"), Color("#53666b"), _player_team_color(current_player),
+		Color("#e5d7b4"), Color(0.18, 0.63, 0.78, 0.58)]
+	var net_colors := [Color(1, 1, 1, 0.25), Color(0.84, 0.91, 0.95, 0.65),
+		_player_team_color(current_player).lightened(0.28), Color(1.0, 0.91, 0.72, 0.72),
+		Color(0.42, 0.91, 1.0, 0.45)]
 	goal_back_panel.color = back_colors[selected_net_style]
 	goal_mesh_panel.color = mesh_colors[selected_net_style]
-	var net_colors := [Color(1, 1, 1, 0.25), Color(0.84, 0.91, 0.95, 0.62),
-		_player_team_color(current_player).lightened(0.28), Color(1.0, 0.85, 0.61, 0.60)]
+	goal_mesh_panel.modulate.a = 0.78 if selected_net_style == 4 else 1.0
 	for line in net_vertical_lines:
-		line.visible = selected_net_style != 1
+		line.visible = selected_net_style != 1 and selected_net_style != 3
 		line.default_color = net_colors[selected_net_style]
-		line.width = 3.4 if selected_net_style == 2 else 2.0
+		line.width = 3.4 if selected_net_style == 2 else 2.8 if selected_net_style == 4 else 2.0
 	for line in net_horizontal_lines:
-		line.visible = selected_net_style != 1
+		line.visible = selected_net_style != 1 and selected_net_style != 3
 		line.default_color = net_colors[selected_net_style]
-		line.width = 1.6 if selected_net_style == 0 else 2.4
+		line.width = 1.6 if selected_net_style == 0 else 2.0 if selected_net_style == 4 else 2.4
 	for line in net_diagonal_lines:
 		line.visible = selected_net_style == 1
 		line.default_color = net_colors[selected_net_style]
+		line.width = 1.2
+	for line in paper_crease_lines:
+		line.visible = selected_net_style == 3
 	if gate_left != null:
-		var door_color := Color("#d13038") if selected_net_style != 2 else _player_team_color(current_player)
+		var door_colors := [Color("#d13038"), Color("#718087"), _player_team_color(current_player),
+			Color("#bb9a65"), Color("#248aa5")]
 		for door in [gate_left, gate_right]:
 			var body := door.get_child(0) as ColorRect
-			body.color = door_color
+			body.color = door_colors[selected_net_style]
+
+func _animate_soft_net() -> void:
+	if selected_net_style != 4 or reduced_motion:
+		return
+	if net_vibration_tween != null and net_vibration_tween.is_valid():
+		net_vibration_tween.kill()
+		_refresh_goal_net()
+	net_vibration_tween = create_tween().set_parallel(true)
+	net_vibration_tween.tween_property(goal_mesh_panel, "modulate:a", 1.0, 0.045)
+	for line in net_vertical_lines + net_horizontal_lines:
+		var base_width := line.width
+		net_vibration_tween.tween_property(line, "width", base_width + 1.8, 0.05)
+		net_vibration_tween.tween_property(line, "width", base_width, 0.22).set_delay(0.05)
+	net_vibration_tween.tween_property(goal_mesh_panel, "modulate:a", 0.78, 0.24).set_delay(0.05)
 
 ## AnimatableBody2D تا وقتی position با تویین جابه‌جا می‌شود، شکل برخورد هم حرکت کند.
 func _create_gate_door(pos: Vector2) -> AnimatableBody2D:
@@ -1447,7 +1494,7 @@ func _load_winning_score() -> void:
 		tournament_size = clampi(settings.get_value("game", "tournament_size", 4), 2, 8)
 		if not [2, 4, 8].has(tournament_size):
 			tournament_size = 4
-		selected_net_style = clampi(settings.get_value("game", "net_style", 0), 0, 3)
+		selected_net_style = clampi(settings.get_value("game", "net_style", 0), 0, 4)
 		music_style = clampi(settings.get_value("game", "music_style", 0), 0, 2)
 		vs_ai = settings.get_value("game", "vs_ai", false)
 		ai_difficulty = clampi(settings.get_value("game", "ai_difficulty", 2), 1, 3)
@@ -1469,15 +1516,16 @@ func _load_winning_score() -> void:
 func _save_winning_score() -> void:
 	var settings := ConfigFile.new()
 	settings.load(USER_SETTINGS_PATH)
-	settings.set_value("game", "winning_score", winning_score)
-	settings.set_value("game", "surface", selected_surface)
+	var saved_game_settings: Dictionary = daily_saved_settings if daily_challenge else {}
+	settings.set_value("game", "winning_score", int(saved_game_settings.get("winning_score", winning_score)))
+	settings.set_value("game", "surface", int(saved_game_settings.get("surface", selected_surface)))
 	settings.set_value("game", "tournament_kind", tournament_kind)
 	settings.set_value("game", "teams", tournament_team_indices)
 	settings.set_value("game", "tournament_size", tournament_size)
 	settings.set_value("game", "net_style", selected_net_style)
 	settings.set_value("game", "music_style", music_style)
-	settings.set_value("game", "vs_ai", vs_ai)
-	settings.set_value("game", "ai_difficulty", ai_difficulty)
+	settings.set_value("game", "vs_ai", bool(saved_game_settings.get("vs_ai", vs_ai)))
+	settings.set_value("game", "ai_difficulty", int(saved_game_settings.get("ai_difficulty", ai_difficulty)))
 	settings.set_value("audio", "music_volume", music_volume)
 	settings.set_value("audio", "sfx_volume", sfx_volume)
 	settings.set_value("accessibility", "haptics", haptics_enabled)
@@ -1528,7 +1576,7 @@ func _refresh_tournament_menu() -> void:
 	if surface_cycle_button == null:
 		return
 	surface_cycle_button.text = "زمین مسابقه: %s" % SURFACE_NAMES[selected_surface]
-	var net_names := ["کلاسیک", "توری فلزی", "رنگ تیم", "کاغذی"]
+	var net_names := ["کلاسیک", "توری فلزی · داخل قاب", "رنگ تیم", "کاغذ چین‌خورده", "تور نرم و ارتعاشی"]
 	net_style_button.text = "تور دروازه: %s" % net_names[selected_net_style]
 	var music_names := ["خاموش", "آرکید", "استادیومی"]
 	music_style_button.text = "موسیقی: %s" % music_names[music_style]
@@ -1585,7 +1633,7 @@ func _cycle_tournament_size() -> void:
 	_refresh_tournament_menu()
 
 func _cycle_net_style() -> void:
-	selected_net_style = (selected_net_style + 1) % 4
+	selected_net_style = (selected_net_style + 1) % 5
 	_refresh_goal_net()
 	_refresh_tournament_menu()
 	_save_winning_score()
@@ -1728,6 +1776,13 @@ func _current_date_key() -> String:
 
 func _start_daily_challenge() -> void:
 	practice_mode = false
+	daily_saved_settings = {
+		"winning_score": winning_score,
+		"configured_moves": configured_moves,
+		"surface": selected_surface,
+		"ai_difficulty": ai_difficulty,
+		"vs_ai": vs_ai
+	}
 	daily_challenge = true
 	daily_challenge_date = _current_date_key()
 	daily_seed = absi(daily_challenge_date.hash())
@@ -1735,21 +1790,37 @@ func _start_daily_challenge() -> void:
 	tournament_mode = false
 	professional_mode = false
 	vs_ai = true
-	winning_score = 1
-	configured_moves = 2 + daily_seed % 3
-	selected_surface = daily_seed % SURFACE_IDS.size()
+	ai_difficulty = DAILY_AI_DIFFICULTY
+	winning_score = DAILY_WINNING_SCORE
+	selected_surface = DAILY_SURFACE_INDEX
 	_update_surface_visuals()
 	_refresh_futsal_markings()
 	for ball in balls:
 		ball.linear_damp = SURFACE_DAMPING[selected_surface]
-	_save_winning_score()
 	_launch_configured_game()
+
+func _restore_daily_settings() -> void:
+	if daily_saved_settings.is_empty():
+		return
+	winning_score = int(daily_saved_settings.get("winning_score", DEFAULT_WINNING_SCORE))
+	configured_moves = int(daily_saved_settings.get("configured_moves", DEFAULT_MOVES_PER_TURN))
+	selected_surface = int(daily_saved_settings.get("surface", DAILY_SURFACE_INDEX))
+	ai_difficulty = int(daily_saved_settings.get("ai_difficulty", DAILY_AI_DIFFICULTY))
+	vs_ai = bool(daily_saved_settings.get("vs_ai", false))
+	daily_saved_settings.clear()
+	_update_surface_visuals()
+	_refresh_futsal_markings()
+	for ball in balls:
+		ball.linear_damp = SURFACE_DAMPING[selected_surface]
+	_update_move_count_label()
 
 func _on_practice_pressed() -> void:
 	daily_challenge = false
 	tournament_mode = false
 	professional_mode = false
 	practice_mode = true
+	practice_completed = false
+	practice_step = 0
 	practice_pass_done = false
 	practice_gate_done = false
 	vs_ai = false
@@ -1847,6 +1918,11 @@ func _change_winning_score(amount: int) -> void:
 	_update_move_count_label()
 
 func _show_main_menu() -> void:
+	if daily_challenge:
+		_restore_daily_settings()
+	daily_challenge = false
+	practice_mode = false
+	practice_completed = false
 	get_tree().paused = false
 	if pause_overlay != null:
 		pause_overlay.visible = false
@@ -1897,7 +1973,7 @@ func _on_professional_mode_pressed() -> void:
 func _launch_configured_game() -> void:
 	if professional_mode:
 		configured_moves = clampi(configured_moves, MIN_MOVES_PER_TURN, _professional_move_cap())
-	moves_per_turn = configured_moves
+	moves_per_turn = DAILY_MOVES_PER_TURN if daily_challenge else MAX_MOVES_PER_TURN if practice_mode else configured_moves
 	goal_meter_bg.visible = not professional_mode
 	goal_meter.visible = not professional_mode
 	if professional_mode:
@@ -1944,9 +2020,18 @@ func _on_tutorial_continue_pressed() -> void:
 	settings.set_value("progress", "tutorial_seen", true)
 	settings.save(USER_SETTINGS_PATH)
 	tutorial_overlay.visible = false
+	professional_mode = false
+	goal_meter_bg.visible = true
+	goal_meter.visible = true
+	aim_line.visible = true
+	aim_tip.visible = true
+	target_gate_line.visible = true
 	practice_mode = true
+	practice_completed = false
+	practice_step = 0
 	practice_pass_done = false
 	practice_gate_done = false
+	moves_per_turn = MAX_MOVES_PER_TURN
 	_start_game_now()
 
 func _start_game_now() -> void:
@@ -1955,6 +2040,11 @@ func _start_game_now() -> void:
 	_start_new_match()
 
 func _show_victory_screen() -> void:
+	if practice_completed:
+		victory_title.text = "تمرین کامل شد!"
+		victory_summary.text = "سه مهارت را تمرین کردی: پاس دقیق، بازکردن دروازه و شوت نهایی."
+		victory_overlay.visible = true
+		return
 	var champion_name := tournament_champion if tournament_mode and tournament_champion != "" \
 		else _player_display_name(current_player)
 	victory_title.text = ("قهرمان جام: %s" if tournament_mode else "قهرمان: %s") % champion_name
@@ -1971,6 +2061,9 @@ func _show_victory_screen() -> void:
 
 func _on_victory_replay_pressed() -> void:
 	victory_overlay.visible = false
+	if practice_completed:
+		_on_practice_pressed()
+		return
 	if tournament_mode:
 		_on_tournament_start_pressed()
 	else:
@@ -2139,17 +2232,22 @@ func _start_turn(player_idx: int) -> void:
 	aim_line.visible = false
 	aim_tip.visible = false
 	target_gate_line.visible = false
-	_set_gate(false, true)
+	_set_gate(practice_mode and practice_step >= 2, true)
 
 	var base := [
 		Vector2(360, 1520), Vector2(540, 1390), Vector2(720, 1520)
 	]
+	var practice_layouts := [
+		[Vector2(540, 1200), Vector2(400, 1450), Vector2(680, 1450)],
+		[Vector2(540, 1350), Vector2(400, 1140), Vector2(680, 1140)],
+		[Vector2(540, 1500), Vector2(400, 1250), Vector2(680, 1250)]
+	]
 	for i in range(3):
 		var b := balls[i]
-		var p: Vector2 = base[i] + Vector2(randf_range(-58, 58), randf_range(-46, 46))
+		var p: Vector2 = practice_layouts[practice_step][i] if practice_mode else base[i] + Vector2(randf_range(-58, 58), randf_range(-46, 46))
 		b.sleeping = false
-		b.linear_velocity = Vector2.from_angle(randf_range(0.0, TAU)) * randf_range(150.0, 245.0)
-		b.angular_velocity = randf_range(-6.0, 6.0)
+		b.linear_velocity = Vector2.ZERO if practice_mode else Vector2.from_angle(randf_range(0.0, TAU)) * randf_range(150.0, 245.0)
+		b.angular_velocity = 0.0 if practice_mode else randf_range(-6.0, 6.0)
 		b.global_position = p
 		PhysicsServer2D.body_set_state(
 			b.get_rid(),
@@ -2157,7 +2255,7 @@ func _start_turn(player_idx: int) -> void:
 			Transform2D(randf_range(0.0, TAU), p)
 		)
 		var visual := ball_visuals[i]
-		if reduced_motion:
+		if reduced_motion or practice_mode:
 			visual.position = Vector2.ZERO
 			visual.scale = Vector2.ONE
 		else:
@@ -2287,7 +2385,9 @@ func _pause_game() -> void:
 	state_before_pause = state
 	state = GameState.PAUSED
 	pause_overlay.visible = true
-	_refresh_tournament_bracket()
+	bracket_label.visible = tournament_mode
+	if tournament_mode:
+		_refresh_tournament_bracket()
 	get_tree().paused = true
 
 func _resume_game() -> void:
@@ -2596,6 +2696,8 @@ func _is_on_field(p: Vector2) -> bool:
 	return TABLE_RECT.has_point(p) or goal_tunnel.has_point(p)
 
 func _on_ball_body_entered(body: Node, source_ball: RigidBody2D) -> void:
+	if body.name == "GoalBackstop":
+		_animate_soft_net()
 	if state != GameState.BALLS_MOVING or source_ball != active_ball:
 		return
 	if body is RigidBody2D and balls.has(body) and not shot_collided:
@@ -2636,16 +2738,24 @@ func _match_target_score() -> int:
 func _finish_shot(kind: ShotKind, foul_reason: String = "") -> void:
 	match kind:
 		ShotKind.GOAL:
-			if practice_mode and practice_pass_done and practice_gate_done:
+			if practice_mode:
+				if practice_step < 2:
+					_after_mistake("این مرحله هنوز کامل نشده؛ هدف تمرین را دنبال کن.")
+					return
+				practice_completed = true
 				practice_mode = false
-				_show_toast("تمرین کامل شد؛ عالی بود!")
+				state = GameState.MATCH_OVER
+				_show_banner("تمرین کامل شد!", Color(0.35, 1.0, 0.64))
+				_show_victory_screen()
+				return
 			scores[current_player - 1] += 1
 			stats["goals"] = int(stats["goals"]) + 1
 			_unlock_achievement("first_goal")
 			if professional_mode:
 				stats["pro_goals"] = int(stats["pro_goals"]) + 1
 				_unlock_achievement("pro_goal")
-			_save_winning_score()
+			if not daily_challenge:
+				_save_winning_score()
 			_vibrate_haptics(0.12)
 			_refresh_progress_ui()
 			goal_particles.restart()
@@ -2680,9 +2790,17 @@ func _finish_shot(kind: ShotKind, foul_reason: String = "") -> void:
 	# هر پاس موفق یک حرکت از سهمیه کم می‌کند.
 	if kind == ShotKind.PASS:
 		_play_sfx(540.0, 780.0, 0.10)
-		if practice_mode and not practice_pass_done:
-			practice_pass_done = true
-			status_label.text = "تمرین ۱/۳ · پاس عالی! از خط هجوم عبور کن تا مسیر باز شود."
+		if practice_mode:
+			if practice_step < 2:
+				practice_step += 1
+				practice_pass_done = practice_step >= 1
+				practice_gate_done = practice_step >= 2
+				_setup_practice_drill()
+			else:
+				moves_left = moves_per_turn
+				state = GameState.WAITING_FOR_INPUT
+				_update_hud()
+			return
 	moves_left -= 1
 	if moves_left <= 0:
 		state = GameState.TRANSITION
@@ -2776,7 +2894,34 @@ func _delayed_tournament_match(delay_sec: float) -> void:
 		tournament_match += 1
 		_start_new_match()
 
+func _setup_practice_drill() -> void:
+	var layouts := [
+		[Vector2(540, 1200), Vector2(400, 1450), Vector2(680, 1450)],
+		[Vector2(540, 1350), Vector2(400, 1140), Vector2(680, 1140)],
+		[Vector2(540, 1500), Vector2(400, 1250), Vector2(680, 1250)]
+	]
+	for i in range(balls.size()):
+		var ball := balls[i]
+		ball.global_position = layouts[practice_step][i]
+		ball.linear_velocity = Vector2.ZERO
+		ball.angular_velocity = 0.0
+		ball.sleeping = true
+		PhysicsServer2D.body_set_state(ball.get_rid(), PhysicsServer2D.BODY_STATE_TRANSFORM, ball.global_transform)
+	active_ball = null
+	current_player = 1
+	moves_left = moves_per_turn
+	practice_pass_done = practice_step >= 1
+	practice_gate_done = practice_step >= 2
+	_set_gate(practice_step >= 2, true)
+	state = GameState.WAITING_FOR_INPUT
+	_update_hud()
+	_show_banner("تمرین %s/۳" % _fa(practice_step + 1), Color(0.48, 0.88, 1.0))
+
 func _after_mistake(reason: String) -> void:
+	if practice_mode:
+		_setup_practice_drill()
+		status_label.text = "دوباره امتحان کن · %s" % reason
+		return
 	state = GameState.TRANSITION
 	status_label.text = reason
 	if reason.begins_with("عجله") or reason.begins_with("یواش") \
@@ -2802,7 +2947,10 @@ func _update_hud() -> void:
 
 	var gate_txt := "آزاد" if gate_open else "مسدود"
 	if practice_mode:
-		status_label.text = "تمرین %s/۳ · %s" % ["۳" if practice_gate_done else "۲" if practice_pass_done else "۱", "شوت به دروازه!" if practice_gate_done else "عبور از خط هجوم" if practice_pass_done else "پاس از شکاف توپ‌ها"]
+		var practice_prompts := ["توپ میانی را از شکاف دو توپ پایین عبور بده.",
+			"حالا از شکاف رد شو و توپ را بالاتر از خط هجوم متوقف کن.",
+			"دروازه باز است؛ از شکاف عبور کن و به هدف شوت بزن."]
+		status_label.text = "تمرین %s/۳ · %s" % [_fa(practice_step + 1), practice_prompts[practice_step]]
 	var total_tournament_rounds := 1 if tournament_size == 2 else 2 if tournament_size == 4 else 3
 	var cup_score := " | جام %s/%s · %s–%s" % [
 		_fa(tournament_round), _fa(total_tournament_rounds),
