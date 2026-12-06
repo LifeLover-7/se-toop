@@ -191,6 +191,7 @@ var reduced_motion_button: Button
 var colorblind_button: Button
 var daily_challenge_button: Button
 var quick_game_button: Button
+var practice_button: Button
 var progress_label: Label
 var achievement_label: Label
 var music_volume_label: Label
@@ -309,7 +310,7 @@ func _setup_font() -> void:
 	victory_replay_button.add_theme_font_override("font", sys_font)
 	victory_menu_button.add_theme_font_override("font", sys_font)
 	for button in [haptics_button, reduced_motion_button, colorblind_button, theme_cycle_button,
-			daily_challenge_button, quick_game_button, pause_resume_button, pause_menu_button]:
+			daily_challenge_button, quick_game_button, practice_button, pause_resume_button, pause_menu_button]:
 		if button != null:
 			button.add_theme_font_override("font", sys_font)
 
@@ -1042,6 +1043,8 @@ func _build_hud() -> void:
 	start_game_button = _new_button(menu_panel, "شروع بازی با تنظیمات")
 	quick_game_button = _new_button(menu_panel, "بازی سریع · دو گل، سه حرکت")
 	quick_game_button.pressed.connect(_on_quick_game_pressed)
+	practice_button = _new_button(menu_panel, "تمرین تعاملی · پاس، بازکردن مسیر، گل")
+	practice_button.pressed.connect(_on_practice_pressed)
 	_style_button(start_game_button, Color(0.43, 0.25, 0.10, 1.0))
 	_style_button(quick_game_button, Color(0.16, 0.27, 0.31, 1.0))
 	_style_button(professional_button, Color(0.48, 0.30, 0.11, 1.0))
@@ -1361,6 +1364,7 @@ func _layout_menu(view_size: Vector2, _landscape: bool) -> void:
 	_layout_label(professional_button, _scaled_rect(Rect2(Vector2(86, 544), Vector2(panel_ref.x - 172, 62)), panel_scale), roundi(19 * panel_scale))
 	_layout_label(start_game_button, _scaled_rect(Rect2(Vector2(72, 626), Vector2(panel_ref.x - 144, 62)), panel_scale), roundi(22 * panel_scale))
 	_layout_label(quick_game_button, _scaled_rect(Rect2(Vector2(86, 698), Vector2(panel_ref.x - 172, 54)), panel_scale), roundi(18 * panel_scale))
+	_layout_label(practice_button, _scaled_rect(Rect2(Vector2(86, 758), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(17 * panel_scale))
 	_layout_label(surface_cycle_button, _scaled_rect(Rect2(Vector2(86, 258), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(17 * panel_scale))
 	_layout_label(net_style_button, _scaled_rect(Rect2(Vector2(86, 314), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(17 * panel_scale))
 	_layout_label(music_style_button, _scaled_rect(Rect2(Vector2(86, 370), Vector2(panel_ref.x - 172, 48)), panel_scale), roundi(17 * panel_scale))
@@ -1553,7 +1557,7 @@ func _set_menu_tab(page: int) -> void:
 		row.visible = play_visible
 	for control in [move_count_label, moves_down_button, moves_up_button, score_target_label,
 			score_down_button, score_up_button, vs_ai_button, ai_difficulty_button,
-			professional_button, start_game_button, quick_game_button]:
+			professional_button, start_game_button, quick_game_button, practice_button]:
 		control.visible = play_visible
 	for control in [tournament_kind_button, tournament_size_button, tournament_team1_button,
 			tournament_team2_button, tournament_start_button]:
@@ -1739,6 +1743,16 @@ func _start_daily_challenge() -> void:
 	for ball in balls:
 		ball.linear_damp = SURFACE_DAMPING[selected_surface]
 	_save_winning_score()
+	_launch_configured_game()
+
+func _on_practice_pressed() -> void:
+	daily_challenge = false
+	tournament_mode = false
+	professional_mode = false
+	practice_mode = true
+	practice_pass_done = false
+	practice_gate_done = false
+	vs_ai = false
 	_launch_configured_game()
 
 func _on_quick_game_pressed() -> void:

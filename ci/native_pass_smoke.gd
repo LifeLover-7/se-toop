@@ -15,7 +15,8 @@ func _run() -> void:
 	var setup_failures: Array[String] = []
 	if game.menu_tab_buttons.size() != 4:
 		setup_failures.append("Pre-release settings and offline progress tabs are missing")
-	if game.daily_challenge_button == null or game.quick_game_button == null:
+	if game.daily_challenge_button == null or game.quick_game_button == null \
+			or game.practice_button == null:
 		setup_failures.append("Daily challenge or quick play control is missing")
 	if game.pause_overlay == null or game.theme_cycle_button == null:
 		setup_failures.append("Pause overlay or unlockable visual theme control is missing")

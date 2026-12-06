@@ -84,7 +84,8 @@
   @media(max-width:360px){.card{padding-inline:12px}.move-row{gap:4px;padding-inline:4px}.move-row strong{min-width:150px;font-size:1rem}#move-minus,#move-plus,#score-minus,#score-plus{width:46px;min-width:46px;padding:6px}}
 
 #pause-screen{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#05090dd9;padding:18px}.hidden{display:none!important}
-#quick-game{margin-top:9px;background:#203d49;color:#f8e8c6;border:1px solid #618493}
+#quick-game,#practice-game{width:min(100%,430px);margin:9px auto 0;background:#203d49;color:#f8e8c6;border:1px solid #618493}
+#practice-game{margin-top:8px;background:#284538;border-color:#6e9b7c}
 #page-progress .note{line-height:1.9}.setup-select input[type=range]{width:min(55%,240px);accent-color:#dfb060}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #57dff4;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -108,7 +109,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
       <button id="professional-mode" class="pro-mode-button" type="button" aria-label="شروع بازی حرفه‌ای">
         <span class="mode-icon" aria-hidden="true">✦</span><span class="mode-copy"><strong>ورود به میدان حرفه‌ای</strong><small>بازی سریع · قدرت با فشار یا فلیک</small></span>
       </button>
-      <button id="start-game">شروع مسابقه</button><button id="quick-game" type="button">⚡ بازی سریع · دو گل، سه حرکت</button>
+      <button id="start-game">شروع مسابقه</button><button id="quick-game" type="button">⚡ بازی سریع · دو گل، سه حرکت</button><button id="practice-game" type="button">🎯 تمرین تعاملی · پاس، بازکردن مسیر، گل</button>
     </div>
     <div class="menu-page" id="page-cup">
       <label class="setup-select"><span>رقابت</span><select id="tournament-kind"><option value="national">جام ملت‌ها</option><option value="club">جام باشگاه‌ها</option></select></label>
@@ -840,6 +841,7 @@ function updateSettingsButtons(){document.getElementById("haptics-toggle").textC
 function cycleTheme(){const available=THEMES.map((t,i)=>({t,i})).filter(x=>progress.goals>=x.t.min);const pos=available.findIndex(x=>x.i===themeIndex);themeIndex=available[(pos+1)%available.length].i;persistSettings();updateSettingsButtons();}
 function startDaily(){practiceMode=false;const day=localDateKey();dailyDate=day;let h=2166136261;for(const c of day)h=Math.imul(h^c.charCodeAt(0),16777619);dailySeed=h>>>0;if(!randomBeforeDaily)randomBeforeDaily=Math.random;Math.random=dailyRand(dailySeed);dailyMode=true;tournamentMode=false;professionalMode=false;vsAI=true;winningScore=1;configuredMoves=2+dailySeed%3;selectedSurface=SURFACES[dailySeed%SURFACES.length].id;hideMenuAndStart(false);}
 document.getElementById("quick-game").addEventListener("click",()=>{finishDailyRng();practiceMode=false;dailyMode=false;tournamentMode=false;professionalMode=false;winningScore=2;configuredMoves=3;selectedSurface="table";vsAI=false;hideMenuAndStart(false);});
+document.getElementById("practice-game").addEventListener("click",()=>{finishDailyRng();practiceMode=true;practicePass=false;practiceGate=false;dailyMode=false;tournamentMode=false;professionalMode=false;vsAI=false;hideMenuAndStart(false);});
 document.getElementById("daily-challenge").addEventListener("click",startDaily);
 document.getElementById("haptics-toggle").addEventListener("click",()=>{haptics=!haptics;persistSettings();updateSettingsButtons();});
 document.getElementById("motion-toggle").addEventListener("click",()=>{reducedMotion=!reducedMotion;persistSettings();updateSettingsButtons();});
