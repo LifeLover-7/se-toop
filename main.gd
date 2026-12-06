@@ -1799,8 +1799,8 @@ func _refresh_progress_ui() -> void:
 	haptics_button.text = "بازخورد لرزشی: %s" % ("روشن" if haptics_enabled else "خاموش")
 	reduced_motion_button.text = "کاهش حرکت: %s" % ("روشن" if reduced_motion else "خاموش")
 	colorblind_button.text = "رنگ‌بندی کوررنگی: %s" % ("روشن" if colorblind_palette else "خاموش")
-	var theme_names := ["چوب کلاسیک", "اقیانوس", "زمرد", "شب نئون"]
-	theme_cycle_button.text = "پوستهٔ میز: %s" % theme_names[clampi(theme_index, 0, 3)]
+	var theme_button_names := ["چوب کلاسیک", "اقیانوس", "زمرد", "شب نئون"]
+	theme_cycle_button.text = "پوستهٔ میز: %s" % theme_button_names[clampi(theme_index, 0, 3)]
 
 func _unlock_achievement(key: String) -> void:
 	if unlocked_achievements.has(key):
