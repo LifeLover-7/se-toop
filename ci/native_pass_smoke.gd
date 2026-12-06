@@ -197,11 +197,11 @@ func _run() -> void:
 		await physics_frame
 	if goal_probe.linear_velocity.y <= 0 or goal_probe.linear_velocity.y >= 270.0:
 		failures.append("Goal backstop bounce is missing or still too forceful")
-	var manual_score := game.winning_score
-	var manual_moves := game.configured_moves
-	var manual_surface := game.selected_surface
-	var manual_difficulty := game.ai_difficulty
-	var manual_ai := game.vs_ai
+	var manual_score: int = game.winning_score
+	var manual_moves: int = game.configured_moves
+	var manual_surface: int = game.selected_surface
+	var manual_difficulty: int = game.ai_difficulty
+	var manual_ai: bool = game.vs_ai
 	game.winning_score = 6
 	game.configured_moves = 7
 	game.selected_surface = 5
