@@ -2,3 +2,6 @@
 *.import
 export_presets.cfg
 artifacts/
+.gradle/
+android-webview/.gradle/
+android-webview/**/build/

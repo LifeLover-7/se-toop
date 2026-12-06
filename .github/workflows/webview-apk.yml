@@ -1,0 +1,52 @@
+name: HTML WebView Android APK
+
+on:
+  push:
+    branches:
+      - arena/715dea8b-se-toop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webview-apk:
+    name: Package browser game without Godot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build dependency-free WebView APK
+        working-directory: android-webview
+        run: |
+          gradle --no-daemon --stacktrace :app:assembleDebug
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          unzip -p "$apk" assets/index.html | grep -q 'سه‌توپ'
+          ls -lh "$apk"
+
+      - name: Upload small HTML Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeToop-HTML-Android-debug
+          path: android-webview/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
