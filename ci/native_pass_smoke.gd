@@ -76,10 +76,10 @@ func _run() -> void:
 	print("Smoke checkpoint: pass-gap shot completed")
 	var failures: Array[String] = []
 	game._pause_game()
-	if game.state != 6 or not game.pause_overlay.visible or not get_tree().paused:
+	if game.state != 6 or not game.pause_overlay.visible or not paused:
 		failures.append("Pause overlay did not freeze and expose the live game")
 	game._resume_game()
-	if game.state != WAITING_FOR_INPUT or get_tree().paused:
+	if game.state != WAITING_FOR_INPUT or paused:
 		failures.append("Resume did not restore the active turn")
 	game.stats["goals"] = 5
 	game.theme_index = 0
