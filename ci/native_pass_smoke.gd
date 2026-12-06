@@ -19,7 +19,8 @@ func _run() -> void:
 		setup_failures.append("Daily challenge or quick play control is missing")
 	if game.pause_overlay == null or game.theme_cycle_button == null:
 		setup_failures.append("Pause overlay or unlockable visual theme control is missing")
-	game.tournament_log = ["Round 1 · Team A vs Team B"]
+	var bracket_test_log: Array[String] = ["Round 1 · Team A vs Team B"]
+	game.tournament_log = bracket_test_log
 	game._refresh_tournament_bracket()
 	if not game.bracket_label.text.contains("Team A"):
 		setup_failures.append("Visual tournament bracket did not render its round log")
