@@ -102,7 +102,6 @@
 #quick-game,#practice-game{width:min(100%,430px);margin:9px auto 0;background:#203d49;color:#f8e8c6;border:1px solid #618493}
 #practice-game{margin-top:8px;background:#284538;border-color:#6e9b7c}
 #menu .card>.note{margin:18px auto 2px!important;padding-top:8px;line-height:1.7!important;border-top:1px solid rgba(255,255,255,.06)}
-#page-play .tutorial-note{margin:14px auto 0!important;padding-top:10px!important;line-height:1.7!important;border-top:1px solid rgba(255,255,255,.06)}
 #page-progress .note{line-height:1.9}.setup-select input[type=range]{width:min(55%,240px);accent-color:#dfb060}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #57dff4;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -112,7 +111,23 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   html,body{overflow-x:hidden;overscroll-behavior:none}
   #menu,#tutorial,#pause-screen,#winner-screen{overflow-x:hidden;touch-action:pan-y}
   .card{box-sizing:border-box;width:min(580px,100%);max-width:100%;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
-  #menu .card{width:min(580px,100%)}
+  #menu .card{width:min(580px,100%);padding:clamp(16px,2.4vh,24px) clamp(16px,4vw,28px) 20px}
+  #menu .eyebrow{margin-bottom:2px!important;font-size:.65rem!important}
+  #menu .brand-mark{height:34px;gap:8px;margin:0 auto 4px}
+  #menu .paper-ball{width:26px;height:26px}
+  #menu .brand-link{width:18px}
+  #menu .card h1{font-size:clamp(2rem,7vw,3rem);line-height:1.02}
+  #menu .card>p:not(.eyebrow){margin:3px 0 9px;font-size:.9rem}
+  #menu .menu-tabs{margin:8px auto 12px}
+  #menu .rank-quest{margin-bottom:10px;padding:10px 12px 8px}
+  #menu .xp-track{height:6px;margin:8px 0 6px}
+  #menu .badge-row{margin-top:6px}
+  #menu .mini-badge{width:22px;height:22px}
+  #menu #page-play>.menu-section-heading{margin:8px auto}
+  #menu .pro-mode-button{min-height:70px;margin-bottom:8px}
+  #menu .mode-grid{gap:8px;margin-bottom:10px}
+  #menu .mode-tile{min-height:72px;padding:9px 11px}
+  #menu .mode-tile.daily-tile{min-height:46px}
   .menu-page{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
   .menu-section-heading{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:min(100%,430px);margin:4px auto 12px;text-align:right}
   .menu-section-heading span{font-size:1rem;font-weight:900;color:#ffe0a1}
@@ -163,7 +178,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     <h1>سه‌توپ</h1>
     <p>سه توپ، یک میز، یک قهرمان</p>
     <nav class="menu-tabs" aria-label="بخش‌های منو">
-      <button class="active" data-page="play">بازی</button><button data-page="cup">جام</button><button data-page="arena">زمین و صدا</button><button data-page="progress">پیشرفت</button>
+      <button class="active" data-page="play">بازی</button><button data-page="cup">جام</button><button data-page="arena">تنظیمات</button><button data-page="progress">پیشرفت</button>
     </nav>
     <div class="menu-page active" id="page-play">
       <section class="rank-quest" aria-label="سطح و مأموریت بازیکن">
@@ -172,15 +187,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
         <div class="quest-row"><span id="menu-quest-icon">🎯</span><span id="menu-quest-label">مأموریت: اولین گل را ثبت کن</span><strong id="menu-quest-progress">۰٪</strong></div>
         <div class="badge-row" id="menu-badges" aria-label="نشان‌های افتخار"><span class="mini-badge locked">⚽</span><span class="mini-badge locked">🏅</span><span class="mini-badge locked">🏆</span><span class="mini-badge locked">☀️</span></div>
       </section>
-      <details class="match-settings">
-        <summary><span class="settings-summary-icon">⚙</span><span><strong>تنظیم مسابقه</strong><small>حرکت‌ها، امتیاز و حریف</small></span><span class="summary-chevron">⌄</span></summary>
-        <div class="match-settings-body">
-          <div class="move-row"><button id="move-minus" aria-label="کم کردن حرکت">−</button><strong id="move-count">۳ حرکت در هر نوبت</strong><button id="move-plus" aria-label="زیاد کردن حرکت">+</button></div>
-          <div class="move-row score-row"><button id="score-minus" aria-label="کم کردن گل لازم برای برد">−</button><strong id="score-target">هدف قهرمانی: ۳ گل</strong><button id="score-plus" aria-label="زیاد کردن گل لازم برای برد">+</button></div>
-          <div class="mode-pick"><button id="vs-ai" type="button">👤 دو نفره</button><button id="ai-difficulty" type="button">هوش مصنوعی: معمولی</button></div>
-          <button id="start-game">شروع مسابقه با این تنظیمات</button>
-        </div>
-      </details>
       <div class="menu-section-heading"><span>حالت بازی را انتخاب کن</span><small>یک میز، چند راه برای قهرمانی</small></div>
       <button id="professional-mode" class="pro-mode-button" type="button" aria-label="شروع بازی حرفه‌ای">
         <span class="mode-icon" aria-hidden="true">✦</span><span class="mode-copy"><strong>میدان حرفه‌ای</strong><small>رقابت جدی · مهارتت را ثابت کن</small></span><span class="mode-chevron" aria-hidden="true">‹</span>
@@ -190,7 +196,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
         <button id="practice-game" class="mode-tile practice-tile" type="button"><span class="tile-icon">🎯</span><strong>تمرین مهارت</strong><small>پاس تا گل · مرحله‌ای</small></button>
         <button id="daily-challenge" class="mode-tile daily-tile" type="button">☀️ چالش روزانهٔ ثابت</button>
       </div>
-      <p class="note tutorial-note">راهنمای حرفه‌ای فقط در نخستین ورود نمایش داده می‌شود.</p>
     </div>
     <div class="menu-page" id="page-cup">
       <div class="menu-section-heading"><span>جام قهرمانان</span><small>ترکیبت را بچین و برای جام بجنگ</small></div>
@@ -201,7 +206,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
       <button id="tournament-start" type="button">🏆 آغاز جام</button>
     </div>
     <div class="menu-page" id="page-arena">
-      <div class="menu-section-heading"><span>شخصی‌سازی میدان</span><small>چند انتخاب ساده برای حال‌وهوای مسابقه</small></div>
+      <div class="menu-section-heading"><span>تنظیمات بازی</span><small>قوانین مسابقه، ظاهر میدان و صدا</small></div>
+      <details class="match-settings">
+        <summary><span class="settings-summary-icon">⚙</span><span><strong>قوانین مسابقه</strong><small>حرکت‌ها، امتیاز و حریف</small></span><span class="summary-chevron">⌄</span></summary>
+        <div class="match-settings-body">
+          <div class="move-row"><button id="move-minus" aria-label="کم کردن حرکت">−</button><strong id="move-count">۳ حرکت در هر نوبت</strong><button id="move-plus" aria-label="زیاد کردن حرکت">+</button></div>
+          <div class="move-row score-row"><button id="score-minus" aria-label="کم کردن گل لازم برای برد">−</button><strong id="score-target">هدف قهرمانی: ۳ گل</strong><button id="score-plus" aria-label="زیاد کردن گل لازم برای برد">+</button></div>
+          <div class="mode-pick"><button id="vs-ai" type="button">👤 دو نفره</button><button id="ai-difficulty" type="button">هوش مصنوعی: معمولی</button></div>
+          <button id="start-game">شروع مسابقه</button>
+        </div>
+      </details>
       <section class="settings-group"><h3>ظاهر بازی</h3>
       <label class="setup-select"><span>زمین مسابقه</span><select id="surface-select">
         <option value="grass">چمن طبیعی</option><option value="indoor">سالن فوتسال</option><option value="asphalt">آسفالت</option>
@@ -1281,9 +1295,10 @@ function draw(){
   ctx.fillStyle="#21573b";ctx.fillRect(GOAL.x,GOAL.y-WALL,GOAL.w,WALL);
   // خط وضعیت دقیقاً روی لبهٔ پشتیِ قاب دروازه، هم‌راستا با دیوارهٔ تور.
   const backLineColor=gateOpen?"#65ffad":"rgba(255,255,255,.20)";
-  ctx.save();ctx.strokeStyle=backLineColor;ctx.lineWidth=4;
-  if(gateOpen){ctx.shadowColor="#55ffab";ctx.shadowBlur=14;}
-  ctx.beginPath();ctx.moveTo(GOAL.x,GOAL.y-WALL);ctx.lineTo(GOAL.x+GOAL.w,GOAL.y-WALL);ctx.stroke();ctx.restore();
+  const backLineY=GOAL.y-WALL/2;
+  ctx.save();ctx.strokeStyle=backLineColor;ctx.lineWidth=4;ctx.lineCap="butt";
+  if(gateOpen){ctx.shadowColor="#55ffab";ctx.shadowBlur=10;}
+  ctx.beginPath();ctx.moveTo(GOAL.x+2,backLineY);ctx.lineTo(GOAL.x+GOAL.w-2,backLineY);ctx.stroke();ctx.restore();
 
   // LEDها
   const led = gateOpen ? "#40ff6b" : "#ff2e2e";
@@ -1433,11 +1448,8 @@ function drawHud(){
 
   drawHudText(turnText,740,34,425,26,"#f2f2f2");
   drawHudText(statusText,740,76,425,22,"#d1c8b8");
-  if(!professionalMode){
-    ctx.fillStyle="rgba(255,255,255,0.12)"; rr(315,101,270,10,5); ctx.fill();
-    if(gateOpen){ctx.fillStyle="#70edaf";rr(315,101,270,10,5);ctx.fill();}
-  }
-
+  // Gate state already appears in turnText; avoid a second horizontal HUD bar that
+  // could be mistaken for the physical line behind the goal.
   drawHudMenuButton(968,18,94,82);
   if(banner.on){
     const t=banner.t; let sc=1,al=1;

@@ -263,10 +263,13 @@ func _run() -> void:
 	game._refresh_goal_net()
 	if game.net_vertical_lines.is_empty() or not game.net_vertical_lines[0].visible:
 		failures.append("Soft vibrating net style did not render its net strands")
-	var rear_goal_y: float = game.GOAL_RECT.position.y - game.WALL_THICKNESS
+	var rear_goal_y: float = game.GOAL_RECT.position.y - game.WALL_THICKNESS * 0.5
+	var rear_line_inset: float = game.goal_line.width * 0.5
 	if not is_equal_approx(game.goal_line.points[0].y, rear_goal_y) \
-			or not is_equal_approx(game.goal_line.points[1].y, rear_goal_y):
-		failures.append("Gate status line is not aligned to the rear goal frame")
+			or not is_equal_approx(game.goal_line.points[1].y, rear_goal_y) \
+			or not is_equal_approx(game.goal_line.points[0].x, game.GOAL_RECT.position.x + rear_line_inset) \
+			or not is_equal_approx(game.goal_line.points[1].x, game.GOAL_RECT.end.x - rear_line_inset):
+		failures.append("Gate status line must be centered in the rear wall and end inside both posts")
 	game._set_gate(true, true)
 	if game.goal_line.default_color.g < 0.9:
 		failures.append("Rear goal line did not light when the gate opened")

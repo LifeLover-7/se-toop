@@ -459,10 +459,14 @@ func _build_environment() -> void:
 	goal_line.width = 5.0
 	goal_line.z_index = 5
 	goal_line.default_color = Color(1.0, 1.0, 1.0, 0.22)
-	var rear_goal_y := GOAL_RECT.position.y - WALL_THICKNESS
+	# Put the indicator through the center of the rear wall, inside the goal posts.
+	var rear_goal_y := GOAL_RECT.position.y - WALL_THICKNESS * 0.5
+	var line_inset := goal_line.width * 0.5
+	goal_line.begin_cap_mode = Line2D.LINE_CAP_NONE
+	goal_line.end_cap_mode = Line2D.LINE_CAP_NONE
 	goal_line.points = PackedVector2Array([
-		Vector2(GOAL_RECT.position.x, rear_goal_y),
-		Vector2(GOAL_RECT.end.x, rear_goal_y)
+		Vector2(GOAL_RECT.position.x + line_inset, rear_goal_y),
+		Vector2(GOAL_RECT.end.x - line_inset, rear_goal_y)
 	])
 	add_child(goal_line)
 
@@ -1065,7 +1069,7 @@ func _build_hud() -> void:
 	menu_accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_panel.add_child(menu_accent)
 	menu_tab_buttons.clear()
-	var menu_tab_names := ["مسابقه", "جام", "زمین و صدا", "رکوردها"]
+	var menu_tab_names := ["مسابقه", "جام", "تنظیمات", "رکوردها"]
 	for tab_index in range(menu_tab_names.size()):
 		var tab := _new_button(menu_panel, menu_tab_names[tab_index])
 		tab.pressed.connect(_set_menu_tab.bind(tab_index))
@@ -2682,6 +2686,11 @@ func _process(delta: float) -> void:
 	_fill_music_buffer()
 	if main_camera == null:
 		return
+	var show_approach_meter := not professional_mode and is_dragging
+	goal_meter_bg.visible = show_approach_meter
+	goal_meter.visible = show_approach_meter
+	if not show_approach_meter:
+		goal_meter.size.x = 0.0
 	if shake_strength > 0.15:
 		shake_strength = lerpf(shake_strength, 0.0, 10.0 * delta)
 		main_camera.position = camera_center + Vector2(
@@ -3067,12 +3076,9 @@ func _update_hud() -> void:
 		_player_display_name(current_player), _fa(moves_left), _fa(moves_per_turn), gate_txt, cup_score
 	]
 	if goal_meter != null:
-		if gate_open:
-			goal_meter.size.x = goal_meter_bg.size.x
-			goal_meter.color = Color(0.3, 1.0, 0.5)
-		else:
+		goal_meter.color = Color(0.3, 1.0, 0.5) if gate_open else Color(1.0, 0.35, 0.35)
+		if not is_dragging:
 			goal_meter.size.x = 0.0
-			goal_meter.color = Color(1.0, 0.35, 0.35)
 
 ## ارقام فارسی برای HUD
 func _fa(n: int) -> String:
