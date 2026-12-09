@@ -773,7 +773,7 @@ func _animate_soft_net() -> void:
 		goal_backstop.position = goal_backstop_rest_position + Vector2(0.0, -12.0)
 		net_backstop_tween = create_tween()
 		net_backstop_tween.tween_property(goal_backstop, "position",
-			goal_backstop_rest_position, 0.30).set_trans(Tween.TRANS_SPRING).set_ease(Tween.EASE_OUT)
+			goal_backstop_rest_position, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_vibrate_haptics(0.025)
 	net_vibration_tween = create_tween().set_parallel(true)
 	net_vibration_tween.tween_property(goal_mesh_panel, "position:y", GOAL_RECT.position.y - 7.0, 0.055)
