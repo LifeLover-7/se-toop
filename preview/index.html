@@ -172,15 +172,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
         <div class="quest-row"><span id="menu-quest-icon">🎯</span><span id="menu-quest-label">مأموریت: اولین گل را ثبت کن</span><strong id="menu-quest-progress">۰٪</strong></div>
         <div class="badge-row" id="menu-badges" aria-label="نشان‌های افتخار"><span class="mini-badge locked">⚽</span><span class="mini-badge locked">🏅</span><span class="mini-badge locked">🏆</span><span class="mini-badge locked">☀️</span></div>
       </section>
-      <div class="menu-section-heading"><span>حالت بازی را انتخاب کن</span><small>یک میز، چند راه برای قهرمانی</small></div>
-      <button id="professional-mode" class="pro-mode-button" type="button" aria-label="شروع بازی حرفه‌ای">
-        <span class="mode-icon" aria-hidden="true">✦</span><span class="mode-copy"><strong>میدان حرفه‌ای</strong><small>رقابت جدی · مهارتت را ثابت کن</small></span><span class="mode-chevron" aria-hidden="true">‹</span>
-      </button>
-      <div class="mode-grid" aria-label="حالت‌های سریع بازی">
-        <button id="quick-game" class="mode-tile quick-tile" type="button"><span class="tile-icon">⚡</span><strong>بازی سریع</strong><small>شروع فوری · ۲ گل</small></button>
-        <button id="practice-game" class="mode-tile practice-tile" type="button"><span class="tile-icon">🎯</span><strong>تمرین مهارت</strong><small>پاس تا گل · مرحله‌ای</small></button>
-        <button id="daily-challenge" class="mode-tile daily-tile" type="button">☀️ چالش روزانهٔ ثابت</button>
-      </div>
       <details class="match-settings">
         <summary><span class="settings-summary-icon">⚙</span><span><strong>تنظیم مسابقه</strong><small>حرکت‌ها، امتیاز و حریف</small></span><span class="summary-chevron">⌄</span></summary>
         <div class="match-settings-body">
@@ -190,6 +181,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
           <button id="start-game">شروع مسابقه با این تنظیمات</button>
         </div>
       </details>
+      <div class="menu-section-heading"><span>حالت بازی را انتخاب کن</span><small>یک میز، چند راه برای قهرمانی</small></div>
+      <button id="professional-mode" class="pro-mode-button" type="button" aria-label="شروع بازی حرفه‌ای">
+        <span class="mode-icon" aria-hidden="true">✦</span><span class="mode-copy"><strong>میدان حرفه‌ای</strong><small>رقابت جدی · مهارتت را ثابت کن</small></span><span class="mode-chevron" aria-hidden="true">‹</span>
+      </button>
+      <div class="mode-grid" aria-label="حالت‌های سریع بازی">
+        <button id="quick-game" class="mode-tile quick-tile" type="button"><span class="tile-icon">⚡</span><strong>بازی سریع</strong><small>شروع فوری · ۲ گل</small></button>
+        <button id="practice-game" class="mode-tile practice-tile" type="button"><span class="tile-icon">🎯</span><strong>تمرین مهارت</strong><small>پاس تا گل · مرحله‌ای</small></button>
+        <button id="daily-challenge" class="mode-tile daily-tile" type="button">☀️ چالش روزانهٔ ثابت</button>
+      </div>
       <p class="note tutorial-note">راهنمای حرفه‌ای فقط در نخستین ورود نمایش داده می‌شود.</p>
     </div>
     <div class="menu-page" id="page-cup">
@@ -327,7 +327,7 @@ const ST = {MENU:0, SETUP:1, WAIT:2, MOVING:3, TRANS:4, OVER:5, PAUSED:6};
 let state = ST.MENU;
 let balls = [];
 let activeBall = null, otherBalls = [], prevActive = {x:0,y:0};
-let gapCrossed = false, gateOpen = false, shotCollided = false;
+let gapCrossed = false, gateOpen = false, shotCollided = false, goalPending = false;
 let passLineA=null, passLineB=null;
 let gateAnim = {l:390, r:540, lt:390, rt:540};
 let dragging = false, dragBall = null, dragPos = {x:0,y:0}, dragStartPos = {x:0,y:0};
@@ -445,6 +445,7 @@ function showBanner(text,color){ banner={text,color,t:0,on:true}; }
 function afterDelay(sec, fn){ timers.push({t:sec, fn}); }
 
 function startTurn(p){
+  goalPending=false;
   player = p;
   movesLeft = movesPerTurn;
   state = ST.SETUP;
@@ -632,8 +633,22 @@ function onField(p){
   return inRect(p,TABLE) || inRect(p,goalTunnel);
 }
 
+function beginGoalCelebration(){
+  if(goalPending)return;
+  goalPending=true;
+  burst(GOAL.x+GOAL.w/2,GOAL.y+38,56,"#ffe066",1.2,240,620);
+  sfx(440,900,0.24);shake=Math.max(shake,14);
+  statusText="گل شد! توپ را تا تور دنبال کن…";
+  showBanner("گلللل!","#4dff80");
+  afterDelay(1.25,()=>{
+    if(state!==ST.MOVING||!goalPending)return;
+    goalPending=false;
+    finish("GOAL");
+  });
+}
+
 function checkShot(){
-  if(state!==ST.MOVING || !activeBall) return;
+  if(state!==ST.MOVING || !activeBall || goalPending) return;
   const act = activeBall.p;
 
   if(shotCollided){
@@ -651,9 +666,7 @@ function checkShot(){
     } else if(professionalMode && currentTurnMoveNumber()<Math.min(3,movesPerTurn)){
       finish("FOUL",professionalEarlyGoalMessage());
     } else {
-      burst(GOAL.x+GOAL.w/2, GOAL.y+40, 48, "#ffe066", 1.1, 220, 520);
-      sfx(440,900,0.24); shake=Math.max(shake,14);
-      finish("GOAL");
+      beginGoalCelebration();
     }
     return;
   }
@@ -873,6 +886,7 @@ function updateMoveCount(){
   refreshTournamentMenu();
 }
 function showMenu(){
+  goalPending=false;
   if(dailyMode)restoreDailySetup();
   finishDailyRng();dailyMode=false;practiceMode=false;practiceComplete=false;state=ST.MENU; dragging=false; dragBall=null; activeBall=null;
   tournamentMode=false;professionalMode=false;updateMoveCount();
@@ -1229,9 +1243,11 @@ function draw(){
   }
   ctx.restore();ctx.restore();
   ctx.fillStyle="#21573b";ctx.fillRect(GOAL.x,GOAL.y-WALL,GOAL.w,WALL);
-  // خط دروازه
-  ctx.strokeStyle="rgba(89,255,140,0.55)"; ctx.lineWidth=4;
-  ctx.beginPath(); ctx.moveTo(GOAL.x,GOAL.y+GOAL.h+6); ctx.lineTo(GOAL.x+GOAL.w,GOAL.y+GOAL.h+6); ctx.stroke();
+  // خط وضعیت دقیقاً روی لبهٔ پشتیِ قاب دروازه، هم‌راستا با دیوارهٔ تور.
+  const backLineColor=gateOpen?"#65ffad":"rgba(255,255,255,.20)";
+  ctx.save();ctx.strokeStyle=backLineColor;ctx.lineWidth=4;
+  if(gateOpen){ctx.shadowColor="#55ffab";ctx.shadowBlur=14;}
+  ctx.beginPath();ctx.moveTo(GOAL.x,GOAL.y-WALL);ctx.lineTo(GOAL.x+GOAL.w,GOAL.y-WALL);ctx.stroke();ctx.restore();
 
   // LEDها
   const led = gateOpen ? "#40ff6b" : "#ff2e2e";

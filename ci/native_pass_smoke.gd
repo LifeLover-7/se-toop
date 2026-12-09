@@ -263,6 +263,14 @@ func _run() -> void:
 	game._refresh_goal_net()
 	if game.net_vertical_lines.is_empty() or not game.net_vertical_lines[0].visible:
 		failures.append("Soft vibrating net style did not render its net strands")
+	var rear_goal_y: float = game.GOAL_RECT.position.y - game.WALL_THICKNESS
+	if not is_equal_approx(game.goal_line.points[0].y, rear_goal_y) \
+			or not is_equal_approx(game.goal_line.points[1].y, rear_goal_y):
+		failures.append("Gate status line is not aligned to the rear goal frame")
+	game._set_gate(true, true)
+	if game.goal_line.default_color.g < 0.9:
+		failures.append("Rear goal line did not light when the gate opened")
+	game._set_gate(false, true)
 	if not game.goal_backstop is AnimatableBody2D \
 			or not is_equal_approx(game.goal_backstop.physics_material_override.bounce, 0.04):
 		failures.append("Soft net backstop did not use a compliant low-rebound collision")
@@ -279,5 +287,23 @@ func _run() -> void:
 			push_error(failure_message)
 		quit(1)
 		return
-	print("Native smoke tests passed: pass, goal bounce, score target, and back navigation.")
+	var goals_before_celebration := int(game.stats["goals"])
+	game.scores = [0, 0]
+	game.winning_score = 15
+	game.current_player = 1
+	game.active_ball = game.balls[0]
+	game.state = 3
+	game.goal_pending = false
+	game._begin_goal_celebration()
+	await get_tree().create_timer(0.1).timeout
+	if not game.goal_pending or game.state != 3 or game.victory_overlay.visible:
+		push_error("Goal result appeared before its celebration animation finished")
+		quit(1)
+		return
+	await get_tree().create_timer(1.3).timeout
+	if game.goal_pending or int(game.stats["goals"]) != goals_before_celebration + 1:
+		push_error("Goal score was not committed after its celebration delay")
+		quit(1)
+		return
+	print("Native smoke tests passed: goal animation delay, rear goal line, soft net, pass, bounce, and score.")
 	quit(0)

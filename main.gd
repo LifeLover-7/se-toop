@@ -145,6 +145,7 @@ var futsal_markings: Array[Line2D] = []
 var gate_open := false
 var gap_crossed := false
 var shot_collided := false
+var goal_pending := false
 var shot_physics_frames := 0
 var pass_line_a := Vector2.ZERO
 var pass_line_b := Vector2.ZERO
@@ -455,11 +456,13 @@ func _build_environment() -> void:
 	add_child(attack_line)
 
 	goal_line = Line2D.new()
-	goal_line.width = 4.0
-	goal_line.default_color = Color(0.35, 1.0, 0.55, 0.55)
+	goal_line.width = 5.0
+	goal_line.z_index = 5
+	goal_line.default_color = Color(1.0, 1.0, 1.0, 0.22)
+	var rear_goal_y := GOAL_RECT.position.y - WALL_THICKNESS
 	goal_line.points = PackedVector2Array([
-		Vector2(GOAL_RECT.position.x, GOAL_RECT.end.y + 6.0),
-		Vector2(GOAL_RECT.end.x, GOAL_RECT.end.y + 6.0)
+		Vector2(GOAL_RECT.position.x, rear_goal_y),
+		Vector2(GOAL_RECT.end.x, rear_goal_y)
 	])
 	add_child(goal_line)
 
@@ -827,6 +830,8 @@ func _set_gate(open: bool, instant: bool = false) -> void:
 		gate_led_left.color = led
 	if gate_led_right != null:
 		gate_led_right.color = led
+	if goal_line != null:
+		goal_line.default_color = Color(0.28, 1.0, 0.58, 0.92) if open else Color(1.0, 1.0, 1.0, 0.22)
 
 	var left_x := GOAL_RECT.position.x - 150.0 if open else GOAL_RECT.position.x
 	var right_x := GOAL_RECT.end.x if open else GOAL_RECT.position.x + 150.0
@@ -2004,6 +2009,7 @@ func _change_winning_score(amount: int) -> void:
 	_update_move_count_label()
 
 func _show_main_menu() -> void:
+	goal_pending = false
 	if daily_challenge:
 		_restore_daily_settings()
 	daily_challenge = false
@@ -2292,6 +2298,7 @@ func _spawn_balls() -> void:
 
 
 func _start_new_match() -> void:
+	goal_pending = false
 	match_recorded = false
 	if daily_challenge:
 		seed(daily_seed)
@@ -2301,6 +2308,7 @@ func _start_new_match() -> void:
 	_show_toast("")
 
 func _start_turn(player_idx: int) -> void:
+	goal_pending = false
 	current_player = player_idx
 	for i in range(ball_crease_lines.size()):
 		ball_crease_lines[i].default_color = _player_team_color(current_player).lightened(0.10)
@@ -2716,7 +2724,7 @@ func _physics_process(_delta: float) -> void:
 			status_label.text = ""
 			_update_hud()
 		return
-	if state != GameState.BALLS_MOVING or active_ball == null:
+	if state != GameState.BALLS_MOVING or active_ball == null or goal_pending:
 		return
 
 	# apply_central_impulse is integrated after this frame's script callbacks.
@@ -2756,7 +2764,7 @@ func _physics_process(_delta: float) -> void:
 		elif professional_mode and _current_turn_move_number() < mini(3, moves_per_turn):
 			_finish_shot(ShotKind.FOUL, _professional_early_goal_message())
 		else:
-			_finish_shot(ShotKind.GOAL)
+			_begin_goal_celebration()
 		return
 	# ۲) افتادن توپ از زمین (میز + دهانهٔ دروازه) → خطا
 	for b in balls:
@@ -2774,6 +2782,22 @@ func _physics_process(_delta: float) -> void:
 			break
 	if all_stopped:
 		_judge_shot()
+
+func _begin_goal_celebration() -> void:
+	if goal_pending:
+		return
+	goal_pending = true
+	status_label.text = "گل شد! توپ را تا تور دنبال کن…"
+	_show_banner("گلللل!", Color(0.3, 1.0, 0.5))
+	goal_particles.restart()
+	_trigger_shake(14.0)
+	_play_sfx(440.0, 900.0, 0.24)
+	_vibrate_haptics(0.12)
+	await get_tree().create_timer(1.25, false).timeout
+	if state != GameState.BALLS_MOVING or not goal_pending:
+		return
+	goal_pending = false
+	_finish_shot(ShotKind.GOAL)
 
 func _is_on_field(p: Vector2) -> bool:
 	var goal_tunnel := Rect2(
@@ -2843,11 +2867,7 @@ func _finish_shot(kind: ShotKind, foul_reason: String = "") -> void:
 				_unlock_achievement("pro_goal")
 			if not daily_challenge:
 				_save_winning_score()
-			_vibrate_haptics(0.12)
 			_refresh_progress_ui()
-			goal_particles.restart()
-			_trigger_shake(14.0)
-			_play_sfx(440.0, 900.0, 0.24)
 			_update_hud()
 			if scores[current_player - 1] >= _match_target_score() and tournament_mode:
 				_finish_tournament_match()
