@@ -288,7 +288,8 @@ func _run() -> void:
 		quit(1)
 		return
 	var goals_before_celebration := int(game.stats["goals"])
-	game.scores = [0, 0]
+	game.scores[0] = 0
+	game.scores[1] = 0
 	game.winning_score = 15
 	game.current_player = 1
 	game.active_ball = game.balls[0]
