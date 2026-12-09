@@ -106,6 +106,52 @@
 #page-progress .note{line-height:1.9}.setup-select input[type=range]{width:min(55%,240px);accent-color:#dfb060}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #57dff4;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+  /* Compact, game-like menu; only vertical scrolling is allowed. */
+  *,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  html,body{overflow-x:hidden;overscroll-behavior:none}
+  #menu,#tutorial,#pause-screen,#winner-screen{overflow-x:hidden;touch-action:pan-y}
+  .card{box-sizing:border-box;width:min(580px,100%);max-width:100%;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+  #menu .card{width:min(580px,100%)}
+  .menu-page{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+  .menu-section-heading{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:min(100%,430px);margin:4px auto 12px;text-align:right}
+  .menu-section-heading span{font-size:1rem;font-weight:900;color:#ffe0a1}
+  .menu-section-heading small{font-size:.75rem;color:#9eabb0}
+  #page-play>.menu-section-heading{margin-top:12px}
+  .pro-mode-button{position:relative;width:100%;min-height:78px;justify-content:flex-start;margin:0 auto 10px;border-radius:19px;text-align:right}
+  .pro-mode-button .mode-copy{align-items:flex-start;text-align:right}
+  .pro-mode-button .mode-chevron{margin-inline-start:auto;font-size:1.8rem;opacity:.8}
+  .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,430px);margin:0 auto 14px}
+  .mode-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-width:0;margin:0;min-height:83px;padding:11px 13px;box-sizing:border-box;border-radius:17px;text-align:right;color:#f6ead6;background:linear-gradient(145deg,#26323a,#182127);border:1px solid rgba(141,190,202,.22);box-shadow:0 8px 18px rgba(0,0,0,.22)}
+  .mode-tile .tile-icon{font-size:1.15rem;line-height:1}
+  .mode-tile strong{font-size:.88rem;color:#fff0d0}
+  .mode-tile small{font-size:.7rem;color:#aebdc0;font-weight:500}
+  .mode-tile.quick-tile{background:linear-gradient(145deg,#30465a,#1c2b38);border-color:rgba(91,190,223,.35)}
+  .mode-tile.practice-tile{background:linear-gradient(145deg,#34473c,#1c2b25);border-color:rgba(132,198,145,.3)}
+  .mode-tile.daily-tile{grid-column:1/-1;align-items:center;min-height:52px;padding:9px 12px;color:#ffedc4;background:linear-gradient(105deg,#463922,#31291b);border-color:rgba(239,194,107,.28);font-weight:800}
+  .match-settings,.advanced-settings{width:min(100%,430px);margin:0 auto 11px;border:1px solid rgba(255,255,255,.09);border-radius:17px;background:rgba(8,13,17,.52);overflow:hidden}
+  .match-settings>summary,.advanced-settings>summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;list-style:none;cursor:pointer;color:#f0e4d0;text-align:right;touch-action:manipulation}
+  .match-settings>summary::-webkit-details-marker,.advanced-settings>summary::-webkit-details-marker{display:none}
+  .match-settings>summary>span:nth-child(2){display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+  .match-settings>summary strong{font-size:.88rem}.match-settings>summary small{font-size:.7rem;color:#98a5aa}
+  .settings-summary-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(238,195,115,.12);color:#f0c777}
+  .summary-chevron{margin-inline-start:auto;color:#9eaab0;font-size:1.2rem;transition:transform .18s}.match-settings[open] .summary-chevron{transform:rotate(180deg)}
+  .match-settings-body{padding:0 12px 13px;border-top:1px solid rgba(255,255,255,.07)}
+  .match-settings .move-row{margin:9px auto;padding:8px 7px}.match-settings #start-game{margin-top:4px}
+  .settings-group{width:min(100%,430px);margin:0 auto 12px;padding:12px 13px 4px;box-sizing:border-box;border:1px solid rgba(255,255,255,.075);border-radius:18px;background:linear-gradient(145deg,rgba(26,34,40,.88),rgba(12,17,21,.78))}
+  .settings-group h3{margin:0 0 9px;color:#e9c77f;font-size:.83rem;text-align:right}
+  .settings-group .setup-select{width:100%;margin-bottom:8px;background:rgba(4,8,11,.32)}
+  .settings-group .setup-select button{min-height:38px;padding:7px 12px;border-radius:11px;font-size:.78rem}
+  .settings-group input[type=range]{min-width:0;max-width:55%;touch-action:pan-x}
+  .advanced-settings>summary{justify-content:space-between;color:#c4c8c7;font-size:.8rem}
+  .compact-settings{padding-top:9px;border-width:1px 0 0;border-radius:0;background:transparent}
+  #page-cup>.menu-section-heading,#page-progress>.menu-section-heading{margin-bottom:9px}
+  #page-cup>.setup-select,#page-cup>.team-picks{width:min(100%,430px)}
+  #page-cup>.note{align-self:center}
+  #page-progress>#stats-summary,#page-progress>#achievement-list{width:min(100%,430px);box-sizing:border-box;padding:14px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(10,16,20,.55);text-align:right}
+  #page-progress>#achievement-list{white-space:pre-line}
+  @media(max-width:360px){.card{padding-inline:14px}.move-row{gap:4px;padding-inline:4px}.move-row strong{min-width:0;font-size:.9rem}#move-minus,#move-plus,#score-minus,#score-plus{width:42px;min-width:42px;padding:5px}.mode-grid{gap:7px}.mode-tile{padding-inline:9px}}
+
 </style>
 </head>
 <body>
@@ -126,16 +172,28 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
         <div class="quest-row"><span id="menu-quest-icon">🎯</span><span id="menu-quest-label">مأموریت: اولین گل را ثبت کن</span><strong id="menu-quest-progress">۰٪</strong></div>
         <div class="badge-row" id="menu-badges" aria-label="نشان‌های افتخار"><span class="mini-badge locked">⚽</span><span class="mini-badge locked">🏅</span><span class="mini-badge locked">🏆</span><span class="mini-badge locked">☀️</span></div>
       </section>
-      <div class="move-row"><button id="move-minus" aria-label="کم کردن حرکت">−</button><strong id="move-count">۳ حرکت در هر نوبت</strong><button id="move-plus" aria-label="زیاد کردن حرکت">+</button></div>
-      <div class="move-row score-row"><button id="score-minus" aria-label="کم کردن گل لازم برای برد">−</button><strong id="score-target">هدف قهرمانی: ۳ گل</strong><button id="score-plus" aria-label="زیاد کردن گل لازم برای برد">+</button></div>
-      <div class="mode-pick"><button id="vs-ai" type="button">👤 دو نفره</button><button id="ai-difficulty" type="button">هوش مصنوعی: معمولی</button></div>
+      <div class="menu-section-heading"><span>حالت بازی را انتخاب کن</span><small>یک میز، چند راه برای قهرمانی</small></div>
       <button id="professional-mode" class="pro-mode-button" type="button" aria-label="شروع بازی حرفه‌ای">
-        <span class="mode-icon" aria-hidden="true">✦</span><span class="mode-copy"><strong>ورود به میدان حرفه‌ای</strong><small>بازی سریع · قدرت با فشار یا فلیک</small></span>
+        <span class="mode-icon" aria-hidden="true">✦</span><span class="mode-copy"><strong>میدان حرفه‌ای</strong><small>رقابت جدی · مهارتت را ثابت کن</small></span><span class="mode-chevron" aria-hidden="true">‹</span>
       </button>
-      <button id="start-game">شروع مسابقه</button><button id="quick-game" type="button">⚡ بازی سریع · دو گل، سه حرکت</button><button id="practice-game" type="button">🎯 تمرین تعاملی · پاس، بازکردن مسیر، گل</button>
-      <p class="note tutorial-note">راهنمای کامل حرفه‌ای فقط در نخستین ورود نمایش داده می‌شود.</p>
+      <div class="mode-grid" aria-label="حالت‌های سریع بازی">
+        <button id="quick-game" class="mode-tile quick-tile" type="button"><span class="tile-icon">⚡</span><strong>بازی سریع</strong><small>شروع فوری · ۲ گل</small></button>
+        <button id="practice-game" class="mode-tile practice-tile" type="button"><span class="tile-icon">🎯</span><strong>تمرین مهارت</strong><small>پاس تا گل · مرحله‌ای</small></button>
+        <button id="daily-challenge" class="mode-tile daily-tile" type="button">☀️ چالش روزانهٔ ثابت</button>
+      </div>
+      <details class="match-settings">
+        <summary><span class="settings-summary-icon">⚙</span><span><strong>تنظیم مسابقه</strong><small>حرکت‌ها، امتیاز و حریف</small></span><span class="summary-chevron">⌄</span></summary>
+        <div class="match-settings-body">
+          <div class="move-row"><button id="move-minus" aria-label="کم کردن حرکت">−</button><strong id="move-count">۳ حرکت در هر نوبت</strong><button id="move-plus" aria-label="زیاد کردن حرکت">+</button></div>
+          <div class="move-row score-row"><button id="score-minus" aria-label="کم کردن گل لازم برای برد">−</button><strong id="score-target">هدف قهرمانی: ۳ گل</strong><button id="score-plus" aria-label="زیاد کردن گل لازم برای برد">+</button></div>
+          <div class="mode-pick"><button id="vs-ai" type="button">👤 دو نفره</button><button id="ai-difficulty" type="button">هوش مصنوعی: معمولی</button></div>
+          <button id="start-game">شروع مسابقه با این تنظیمات</button>
+        </div>
+      </details>
+      <p class="note tutorial-note">راهنمای حرفه‌ای فقط در نخستین ورود نمایش داده می‌شود.</p>
     </div>
     <div class="menu-page" id="page-cup">
+      <div class="menu-section-heading"><span>جام قهرمانان</span><small>ترکیبت را بچین و برای جام بجنگ</small></div>
       <label class="setup-select"><span>رقابت</span><select id="tournament-kind"><option value="national">جام ملت‌ها</option><option value="club">جام باشگاه‌ها</option></select></label>
       <div class="setup-select"><span>تعداد تیم‌ها</span><button id="tournament-size" type="button">۴ تیم</button></div>
       <div class="team-picks"><button id="team1-cycle" type="button">تیم شما: ایران</button><button id="team2-cycle" type="button">حریف آغازین: ژاپن</button></div>
@@ -143,22 +201,29 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
       <button id="tournament-start" type="button">🏆 آغاز جام</button>
     </div>
     <div class="menu-page" id="page-arena">
+      <div class="menu-section-heading"><span>شخصی‌سازی میدان</span><small>چند انتخاب ساده برای حال‌وهوای مسابقه</small></div>
+      <section class="settings-group"><h3>ظاهر بازی</h3>
       <label class="setup-select"><span>زمین مسابقه</span><select id="surface-select">
         <option value="grass">چمن طبیعی</option><option value="indoor">سالن فوتسال</option><option value="asphalt">آسفالت</option>
         <option value="table">میز چوبی</option><option value="glass">شیشه</option><option value="rug">فرش</option><option value="carpet">موکت</option>
       </select></label>
       <label class="setup-select"><span>تور دروازه</span><select id="net-style"><option value="classic">کلاسیک</option><option value="mesh">توری فلزی</option><option value="team">رنگ تیم</option><option value="paper">کاغذ چین‌خورده</option><option value="soft">تور نرم و ارتعاشی</option></select></label>
-      <label class="setup-select"><span>موسیقی زمینه</span><select id="music-style"><option value="off">خاموش</option><option value="arcade">آرکید</option><option value="stadium">استادیومی</option></select></label>
-      <label class="setup-select"><span>صدای موسیقی</span><input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.45"></label>
-      <label class="setup-select"><span>صدای افکت‌ها</span><input id="sfx-volume" type="range" min="0" max="1" step="0.05" value="0.75"></label>
-      <div class="setup-select"><span>بازخورد لرزشی</span><button id="haptics-toggle" type="button">روشن</button></div>
-      <div class="setup-select"><span>کاهش حرکت</span><button id="motion-toggle" type="button">خاموش</button></div>
-      <div class="setup-select"><span>رنگ‌های کوررنگی</span><button id="colorblind-toggle" type="button">خاموش</button></div>
-      <div class="setup-select"><span>پوستهٔ میز</span><button id="theme-cycle" type="button">چوب کلاسیک</button></div>
+      </section>
+      <section class="settings-group"><h3>صدا و حس بازی</h3>
+      <label class="setup-select"><span>موسیقی</span><select id="music-style"><option value="off">خاموش</option><option value="arcade">آرکید</option><option value="stadium">استادیومی</option></select></label>
+      <label class="setup-select"><span>موسیقی</span><input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="بلندی موسیقی"></label>
+      <label class="setup-select"><span>افکت‌ها</span><input id="sfx-volume" type="range" min="0" max="1" step="0.05" value="0.75" aria-label="بلندی افکت‌ها"></label>
+      <div class="setup-select"><span>لرزش هنگام برخورد</span><button id="haptics-toggle" type="button">روشن</button></div>
+      </section>
+      <details class="advanced-settings"><summary>گزینه‌های بیشتر</summary>
+        <div class="settings-group compact-settings"><div class="setup-select"><span>حرکت‌های آرام‌تر</span><button id="motion-toggle" type="button">خاموش</button></div>
+        <div class="setup-select"><span>رنگ‌بندی دسترس‌پذیر</span><button id="colorblind-toggle" type="button">خاموش</button></div>
+        <div class="setup-select"><span>پوستهٔ میز</span><button id="theme-cycle" type="button">چوب کلاسیک</button></div></div>
+      </details>
     </div>
     <div class="menu-page" id="page-progress">
+      <div class="menu-section-heading"><span>کارنامهٔ قهرمان</span><small>هر مسابقه تو را یک قدم جلوتر می‌برد</small></div>
       <p id="stats-summary" class="note">بازی‌ها ۰ · بردها ۰ · گل‌ها ۰</p><p id="achievement-list" class="note">دستاوردها</p>
-      <button id="daily-challenge" type="button">☀️ چالش روزانهٔ ثابت</button>
     </div>
   </section>
 </div>
@@ -281,7 +346,7 @@ let statusText = "", turnText = "", banner = {text:"", color:"#fff", t:0, on:fal
 let lastT = 0, timeAcc = 0;
 const DAILY_RULES=Object.freeze({moves:3,target:1,surface:"table",aiDifficulty:2});
 let matchTarget=0,dailyMode=false,dailyDate="",dailySeed=0,randomBeforeDaily=null,dailySavedSetup=null;
-let practiceStep=0,practiceComplete=false,netVibration=0,netDeflection=0,netHitX=0;
+let practiceStep=0,practiceComplete=false,netVibration=0,netDeflection=0,netHitX=0,netHapticCooldown=0;
 const PRACTICE_LAYOUTS=[
   [{x:540,y:1200},{x:400,y:1450},{x:680,y:1450}],
   [{x:540,y:1350},{x:400,y:1140},{x:680,y:1140}],
@@ -534,7 +599,7 @@ function stepPhysics(){
         const impact=Math.max(0,-vn),compression=R-dd;
         b.p.x+=nx*compression;b.p.y+=ny*compression;
         if(vn<0){const absorb=1.10;b.v.x-=absorb*vn*nx;b.v.y-=absorb*vn*ny;b.v.x*=.96;b.v.y*=.96;}
-        if(!reducedMotion){netHitX=b.p.x;netVibration=Math.max(netVibration,clamp(impact/950,0,1.8));netDeflection=Math.max(netDeflection,clamp(compression+impact*.012,0,24));}
+        if(!reducedMotion){netHitX=b.p.x;netVibration=Math.max(netVibration,clamp(impact/520,0,2.2));netDeflection=Math.max(netDeflection,clamp(compression+impact*.024,0,38));if(haptics&&impact>120&&netHapticCooldown<=0&&navigator.vibrate){navigator.vibrate(28);netHapticCooldown=.28;}}
       }else{
         if(vn<0){ const restitution=1+(w.bounce??0.55); b.v.x-=restitution*vn*nx; b.v.y-=restitution*vn*ny; }
       }
@@ -731,6 +796,7 @@ function aftermath(reason){
 }
 
 // ------------------------------ ورودی
+document.addEventListener("contextmenu",event=>event.preventDefault(),{capture:true});
 const cv = document.getElementById("cv");
 const ctx = cv.getContext("2d");
 const menuEl = document.getElementById("menu");
@@ -1130,8 +1196,8 @@ function draw(){
   ctx.beginPath(); ctx.moveTo(TABLE.x,ATTACK_Y); ctx.lineTo(TABLE.x+TABLE.w,ATTACK_Y); ctx.stroke();
 
   // تور دروازه با قاب clip می‌شود تا هیچ رشته‌ای بیرون دهانه دیده نشود.
-  const netOffset=netStyle==="soft"&&!reducedMotion?netVibration*Math.sin(performance.now()*.09)*4:0;
-  const netPush=netStyle==="soft"&&!reducedMotion?netDeflection*.30:0;
+  const netOffset=netStyle==="soft"&&!reducedMotion?netVibration*Math.sin(performance.now()*.09)*10:0;
+  const netPush=netStyle==="soft"&&!reducedMotion?netDeflection*.52:0;
   ctx.save();ctx.translate(netOffset,netPush);
   const netBg=netStyle==="paper"?"#a69371":netStyle==="mesh"?"#26353b":netStyle==="team"?"#173a50":netStyle==="soft"?"#123c56":"#123d26";
   ctx.fillStyle=netBg;ctx.fillRect(GOAL.x-16,GOAL.y-16,GOAL.w+32,GOAL.h+18);
@@ -1139,7 +1205,8 @@ function draw(){
   ctx.fillStyle=netStyle==="paper"?"#d8c9a8":netStyle==="mesh"?"#59656a":netStyle==="team"?"#225d82":netStyle==="soft"?"rgba(39,151,190,.40)":"#1c7f49";
   ctx.fillRect(GOAL.x,GOAL.y,GOAL.w,GOAL.h);
   const netColor=netStyle==="paper"?"rgba(255,246,218,.75)":netStyle==="team"?playerColor(player):netStyle==="mesh"?"rgba(226,237,240,.72)":netStyle==="soft"?"rgba(102,224,255,.44)":"rgba(255,255,255,.32)";
-  ctx.strokeStyle=netColor;ctx.lineWidth=netStyle==="paper"?3:netStyle==="team"?4:netStyle==="soft"?2.4:1.6;
+  ctx.strokeStyle=netColor;ctx.lineWidth=netStyle==="paper"?3:netStyle==="team"?4:netStyle==="soft"?2.8:1.6;
+  if(netStyle==="soft"&&!reducedMotion&&netVibration>.06){ctx.shadowColor="#62eaff";ctx.shadowBlur=7+netVibration*7;}
   if(netStyle==="paper"){
     // Fibrous sheet: irregular folds, creases and torn-looking edge shading.
     ctx.fillStyle="rgba(95,70,38,.18)";for(let i=0;i<30;i++){const fx=GOAL.x+(i*47%GOAL.w),fy=GOAL.y+(i*29%GOAL.h);ctx.fillRect(fx,fy,1+(i%3),1);}
@@ -1152,7 +1219,7 @@ function draw(){
     for(let k=-GOAL.w;k<GOAL.w;k+=20){ctx.beginPath();ctx.moveTo(GOAL.x+k,GOAL.y+GOAL.h);ctx.lineTo(GOAL.x+k+GOAL.h,GOAL.y);ctx.stroke();}
   }else if(netStyle==="soft"){
     const softPhase=reducedMotion?0:performance.now();
-    const pulseAmp=reducedMotion?0:netVibration*5+netDeflection*.40;
+    const pulseAmp=reducedMotion?0:netVibration*12+netDeflection*.65;
     ctx.lineWidth=3;for(let yy=GOAL.y+7;yy<GOAL.y+GOAL.h;yy+=18){ctx.beginPath();ctx.moveTo(GOAL.x,yy);for(let x=GOAL.x;x<=GOAL.x+GOAL.w;x+=12){const wave=Math.sin(x*.045+yy*.08+softPhase*.012)*3;const dent=pulseAmp*Math.exp(-Math.pow((x-(netHitX||GOAL.x+GOAL.w/2))/(GOAL.w*.58),2))*Math.sin((yy-GOAL.y)/GOAL.h*Math.PI);ctx.lineTo(x,yy+wave+dent);}ctx.stroke();}
     for(let xx=GOAL.x+8;xx<GOAL.x+GOAL.w;xx+=28){const dent=pulseAmp*Math.exp(-Math.pow((xx-(netHitX||GOAL.x+GOAL.w/2))/(GOAL.w*.58),2));ctx.beginPath();ctx.moveTo(xx,GOAL.y);ctx.quadraticCurveTo(xx+Math.sin(softPhase*.01+xx)*4+dent,GOAL.y+GOAL.h/2,xx+7+dent*.35,GOAL.y+GOAL.h);ctx.stroke();}
   }else{
@@ -1361,8 +1428,9 @@ function frame(now){
     state=ST.WAIT; updateHud();
   }
   shake = reducedMotion?0:(shake>0.1 ? lerp(shake,0,1-Math.pow(0.0001,dt)) : 0);
-  netVibration=reducedMotion?0:netVibration*Math.exp(-7*dt);
-  netDeflection=reducedMotion?0:netDeflection*Math.exp(-5.5*dt);
+  netVibration=reducedMotion?0:netVibration*Math.exp(-4.2*dt);
+  netDeflection=reducedMotion?0:netDeflection*Math.exp(-3.4*dt);
+  netHapticCooldown=Math.max(0,netHapticCooldown-dt);
 
   for(let i=parts.length-1;i>=0;i--){
     const p=parts[i];

@@ -28,6 +28,8 @@ public final class MainActivity extends Activity {
         gameView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         gameView.setVerticalScrollBarEnabled(false);
         gameView.setHorizontalScrollBarEnabled(false);
+        // The game is controlled by taps/swipes, not browser text selection or context menus.
+        gameView.setOnLongClickListener(view -> true);
         gameView.setWebChromeClient(new WebChromeClient());
         gameView.setOnApplyWindowInsetsListener((view, insets) -> {
             // Keep the playfield and menu inside the status/navigation bars and display cutout.
