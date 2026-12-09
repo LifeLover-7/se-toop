@@ -43,22 +43,6 @@ jobs:
           unzip -p "$apk" assets/index.html | grep -q 'سه‌توپ'
           ls -lh "$apk"
 
-      - name: Launch APK in an Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          emulator-options: -no-window -no-audio -no-boot-anim
-          script: |
-            adb install -r android-webview/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -n com.lifelover.setoop.html/.MainActivity
-            sleep 15
-            adb shell pidof com.lifelover.setoop.html
-            if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Fatal signal' ; then
-              exit 1
-            fi
-
       - name: Upload small HTML Android APK
         uses: actions/upload-artifact@v4
         with:
@@ -66,3 +50,31 @@ jobs:
           path: android-webview/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  android-launch-smoke:
+    name: Launch WebView APK in emulator
+    needs: webview-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: SeToop-HTML-Android-debug
+          path: apk
+
+      - name: Install and launch in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -no-audio -no-boot-anim
+          script: |
+            adb install -r apk/app-debug.apk
+            adb shell am start -n com.lifelover.setoop.html/.MainActivity
+            sleep 15
+            adb shell pidof com.lifelover.setoop.html
+            if adb logcat -d -t 4000 | grep -E 'FATAL EXCEPTION|Fatal signal' ; then
+              exit 1
+            fi
