@@ -1104,7 +1104,7 @@ func _build_hud() -> void:
 	haptics_button.pressed.connect(_toggle_haptics)
 	reduced_motion_button = _new_button(menu_panel, "کاهش حرکت: خاموش")
 	reduced_motion_button.pressed.connect(_toggle_reduced_motion)
-	colorblind_button = _new_button(menu_panel, "رنگ‌بندی دسترس‌پذیر: خاموش")
+	colorblind_button = _new_button(menu_panel, "سازگار با کوررنگی: خاموش")
 	colorblind_button.pressed.connect(_toggle_colorblind_palette)
 	theme_cycle_button = _new_button(menu_panel, "پوستهٔ میز: چوب کلاسیک")
 	theme_cycle_button.pressed.connect(_cycle_visual_theme)
@@ -1978,7 +1978,7 @@ func _refresh_progress_ui() -> void:
 	sfx_volume_label.text = "صدای افکت‌ها · %s٪" % _fa(roundi(sfx_volume * 100.0))
 	haptics_button.text = "بازخورد لرزشی: %s" % ("روشن" if haptics_enabled else "خاموش")
 	reduced_motion_button.text = "کاهش حرکت: %s" % ("روشن" if reduced_motion else "خاموش")
-	colorblind_button.text = "رنگ‌بندی کوررنگی: %s" % ("روشن" if colorblind_palette else "خاموش")
+	colorblind_button.text = "سازگار با کوررنگی: %s" % ("روشن" if colorblind_palette else "خاموش")
 	var theme_button_names := ["چوب کلاسیک", "اقیانوس", "زمرد", "شب نئون"]
 	theme_cycle_button.text = "پوستهٔ میز: %s" % theme_button_names[clampi(theme_index, 0, 3)]
 

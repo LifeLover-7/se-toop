@@ -159,17 +159,36 @@ def render_ball() -> Image.Image:
 
 
 def render_table(color: str) -> Image.Image:
+    import math
+    from PIL import ImageColor
+
     im, d = canvas((W, H), color)
-    # Low-contrast plank seams and flowing grain, baked once rather than traced every frame.
-    for i in range(1, 8):
-        x = i * 120
-        box(d, (x, 0, x + 3, H), "#583c31")
-    for i in range(16):
-        y = i * 101
-        points = []
-        for x in range(0, W + 1, 80):
-            points.append((x, y + int(10 * __import__('math').sin(x * .006 + i))))
-        line(d, points, "#98705b", 1)
+    base = ImageColor.getrgb(color)
+
+    def tint(amount: float, toward: int = 255) -> str:
+        rgb = tuple(round(channel * (1 - amount) + toward * amount) for channel in base)
+        return "#%02x%02x%02x" % rgb
+
+    # Long, quiet planks and flowing lengthwise grain. Avoid crosswise seams so
+    # the tabletop reads as wood rather than a net or a grid.
+    for plank in range(8):
+        x0, x1 = plank * 120, (plank + 1) * 120
+        box(d, (x0, 0, x1, H), tint(.025 if plank % 2 else .0, 255))
+        if plank:
+            box(d, (x0, 0, x0 + 1.5, H), tint(.20, 0))
+            box(d, (x0 + 2, 0, x0 + 3, H), tint(.09, 255))
+        for strand in range(3):
+            center_x = x0 + 27 + strand * 32
+            points = []
+            for y in range(0, H + 1, 36):
+                drift = math.sin(y * .006 + plank * .8 + strand) * 2.4
+                drift += math.sin(y * .022 + strand * 2.3) * .8
+                points.append((center_x + drift, y))
+            line(d, points, tint(.10 if strand % 2 else .07, 255), 1)
+        if plank in (1, 4, 6):
+            knot_y = 275 + plank * 163
+            ellipse(d, (x0 + 47, knot_y, x0 + 73, knot_y + 12), tint(.16, 0), 1)
+            ellipse(d, (x0 + 51, knot_y + 3, x0 + 69, knot_y + 9), tint(.08, 255), 1)
     return im
 
 
