@@ -10,6 +10,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
 public final class MainActivity extends Activity {
     private WebView gameView;
 
@@ -29,7 +34,7 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(false);
-        settings.setAllowFileAccess(true);
+        settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
@@ -47,8 +52,26 @@ public final class MainActivity extends Activity {
         });
 
         setContentView(gameView);
-        gameView.loadUrl("file:///android_asset/index.html");
+        loadBundledGame();
+    }
 
+    private void loadBundledGame() {
+        try (InputStream input = getAssets().open("index.html");
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                output.write(buffer, 0, count);
+            }
+            String html = output.toString(StandardCharsets.UTF_8.name());
+            // A stable HTTPS-style origin lets WebView DOM storage work offline, unlike file:// origins.
+            gameView.loadDataWithBaseURL(
+                    "https://setoop.local/", html, "text/html", "UTF-8", null);
+        } catch (IOException error) {
+            gameView.loadDataWithBaseURL(
+                    "https://setoop.local/", "<meta charset=utf-8><p>بازی بارگذاری نشد. لطفاً برنامه را دوباره نصب کنید.</p>",
+                    "text/html", "UTF-8", null);
+        }
     }
 
     @SuppressWarnings("deprecation")
