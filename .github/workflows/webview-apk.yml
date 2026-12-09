@@ -41,6 +41,9 @@ jobs:
           apk=app/build/outputs/apk/debug/app-debug.apk
           test -s "$apk"
           unzip -p "$apk" assets/index.html | grep -q 'سه‌توپ'
+          unzip -l "$apk" | grep -q 'assets/surface-grass.png'
+          unzip -l "$apk" | grep -q 'assets/net-classic.png'
+          unzip -l "$apk" | grep -q 'assets/ball-base.png'
           ls -lh "$apk"
 
       - name: Upload small HTML Android APK

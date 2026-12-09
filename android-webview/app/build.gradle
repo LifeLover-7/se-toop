@@ -35,7 +35,10 @@ android {
 }
 
 tasks.register('copyPreviewHtml', Copy) {
-    from(rootProject.file('../preview/index.html'))
+    from(rootProject.file('../preview')) {
+        include 'index.html'
+        include 'assets/**'
+    }
     into(previewAssetDirectory)
 }
 

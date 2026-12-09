@@ -2,10 +2,12 @@ package com.lifelover.setoop.html;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -59,6 +61,22 @@ public final class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !"file".equals(request.getUrl().getScheme());
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                String path = uri.getPath();
+                if ("setoop.local".equals(uri.getHost()) && path != null
+                        && path.startsWith("/assets/") && !path.contains("..")) {
+                    try {
+                        return new WebResourceResponse(
+                                "image/png", null, getAssets().open(path.substring(1)));
+                    } catch (IOException ignored) {
+                        // Fall through to the normal WebView response when an optional asset is absent.
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
             }
         });
 
