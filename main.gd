@@ -131,7 +131,7 @@ var attack_band: Polygon2D
 var gate_left: AnimatableBody2D
 var gate_right: AnimatableBody2D
 var goal_backstop: AnimatableBody2D
-var goal_backstop_rest_position := Vector2.ZERO
+var goal_backstop_shape: CollisionShape2D
 var net_backstop_tween: Tween
 var gate_led_left: ColorRect
 var gate_led_right: ColorRect
@@ -635,7 +635,6 @@ func _add_wall(
 		goal_backstop = AnimatableBody2D.new()
 		goal_backstop.name = node_name
 		goal_backstop.sync_to_physics = true
-		goal_backstop_rest_position = center
 		wall = goal_backstop
 	else:
 		wall = StaticBody2D.new()
@@ -647,6 +646,8 @@ func _add_wall(
 	shape.size = size
 	col.shape = shape
 	wall.add_child(col)
+	if node_name == "GoalBackstop":
+		goal_backstop_shape = col
 	var mat := PhysicsMaterial.new()
 	mat.bounce = bounce
 	mat.friction = 0.05
@@ -767,13 +768,13 @@ func _animate_soft_net() -> void:
 	goal_mesh_panel.position = GOAL_RECT.position
 	for line in net_vertical_lines + net_horizontal_lines:
 		line.position = Vector2.ZERO
-	if goal_backstop != null:
+	if goal_backstop_shape != null:
 		if net_backstop_tween != null and net_backstop_tween.is_valid():
 			net_backstop_tween.kill()
-		goal_backstop.position = goal_backstop_rest_position + Vector2(0.0, -12.0)
+		goal_backstop_shape.position = Vector2(0.0, -12.0)
 		net_backstop_tween = create_tween()
-		net_backstop_tween.tween_property(goal_backstop, "position",
-			goal_backstop_rest_position, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		net_backstop_tween.tween_property(goal_backstop_shape, "position",
+			Vector2.ZERO, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_vibrate_haptics(0.025)
 	net_vibration_tween = create_tween().set_parallel(true)
 	net_vibration_tween.tween_property(goal_mesh_panel, "position:y", GOAL_RECT.position.y - 7.0, 0.055)

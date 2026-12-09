@@ -268,12 +268,9 @@ func _run() -> void:
 		failures.append("Soft net backstop did not use a compliant low-rebound collision")
 	game.reduced_motion = false
 	game._animate_soft_net()
-	if game.goal_backstop.position.y >= game.goal_backstop_rest_position.y \
+	if game.goal_backstop_shape.position.y >= 0.0 \
 			or game.net_backstop_tween == null or not game.net_backstop_tween.is_running():
-		failures.append("Soft net recoil test failed: position %s, rest %s, tween valid %s, running %s" % [
-			game.goal_backstop.position, game.goal_backstop_rest_position,
-			game.net_backstop_tween != null and game.net_backstop_tween.is_valid(),
-			game.net_backstop_tween != null and game.net_backstop_tween.is_running()])
+		failures.append("Soft net collision mesh did not yield and recoil when struck")
 	if game.rank_label == null or game.rank_progress == null \
 			or not game.rank_label.text.contains("سطح"):
 		failures.append("Gamified menu level and XP display did not initialize")
