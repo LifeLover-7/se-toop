@@ -2,19 +2,20 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>سه توپ — پیش‌نمایش بازی (main.gd v2.6)</title>
 <style>
-  html,body{margin:0;height:100%;background:#0b0806;overflow:hidden;
+  :root{--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px)}
+  html,body{margin:0;width:100%;height:100%;height:100dvh;background:#0b0806;overflow:hidden;
     font-family:"Vazirmatn","Segoe UI",Tahoma,system-ui,sans-serif;touch-action:none}
-  canvas{display:block;width:100vw;height:100vh;touch-action:none;cursor:grab}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;height:100dvh;touch-action:none;cursor:grab}
   canvas:active{cursor:grabbing}
-  #menu,#tutorial{position:fixed;inset:0;z-index:5;display:grid;place-items:center;
-    padding:18px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 38%,rgba(161,98,34,.2),transparent 50%),rgba(5,7,10,.84);backdrop-filter:blur(9px)}
+  #menu,#tutorial{position:fixed;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);z-index:5;display:grid;place-items:center;
+    padding:clamp(8px,2.5vw,18px);box-sizing:border-box;background:radial-gradient(ellipse at 50% 38%,rgba(161,98,34,.2),transparent 50%),rgba(5,7,10,.84);backdrop-filter:blur(9px)}
   #menu.hidden,#tutorial.hidden,#winner-screen.hidden{display:none}
-  #winner-screen{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;box-sizing:border-box;
+  #winner-screen{position:fixed;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);z-index:8;display:grid;place-items:center;padding:20px;box-sizing:border-box;
     background:radial-gradient(ellipse at 50% 40%,rgba(185,132,61,.18),transparent 58%),rgba(5,7,10,.78);backdrop-filter:blur(8px)}
-  .winner-card{width:min(500px,92vw);padding:36px 28px 28px;border:1px solid rgba(255,218,146,.42);border-radius:28px;text-align:center;color:#fff5e2;
+  .winner-card{width:min(500px,92vw);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:36px 28px 28px;border:1px solid rgba(255,218,146,.42);border-radius:28px;text-align:center;color:#fff5e2;
     background:radial-gradient(ellipse at 50% -10%,rgba(255,203,110,.18),transparent 55%),linear-gradient(145deg,#282f38,#15191e 68%,#251c13);
     box-shadow:0 28px 90px rgba(0,0,0,.66),0 0 50px rgba(224,159,69,.12);animation:winner-pop .45s cubic-bezier(.2,.85,.25,1)}
   .winner-cup{font-size:4rem;line-height:1.1;filter:drop-shadow(0 6px 18px rgba(255,205,90,.32))}
@@ -24,7 +25,7 @@
   .winner-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   .winner-actions button{min-width:145px}
   @keyframes winner-pop{from{opacity:0;transform:translateY(15px) scale(.94)}to{opacity:1;transform:none}}
-  .card{position:relative;isolation:isolate;width:min(580px,92vw);max-height:calc(100vh - 36px);overflow:auto;padding:34px 30px 30px;
+  .card{position:relative;isolation:isolate;width:min(580px,92vw);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(226,184,104,.42) transparent;padding:34px 30px 30px;
     border:1px solid rgba(255,217,143,.34);border-radius:30px;
     background:radial-gradient(ellipse at 50% -10%,rgba(255,199,98,.13),transparent 52%),linear-gradient(145deg,#252c35,#15191e 62%,#231b13);
     color:#fff;box-shadow:0 28px 100px rgba(0,0,0,.68),0 0 55px rgba(224,159,69,.08);text-align:center}
@@ -64,6 +65,11 @@
   .menu-tabs{display:flex;gap:7px;width:min(100%,430px);margin:12px auto 17px;padding:5px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(6,9,12,.52)}
   .menu-tabs button{flex:1;min-width:0;padding:8px 4px;min-height:40px;border-radius:11px;background:transparent;border-color:transparent;color:#bdb6aa;font-size:.82rem;box-shadow:none}
   .menu-tabs button.active{color:#271b0d;background:linear-gradient(180deg,#f1d393,#c89449);border-color:rgba(255,231,180,.46);box-shadow:0 5px 16px rgba(0,0,0,.3)}
+  .rank-quest{width:min(100%,430px);box-sizing:border-box;margin:0 auto 14px;padding:12px 14px 10px;border:1px solid rgba(113,205,225,.28);border-radius:18px;text-align:right;background:radial-gradient(ellipse at 0 0,rgba(52,177,194,.17),transparent 54%),linear-gradient(135deg,rgba(15,38,47,.96),rgba(21,25,31,.96));box-shadow:0 10px 26px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.05)}
+  .rank-top{display:flex;align-items:center;gap:10px;color:#f3e8cf}.rank-emblem{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;color:#211a10;background:linear-gradient(145deg,#ffe5a1,#c88d37);font-size:1.15rem;box-shadow:0 0 18px rgba(226,173,78,.18)}
+  .rank-top b,.rank-top small{display:block}.rank-top b{font-size:.91rem;color:#ffe0a1}.rank-top small{margin-top:2px;font-size:.7rem;color:#aebdc0}.season-tag{margin-inline-start:auto;padding:5px 9px;border:1px solid rgba(255,205,110,.2);border-radius:99px;color:#d6bd8b;background:rgba(97,69,29,.24);font-size:.66rem}
+  .xp-track{height:7px;margin:10px 0 8px;border-radius:99px;background:#101820;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}.xp-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#39bad0,#7ff0c6,#f3d27e);box-shadow:0 0 12px rgba(75,218,194,.46);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  .quest-row{display:flex;align-items:center;gap:7px;color:#d4d4cf;font-size:.73rem}.quest-row strong{margin-inline-start:auto;color:#79d9e5;font-size:.72rem}.badge-row{display:flex;gap:6px;margin-top:8px}.mini-badge{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(245,204,124,.3);border-radius:8px;background:rgba(245,204,124,.1);font-size:.8rem}.mini-badge.locked{filter:grayscale(1);opacity:.35}
   .menu-page{display:none;animation:page-in .22s ease-out}
   .menu-page.active{display:block}
   @keyframes page-in{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
@@ -87,8 +93,8 @@
   @media(max-width:430px){.card{padding:27px 18px 22px}.move-row{gap:8px}.move-row strong{min-width:0;flex:1;font-size:clamp(1rem,3.5vw,1.2rem)}.paper-ball{width:32px;height:32px}}
   @media(max-width:360px){.card{padding-inline:12px}.move-row{gap:4px;padding-inline:4px}.move-row strong{min-width:150px;font-size:1rem}#move-minus,#move-plus,#score-minus,#score-plus{width:46px;min-width:46px;padding:6px}}
 
-#pause-screen{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#05090dd9;padding:18px;box-sizing:border-box}.hidden{display:none!important}
-#pause-screen .winner-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 26px 28px;box-sizing:border-box;overflow-y:auto;max-height:calc(100dvh - 36px)}
+#pause-screen{position:fixed;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);z-index:30;display:grid;place-items:center;background:#05090dd9;padding:clamp(8px,2.5vw,18px);box-sizing:border-box}.hidden{display:none!important}
+#pause-screen .winner-card{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 26px 28px;box-sizing:border-box;overflow-y:auto;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px)}
 #pause-screen .winner-card h2,#pause-screen .winner-card p,#pause-screen .winner-actions{margin:0!important}
 #bracket-view.hidden{display:none!important}
 #bracket-view{line-height:1.8;white-space:pre-line;max-height:34dvh;overflow:auto;padding:0 4px}
@@ -114,6 +120,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
       <button class="active" data-page="play">بازی</button><button data-page="cup">جام</button><button data-page="arena">زمین و صدا</button><button data-page="progress">پیشرفت</button>
     </nav>
     <div class="menu-page active" id="page-play">
+      <section class="rank-quest" aria-label="سطح و مأموریت بازیکن">
+        <div class="rank-top"><span class="rank-emblem">✦</span><span><b id="menu-rank">سطح ۱ · تازه‌کار</b><small id="menu-xp-label">۰ / ۲۰ XP</small></span><span class="season-tag">فصل آرکید</span></div>
+        <div class="xp-track"><i id="menu-xp-fill"></i></div>
+        <div class="quest-row"><span id="menu-quest-icon">🎯</span><span id="menu-quest-label">مأموریت: اولین گل را ثبت کن</span><strong id="menu-quest-progress">۰٪</strong></div>
+        <div class="badge-row" id="menu-badges" aria-label="نشان‌های افتخار"><span class="mini-badge locked">⚽</span><span class="mini-badge locked">🏅</span><span class="mini-badge locked">🏆</span><span class="mini-badge locked">☀️</span></div>
+      </section>
       <div class="move-row"><button id="move-minus" aria-label="کم کردن حرکت">−</button><strong id="move-count">۳ حرکت در هر نوبت</strong><button id="move-plus" aria-label="زیاد کردن حرکت">+</button></div>
       <div class="move-row score-row"><button id="score-minus" aria-label="کم کردن گل لازم برای برد">−</button><strong id="score-target">هدف قهرمانی: ۳ گل</strong><button id="score-plus" aria-label="زیاد کردن گل لازم برای برد">+</button></div>
       <div class="mode-pick"><button id="vs-ai" type="button">👤 دو نفره</button><button id="ai-difficulty" type="button">هوش مصنوعی: معمولی</button></div>
@@ -269,7 +281,7 @@ let statusText = "", turnText = "", banner = {text:"", color:"#fff", t:0, on:fal
 let lastT = 0, timeAcc = 0;
 const DAILY_RULES=Object.freeze({moves:3,target:1,surface:"table",aiDifficulty:2});
 let matchTarget=0,dailyMode=false,dailyDate="",dailySeed=0,randomBeforeDaily=null,dailySavedSetup=null;
-let practiceStep=0,practiceComplete=false,netVibration=0;
+let practiceStep=0,practiceComplete=false,netVibration=0,netDeflection=0,netHitX=0;
 const PRACTICE_LAYOUTS=[
   [{x:540,y:1200},{x:400,y:1450},{x:680,y:1450}],
   [{x:540,y:1350},{x:400,y:1140},{x:680,y:1140}],
@@ -283,7 +295,14 @@ const THEMES=[{name:"چوب کلاسیک",min:0,table:"#763c1f",frame:"#54341d"}
 function loadProgress(){try{const x=JSON.parse(localStorage.getItem("se-toop-progress")||"{}");progress={...defaultStats,...x.stats};achievements=Array.isArray(x.achievements)?x.achievements:[];haptics=x.haptics!==false;reducedMotion=!!x.reducedMotion;colorblind=!!x.colorblind;musicVolume=Number.isFinite(x.musicVolume)?x.musicVolume:.45;sfxVolume=Number.isFinite(x.sfxVolume)?x.sfxVolume:.75;themeIndex=Number.isInteger(x.themeIndex)?x.themeIndex:0;}catch(e){}}
 function saveProgress(){try{localStorage.setItem("se-toop-progress",JSON.stringify({stats:progress,achievements,haptics,reducedMotion,colorblind,musicVolume,sfxVolume,themeIndex,dailyWon:localStorage.getItem("se-toop-daily-won")}));}catch(e){}}
 function unlock(key){if(!achievements.includes(key)){achievements.push(key);saveProgress();refreshProgressUI();}}
-function refreshProgressUI(){const a=document.getElementById("stats-summary"),b=document.getElementById("achievement-list"),t=document.getElementById("theme-cycle");if(a)a.textContent=`بازی‌ها ${fa(progress.matches)} · بردها ${fa(progress.wins)} · گل‌ها ${fa(progress.goals)} · گل حرفه‌ای ${fa(progress.proGoals)} · جام‌ها ${fa(progress.cups)} · چالش روز ${fa(progress.dailyWins)}`;if(b)b.textContent="دستاوردها: "+(achievements.length?achievements.join(" · "):"اولین گل را بزنید!")+"\nپوسته‌های باز: "+THEMES.filter(t=>progress.goals>=t.min).map(t=>t.name).join(" · ");if(t)t.textContent=THEMES[themeIndex]?.name||THEMES[0].name;const d=document.getElementById("daily-challenge");let dailyDone=false;try{dailyDone=localStorage.getItem("se-toop-daily-won")===localDateKey();}catch(e){}if(d&&dailyDone)d.textContent="☀️ چالش امروز ثبت شده ✓";}
+function refreshProgressUI(){const a=document.getElementById("stats-summary"),b=document.getElementById("achievement-list"),t=document.getElementById("theme-cycle");if(a)a.textContent=`بازی‌ها ${fa(progress.matches)} · بردها ${fa(progress.wins)} · گل‌ها ${fa(progress.goals)} · گل حرفه‌ای ${fa(progress.proGoals)} · جام‌ها ${fa(progress.cups)} · چالش روز ${fa(progress.dailyWins)}`;if(b)b.textContent="دستاوردها: "+(achievements.length?achievements.join(" · "):"اولین گل را بزنید!")+"\nپوسته‌های باز: "+THEMES.filter(t=>progress.goals>=t.min).map(t=>t.name).join(" · ");if(t)t.textContent=THEMES[themeIndex]?.name||THEMES[0].name;const d=document.getElementById("daily-challenge");let dailyDone=false;try{dailyDone=localStorage.getItem("se-toop-daily-won")===localDateKey();}catch(e){}if(d&&dailyDone)d.textContent="☀️ چالش امروز ثبت شده ✓";
+ const xp=Math.max(0,progress.matches+progress.wins*2+progress.goals*3+progress.proGoals*2+progress.cups*8+progress.dailyWins*5),level=1+Math.floor(xp/20),within=xp%20;
+ const rankNames=["تازه‌کار","بازیکن میز","ستارهٔ آرکید","قهرمان کاغذی","افسانهٔ سه‌توپ"],rank=rankNames[Math.min(Math.floor((level-1)/3),rankNames.length-1)];
+ const rankEl=document.getElementById("menu-rank"),xpLabel=document.getElementById("menu-xp-label"),xpFill=document.getElementById("menu-xp-fill");if(rankEl)rankEl.textContent=`سطح ${fa(level)} · ${rank}`;if(xpLabel)xpLabel.textContent=`${fa(within)} / ۲۰ XP · مجموع ${fa(xp)}`;if(xpFill)xpFill.style.width=`${within/20*100}%`;
+ const quest=document.getElementById("menu-quest-label"),questPct=document.getElementById("menu-quest-progress");let questProgress=0,questText="";if(progress.goals<1){questText="مأموریت: اولین گل را ثبت کن";questProgress=0;}else if(progress.goals<5){questText=`مأموریت: ${fa(5-progress.goals)} گل تا پوستهٔ اقیانوس`;questProgress=progress.goals/5;}else if(progress.wins<5){questText=`مأموریت: ${fa(5-progress.wins)} پیروزی تا نشان قهرمان`;questProgress=progress.wins/5;}else{questText="مأموریت روزانه را برای جایزه کامل کن";try{questProgress=localStorage.getItem("se-toop-daily-won")===localDateKey()?1:0;}catch(e){questProgress=0;}}
+ if(quest)quest.textContent=questText;if(questPct)questPct.textContent=`${fa(Math.round(questProgress*100))}٪`;
+ const badgeBox=document.getElementById("menu-badges");if(badgeBox){const badgeStates=[progress.goals>0,progress.wins>0,progress.cups>0,progress.dailyWins>0];[...badgeBox.children].forEach((badge,i)=>badge.classList.toggle("locked",!badgeStates[i]));}
+}
 function persistSettings(){try{localStorage.setItem("se-toop-accessibility",JSON.stringify({haptics,reducedMotion,colorblind,musicVolume,sfxVolume,themeIndex}));}catch(e){}}
 function pointSegmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;if(!l)return dist(p,a);const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0,1);return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
 function localDateKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
@@ -510,7 +529,15 @@ function stepPhysics(){
       const nx=dx/dd, ny=dy/dd;
       b.p.x+=nx*(R-dd); b.p.y+=ny*(R-dd);
       const vn=b.v.x*nx + b.v.y*ny;
-      if(vn<0){ const restitution=1+(w.bounce??0.55); b.v.x-=restitution*vn*nx; b.v.y-=restitution*vn*ny;if(wi===5&&netStyle==="soft"&&!reducedMotion)netVibration=1; }
+      if(wi===5&&netStyle==="soft"){
+        // Compliant fabric: yield into the frame, absorb most normal speed, then spring back.
+        const impact=Math.max(0,-vn),compression=R-dd;
+        b.p.x+=nx*compression;b.p.y+=ny*compression;
+        if(vn<0){const absorb=1.10;b.v.x-=absorb*vn*nx;b.v.y-=absorb*vn*ny;b.v.x*=.96;b.v.y*=.96;}
+        if(!reducedMotion){netHitX=b.p.x;netVibration=Math.max(netVibration,clamp(impact/950,0,1.8));netDeflection=Math.max(netDeflection,clamp(compression+impact*.012,0,24));}
+      }else{
+        if(vn<0){ const restitution=1+(w.bounce??0.55); b.v.x-=restitution*vn*nx; b.v.y-=restitution*vn*ny; }
+      }
     }
   }
   // درهای دروازه (AnimatableBody2D)
@@ -1006,7 +1033,7 @@ function resize(){
   scale=Math.min(cw/W,ch/H);
   ox=(cw-W*scale)/2;oy=(ch-H*scale)/2;
 }
-window.addEventListener("resize",resize);
+window.addEventListener("resize",resize);if(window.visualViewport)window.visualViewport.addEventListener("resize",resize);window.addEventListener("orientationchange",()=>setTimeout(resize,80));
 
 // ------------------------------ رندر
 function rr(x,y,w,h,c){
@@ -1103,8 +1130,9 @@ function draw(){
   ctx.beginPath(); ctx.moveTo(TABLE.x,ATTACK_Y); ctx.lineTo(TABLE.x+TABLE.w,ATTACK_Y); ctx.stroke();
 
   // تور دروازه با قاب clip می‌شود تا هیچ رشته‌ای بیرون دهانه دیده نشود.
-  const netOffset=netStyle==="soft"&&!reducedMotion?netVibration*Math.sin(performance.now()*.09)*3:0;
-  ctx.save();ctx.translate(netOffset,0);
+  const netOffset=netStyle==="soft"&&!reducedMotion?netVibration*Math.sin(performance.now()*.09)*4:0;
+  const netPush=netStyle==="soft"&&!reducedMotion?netDeflection*.30:0;
+  ctx.save();ctx.translate(netOffset,netPush);
   const netBg=netStyle==="paper"?"#a69371":netStyle==="mesh"?"#26353b":netStyle==="team"?"#173a50":netStyle==="soft"?"#123c56":"#123d26";
   ctx.fillStyle=netBg;ctx.fillRect(GOAL.x-16,GOAL.y-16,GOAL.w+32,GOAL.h+18);
   ctx.save();ctx.beginPath();ctx.rect(GOAL.x,GOAL.y,GOAL.w,GOAL.h);ctx.clip();
@@ -1124,8 +1152,9 @@ function draw(){
     for(let k=-GOAL.w;k<GOAL.w;k+=20){ctx.beginPath();ctx.moveTo(GOAL.x+k,GOAL.y+GOAL.h);ctx.lineTo(GOAL.x+k+GOAL.h,GOAL.y);ctx.stroke();}
   }else if(netStyle==="soft"){
     const softPhase=reducedMotion?0:performance.now();
-    ctx.lineWidth=3;for(let yy=GOAL.y+7;yy<GOAL.y+GOAL.h;yy+=18){ctx.beginPath();ctx.moveTo(GOAL.x,yy);for(let x=GOAL.x;x<=GOAL.x+GOAL.w;x+=12)ctx.lineTo(x,yy+Math.sin(x*.045+yy*.08+softPhase*.012)*3);ctx.stroke();}
-    for(let xx=GOAL.x+8;xx<GOAL.x+GOAL.w;xx+=28){ctx.beginPath();ctx.moveTo(xx,GOAL.y);ctx.quadraticCurveTo(xx+Math.sin(softPhase*.01+xx)*4,GOAL.y+GOAL.h/2,xx+7,GOAL.y+GOAL.h);ctx.stroke();}
+    const pulseAmp=reducedMotion?0:netVibration*5+netDeflection*.40;
+    ctx.lineWidth=3;for(let yy=GOAL.y+7;yy<GOAL.y+GOAL.h;yy+=18){ctx.beginPath();ctx.moveTo(GOAL.x,yy);for(let x=GOAL.x;x<=GOAL.x+GOAL.w;x+=12){const wave=Math.sin(x*.045+yy*.08+softPhase*.012)*3;const dent=pulseAmp*Math.exp(-Math.pow((x-(netHitX||GOAL.x+GOAL.w/2))/(GOAL.w*.58),2))*Math.sin((yy-GOAL.y)/GOAL.h*Math.PI);ctx.lineTo(x,yy+wave+dent);}ctx.stroke();}
+    for(let xx=GOAL.x+8;xx<GOAL.x+GOAL.w;xx+=28){const dent=pulseAmp*Math.exp(-Math.pow((xx-(netHitX||GOAL.x+GOAL.w/2))/(GOAL.w*.58),2));ctx.beginPath();ctx.moveTo(xx,GOAL.y);ctx.quadraticCurveTo(xx+Math.sin(softPhase*.01+xx)*4+dent,GOAL.y+GOAL.h/2,xx+7+dent*.35,GOAL.y+GOAL.h);ctx.stroke();}
   }else{
     const step=netStyle==="team"?34:24;
     for(let x=GOAL.x;x<=GOAL.x+GOAL.w;x+=step){ctx.beginPath();ctx.moveTo(x,GOAL.y);ctx.lineTo(x,GOAL.y+GOAL.h);ctx.stroke();}
@@ -1333,6 +1362,7 @@ function frame(now){
   }
   shake = reducedMotion?0:(shake>0.1 ? lerp(shake,0,1-Math.pow(0.0001,dt)) : 0);
   netVibration=reducedMotion?0:netVibration*Math.exp(-7*dt);
+  netDeflection=reducedMotion?0:netDeflection*Math.exp(-5.5*dt);
 
   for(let i=parts.length-1;i>=0;i--){
     const p=parts[i];

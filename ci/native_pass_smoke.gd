@@ -263,6 +263,15 @@ func _run() -> void:
 	game._refresh_goal_net()
 	if game.net_vertical_lines.is_empty() or not game.net_vertical_lines[0].visible:
 		failures.append("Soft vibrating net style did not render its net strands")
+	if not game.goal_backstop is AnimatableBody2D \
+			or not is_equal_approx(game.goal_backstop.physics_material_override.bounce, 0.04):
+		failures.append("Soft net backstop did not use a compliant low-rebound collision")
+	game._animate_soft_net()
+	if game.goal_backstop.position.y >= game.goal_backstop_rest_position.y:
+		failures.append("Soft net did not yield physically when struck")
+	if game.rank_label == null or game.rank_progress == null \
+			or not game.rank_label.text.contains("سطح"):
+		failures.append("Gamified menu level and XP display did not initialize")
 	if not failures.is_empty():
 		for failure_message in failures:
 			push_error(failure_message)

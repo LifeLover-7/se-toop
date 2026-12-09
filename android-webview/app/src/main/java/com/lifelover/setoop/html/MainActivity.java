@@ -29,6 +29,15 @@ public final class MainActivity extends Activity {
         gameView.setVerticalScrollBarEnabled(false);
         gameView.setHorizontalScrollBarEnabled(false);
         gameView.setWebChromeClient(new WebChromeClient());
+        gameView.setOnApplyWindowInsetsListener((view, insets) -> {
+            // Keep the playfield and menu inside the status/navigation bars and display cutout.
+            view.setPadding(
+                    insets.getSystemWindowInsetLeft(),
+                    insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(),
+                    insets.getSystemWindowInsetBottom());
+            return insets;
+        });
 
         WebSettings settings = gameView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -76,12 +85,10 @@ public final class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     private void enterImmersiveMode() {
-        // Legacy immersive flags work consistently from the minimum API (23) upwards.
+        // Draw a background edge-to-edge while leaving system bars visible; WebView padding
+        // above applies their insets (including cutouts) to the actual game viewport.
         getWindow().getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }

@@ -130,6 +130,9 @@ var attack_band: Polygon2D
 
 var gate_left: AnimatableBody2D
 var gate_right: AnimatableBody2D
+var goal_backstop: AnimatableBody2D
+var goal_backstop_rest_position := Vector2.ZERO
+var net_backstop_tween: Tween
 var gate_led_left: ColorRect
 var gate_led_right: ColorRect
 var goal_back_panel: ColorRect
@@ -164,6 +167,9 @@ var score_card_p2: Panel
 var top_info_card: Panel
 var menu_kicker: Label
 var menu_emblem: Label
+var rank_label: Label
+var quest_label: Label
+var rank_progress: ProgressBar
 var menu_accent: ColorRect
 var tutorial_overlay: ColorRect
 var tutorial_panel: Panel
@@ -289,7 +295,7 @@ func _setup_font() -> void:
 		menu_kicker, menu_title, menu_hint, menu_emblem, move_count_label,
 		score_target_label, tutorial_title, tutorial_text, tutorial_guide_demo,
 		victory_cup, victory_title, victory_summary, progress_label, achievement_label,
-		music_volume_label, sfx_volume_label, pause_title, bracket_label]
+		rank_label, quest_label, music_volume_label, sfx_volume_label, pause_title, bracket_label]
 	for lbl in labels:
 		if lbl != null:
 			lbl.add_theme_font_override("font", sys_font)
@@ -619,13 +625,22 @@ func _build_walls() -> void:
 	# دیوارهٔ پشتی تور؛ توپ بعد از گل از قاب دروازه خارج نمی‌شود.
 	_add_wall(Vector2(GOAL_RECT.get_center().x, GOAL_RECT.position.y - t * 0.5),
 		Vector2(GOAL_RECT.size.x, t), "GoalBackstop", 0.12)
+	_refresh_goal_net()
 
 func _add_wall(
 		center: Vector2, size: Vector2, node_name: String = "", bounce: float = 0.55
 ) -> void:
-	var wall := StaticBody2D.new()
-	if node_name != "":
-		wall.name = node_name
+	var wall: StaticBody2D
+	if node_name == "GoalBackstop":
+		goal_backstop = AnimatableBody2D.new()
+		goal_backstop.name = node_name
+		goal_backstop.sync_to_physics = true
+		goal_backstop_rest_position = center
+		wall = goal_backstop
+	else:
+		wall = StaticBody2D.new()
+		if node_name != "":
+			wall.name = node_name
 	wall.position = center
 	var col := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
@@ -740,17 +755,34 @@ func _refresh_goal_net() -> void:
 		for door in [gate_left, gate_right]:
 			var body := door.get_child(0) as ColorRect
 			body.color = door_colors[selected_net_style]
+	if goal_backstop != null and goal_backstop.physics_material_override is PhysicsMaterial:
+		var backstop_material := goal_backstop.physics_material_override as PhysicsMaterial
+		backstop_material.bounce = 0.04 if selected_net_style == 4 else 0.12
 
 func _animate_soft_net() -> void:
 	if selected_net_style != 4 or reduced_motion:
 		return
 	if net_vibration_tween != null and net_vibration_tween.is_valid():
 		net_vibration_tween.kill()
-		_refresh_goal_net()
+	goal_mesh_panel.position = GOAL_RECT.position
+	for line in net_vertical_lines + net_horizontal_lines:
+		line.position = Vector2.ZERO
+	if goal_backstop != null:
+		if net_backstop_tween != null and net_backstop_tween.is_valid():
+			net_backstop_tween.kill()
+		goal_backstop.position = goal_backstop_rest_position + Vector2(0.0, -12.0)
+		net_backstop_tween = create_tween()
+		net_backstop_tween.tween_property(goal_backstop, "position",
+			goal_backstop_rest_position, 0.30).set_trans(Tween.TRANS_SPRING).set_ease(Tween.EASE_OUT)
+		_vibrate_haptics(0.025)
 	net_vibration_tween = create_tween().set_parallel(true)
+	net_vibration_tween.tween_property(goal_mesh_panel, "position:y", GOAL_RECT.position.y - 7.0, 0.055)
+	net_vibration_tween.tween_property(goal_mesh_panel, "position:y", GOAL_RECT.position.y, 0.28).set_delay(0.055)
 	net_vibration_tween.tween_property(goal_mesh_panel, "modulate:a", 1.0, 0.045)
 	for line in net_vertical_lines + net_horizontal_lines:
 		var base_width := line.width
+		net_vibration_tween.tween_property(line, "position:y", -7.0, 0.055)
+		net_vibration_tween.tween_property(line, "position:y", 0.0, 0.28).set_delay(0.055)
 		net_vibration_tween.tween_property(line, "width", base_width + 1.8, 0.05)
 		net_vibration_tween.tween_property(line, "width", base_width, 0.22).set_delay(0.05)
 	net_vibration_tween.tween_property(goal_mesh_panel, "modulate:a", 0.78, 0.24).set_delay(0.05)
@@ -997,6 +1029,23 @@ func _build_hud() -> void:
 	menu_emblem = _label(menu_panel, Vector2.ZERO, 38, Color(0.96, 0.89, 0.72))
 	menu_emblem.text = "●  ─  ●  ─  ●"
 	menu_emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_emblem.visible = false
+	rank_label = _label(menu_panel, Vector2.ZERO, 17, Color(1.0, 0.84, 0.50))
+	rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	quest_label = _label(menu_panel, Vector2.ZERO, 14, Color(0.55, 0.86, 0.89))
+	quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	rank_progress = ProgressBar.new()
+	rank_progress.min_value = 0.0
+	rank_progress.max_value = 20.0
+	rank_progress.show_percentage = false
+	rank_progress.add_theme_stylebox_override("background", _panel_style(
+		Color(0.025, 0.045, 0.06, 0.95), Color(0.32, 0.66, 0.72, 0.48), 8))
+	var rank_fill := StyleBoxFlat.new()
+	rank_fill.bg_color = Color(0.28, 0.84, 0.77, 1.0)
+	rank_fill.set_corner_radius_all(8)
+	rank_progress.add_theme_stylebox_override("fill", rank_fill)
+	rank_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_panel.add_child(rank_progress)
 	menu_row_panels.clear()
 	for _row_index in range(2):
 		var row_panel := Panel.new()
@@ -1238,10 +1287,11 @@ func _refresh_layout() -> void:
 	var view_size := get_viewport().get_visible_rect().size
 	if view_size.x <= 0.0 or view_size.y <= 0.0:
 		return
-	var design_fit := minf(view_size.x / DESIGN_SIZE.x, view_size.y / DESIGN_SIZE.y)
+	var safe_rect := _safe_view_rect(view_size)
+	var design_fit := minf(safe_rect.size.x / DESIGN_SIZE.x, safe_rect.size.y / DESIGN_SIZE.y)
 	main_camera.rotation = 0.0
 	main_camera.zoom = Vector2.ONE * maxf(design_fit, 0.05)
-	camera_center = DESIGN_SIZE * 0.5
+	camera_center = DESIGN_SIZE * 0.5 - (safe_rect.get_center() - view_size * 0.5) / maxf(design_fit, 0.05)
 	main_camera.position = camera_center
 	if hud_root != null:
 		_layout_hud(view_size, false)
@@ -1249,11 +1299,21 @@ func _refresh_layout() -> void:
 		if p1_score_label != null:
 			_update_hud()
 
+func _safe_view_rect(view_size: Vector2) -> Rect2:
+	var safe_area := DisplayServer.get_display_safe_area()
+	var display_size := DisplayServer.screen_get_size()
+	if display_size.x <= 0 or display_size.y <= 0 or safe_area.size.x <= 0 or safe_area.size.y <= 0:
+		return Rect2(Vector2.ZERO, view_size)
+	var scale_to_view := view_size / Vector2(display_size)
+	return Rect2(Vector2(safe_area.position) * scale_to_view,
+		Vector2(safe_area.size) * scale_to_view)
+
 func _layout_hud(view_size: Vector2, landscape: bool) -> void:
+	var safe_rect := _safe_view_rect(view_size)
 	var reference := Vector2(1920, 1080) if landscape else DESIGN_SIZE
-	var scale_ui := minf(view_size.x / reference.x, view_size.y / reference.y)
+	var scale_ui := minf(safe_rect.size.x / reference.x, safe_rect.size.y / reference.y)
 	var canvas_size := reference * scale_ui
-	var origin := (view_size - canvas_size) * 0.5
+	var origin := safe_rect.position + (safe_rect.size - canvas_size) * 0.5
 	hud_root.position = Vector2.ZERO
 	hud_root.size = view_size
 	top_bar.position = origin
@@ -1325,10 +1385,10 @@ func _layout_victory(view_size: Vector2) -> void:
 		return
 	victory_overlay.position = Vector2.ZERO
 	victory_overlay.size = view_size
-	var ui_scale := minf(minf(view_size.x / 720.0, view_size.y / 500.0), 1.0)
-	ui_scale = maxf(ui_scale, 0.48)
+	var safe_rect := _safe_view_rect(view_size)
+	var ui_scale := minf(minf(safe_rect.size.x / 720.0, safe_rect.size.y / 500.0), 1.0)
 	var panel_size := Vector2(680, 460) * ui_scale
-	victory_panel.position = (view_size - panel_size) * 0.5
+	victory_panel.position = safe_rect.position + (safe_rect.size - panel_size) * 0.5
 	victory_panel.size = panel_size
 	victory_cup.position = Vector2(30, 24) * ui_scale
 	victory_cup.size = Vector2(620, 72) * ui_scale
@@ -1351,9 +1411,10 @@ func _layout_pause(view_size: Vector2) -> void:
 		return
 	pause_overlay.position = Vector2.ZERO
 	pause_overlay.size = view_size
-	var ui_scale := minf(minf(view_size.x / 720.0, view_size.y / 660.0), 1.0)
+	var safe_rect := _safe_view_rect(view_size)
+	var ui_scale := minf(minf(safe_rect.size.x / 720.0, safe_rect.size.y / 660.0), 1.0)
 	var panel_size := Vector2(620, 620) * ui_scale
-	pause_panel.position = (view_size - panel_size) * 0.5
+	pause_panel.position = safe_rect.position + (safe_rect.size - panel_size) * 0.5
 	pause_panel.size = panel_size
 	pause_title.position = Vector2(30, 20) * ui_scale
 	pause_title.size = Vector2(560, 66) * ui_scale
@@ -1371,17 +1432,21 @@ func _layout_pause(view_size: Vector2) -> void:
 func _layout_menu(view_size: Vector2, _landscape: bool) -> void:
 	menu_overlay.position = Vector2.ZERO
 	menu_overlay.size = view_size
+	var safe_rect := _safe_view_rect(view_size)
 	var panel_ref := Vector2(860, 820)
-	var panel_scale := minf((view_size.x - 32) / panel_ref.x,
-		(view_size.y - 32) / panel_ref.y)
-	panel_scale = maxf(panel_scale, 0.35)
+	var panel_scale := clampf(minf((safe_rect.size.x - 32) / panel_ref.x,
+		(safe_rect.size.y - 32) / panel_ref.y), 0.25, 1.0)
 	var panel_size := panel_ref * panel_scale
-	menu_panel.position = (view_size - panel_size) * 0.5
+	menu_panel.position = safe_rect.position + (safe_rect.size - panel_size) * 0.5
 	menu_panel.size = panel_size
 	_layout_label(menu_kicker, _scaled_rect(Rect2(Vector2(36, 16), Vector2(panel_ref.x - 72, 28)), panel_scale), roundi(15 * panel_scale))
 	_layout_label(menu_title, _scaled_rect(Rect2(Vector2(36, 40), Vector2(panel_ref.x - 72, 68)), panel_scale), roundi(48 * panel_scale))
 	_layout_label(menu_hint, _scaled_rect(Rect2(Vector2(36, 108), Vector2(panel_ref.x - 72, 34)), panel_scale), roundi(18 * panel_scale))
 	_layout_label(menu_emblem, _scaled_rect(Rect2(Vector2(36, 142), Vector2(panel_ref.x - 72, 46)), panel_scale), roundi(32 * panel_scale))
+	_layout_label(rank_label, _scaled_rect(Rect2(Vector2(92, 140), Vector2(430, 25)), panel_scale), roundi(17 * panel_scale))
+	_layout_label(quest_label, _scaled_rect(Rect2(Vector2(92, 164), Vector2(640, 24)), panel_scale), roundi(14 * panel_scale))
+	rank_progress.position = Vector2(panel_ref.x - 206, 146) * panel_scale
+	rank_progress.size = Vector2(112, 14) * panel_scale
 	menu_accent.position = Vector2(72, 198) * panel_scale
 	menu_accent.size = Vector2(panel_ref.x - 144, 2) * panel_scale
 	var tab_gap := 8.0
@@ -1451,11 +1516,11 @@ func _layout_tutorial(view_size: Vector2, landscape: bool) -> void:
 		return
 	tutorial_overlay.position = Vector2.ZERO
 	tutorial_overlay.size = view_size
+	var safe_rect := _safe_view_rect(view_size)
 	var panel_ref := Vector2(980, 720) if landscape else Vector2(860, 820)
-	var panel_scale := minf(minf(view_size.x / panel_ref.x, view_size.y / panel_ref.y), 1.0)
-	panel_scale = maxf(panel_scale, 0.35)
+	var panel_scale := clampf(minf(safe_rect.size.x / panel_ref.x, safe_rect.size.y / panel_ref.y), 0.25, 1.0)
 	var panel_size := panel_ref * panel_scale
-	tutorial_panel.position = (view_size - panel_size) * 0.5
+	tutorial_panel.position = safe_rect.position + (safe_rect.size - panel_size) * 0.5
 	tutorial_panel.size = panel_size
 	tutorial_title.position = Vector2(36, 34) * panel_scale
 	tutorial_title.size = Vector2(panel_ref.x - 72, 68) * panel_scale
@@ -1851,9 +1916,29 @@ func _refresh_tournament_bracket() -> void:
 		recent.append(tournament_log[i])
 	bracket_label.text = "براکت جام\n" + ("\n".join(PackedStringArray(recent)) if not recent.is_empty() else "جامی در جریان نیست.")
 
+func _refresh_menu_gamification() -> void:
+	if rank_label == null:
+		return
+	var xp := int(stats["matches"]) + int(stats["wins"]) * 2 + int(stats["goals"]) * 3 \
+		+ int(stats["pro_goals"]) * 2 + int(stats["cups"]) * 8 + int(stats["daily_wins"]) * 5
+	var level: int = 1 + int(xp / 20)
+	var rank_names := ["تازه‌کار", "بازیکن میز", "ستارهٔ آرکید", "قهرمان کاغذی", "افسانهٔ سه‌توپ"]
+	var rank_name: String = rank_names[mini(int((level - 1) / 3), rank_names.size() - 1)]
+	rank_label.text = "سطح %s · %s" % [_fa(level), rank_name]
+	rank_progress.value = xp % 20
+	if int(stats["goals"]) < 1:
+		quest_label.text = "مأموریت · اولین گل را ثبت کن"
+	elif int(stats["goals"]) < 5:
+		quest_label.text = "مأموریت · %s گل تا پوستهٔ اقیانوس" % _fa(5 - int(stats["goals"]))
+	elif int(stats["wins"]) < 5:
+		quest_label.text = "مأموریت · %s پیروزی تا نشان قهرمان" % _fa(5 - int(stats["wins"]))
+	else:
+		quest_label.text = "مأموریت روزانه · برای جایزهٔ امروز بجنگ!"
+
 func _refresh_progress_ui() -> void:
 	if progress_label == null:
 		return
+	_refresh_menu_gamification()
 	progress_label.text = "بازی‌ها: %s  ·  بردها: %s  ·  گل‌ها: %s\nگل حرفه‌ای: %s  ·  قهرمانی جام: %s  ·  چالش روز: %s" % [
 		_fa(int(stats["matches"])), _fa(int(stats["wins"])), _fa(int(stats["goals"])), _fa(int(stats["pro_goals"])),
 		_fa(int(stats["cups"])), _fa(int(stats["daily_wins"]))
@@ -1943,6 +2028,7 @@ func _show_main_menu() -> void:
 		ball.visible = false
 	menu_overlay.visible = true
 	_set_menu_tab(0)
+	_refresh_menu_gamification()
 	_refresh_tournament_menu()
 	aim_line.visible = false
 	aim_tip.visible = false
