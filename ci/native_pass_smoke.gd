@@ -266,8 +266,11 @@ func _run() -> void:
 	if not game.goal_backstop is AnimatableBody2D \
 			or not is_equal_approx(game.goal_backstop.physics_material_override.bounce, 0.04):
 		failures.append("Soft net backstop did not use a compliant low-rebound collision")
+	game.reduced_motion = false
 	game._animate_soft_net()
-	if game.goal_backstop.position.y >= game.goal_backstop_rest_position.y:
+	await process_frame
+	if game.goal_backstop.position.y >= game.goal_backstop_rest_position.y \
+			or game.net_backstop_tween == null or not game.net_backstop_tween.is_running():
 		failures.append("Soft net did not yield physically when struck")
 	if game.rank_label == null or game.rank_progress == null \
 			or not game.rank_label.text.contains("سطح"):
