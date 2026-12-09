@@ -295,12 +295,12 @@ func _run() -> void:
 	game.state = 3
 	game.goal_pending = false
 	game._begin_goal_celebration()
-	await get_tree().create_timer(0.1).timeout
+	await create_timer(0.1).timeout
 	if not game.goal_pending or game.state != 3 or game.victory_overlay.visible:
 		push_error("Goal result appeared before its celebration animation finished")
 		quit(1)
 		return
-	await get_tree().create_timer(1.3).timeout
+	await create_timer(1.3).timeout
 	if game.goal_pending or int(game.stats["goals"]) != goals_before_celebration + 1:
 		push_error("Goal score was not committed after its celebration delay")
 		quit(1)
