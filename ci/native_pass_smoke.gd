@@ -268,7 +268,6 @@ func _run() -> void:
 		failures.append("Soft net backstop did not use a compliant low-rebound collision")
 	game.reduced_motion = false
 	game._animate_soft_net()
-	await process_frame
 	if game.goal_backstop.position.y >= game.goal_backstop_rest_position.y \
 			or game.net_backstop_tween == null or not game.net_backstop_tween.is_running():
 		failures.append("Soft net recoil test failed: position %s, rest %s, tween valid %s, running %s" % [
