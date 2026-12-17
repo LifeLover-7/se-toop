@@ -35,6 +35,14 @@ const NATIONAL_TEAMS := [
 	"مراکش", "سنگال", "مصر", "نیجریه", "غنا", "الجزایر", "تونس", "ساحل عاج", "کامرون", "آفریقای جنوبی",
 	"آمریکا", "مکزیک", "کانادا", "کاستاریکا"
 ]
+const NATIONAL_FLAG_EMOJI := {
+	"ایران": "🇮🇷", "ژاپن": "🇯🇵", "کرهٔ جنوبی": "🇰🇷", "استرالیا": "🇦🇺", "عربستان": "🇸🇦", "قطر": "🇶🇦", "عراق": "🇮🇶", "امارات": "🇦🇪", "ازبکستان": "🇺🇿", "چین": "🇨🇳", "اندونزی": "🇮🇩", "تایلند": "🇹🇭", "ویتنام": "🇻🇳",
+	"فرانسه": "🇫🇷", "اسپانیا": "🇪🇸", "آلمان": "🇩🇪", "انگلیس": "🇬🇧", "پرتغال": "🇵🇹", "هلند": "🇳🇱", "ایتالیا": "🇮🇹", "بلژیک": "🇧🇪", "کرواسی": "🇭🇷", "دانمارک": "🇩🇰", "سوئیس": "🇨🇭", "اتریش": "🇦🇹", "لهستان": "🇵🇱",
+	"ترکیه": "🇹🇷", "اوکراین": "🇺🇦", "سوئد": "🇸🇪", "نروژ": "🇳🇴", "اسکاتلند": "🇬🇧", "ولز": "🇬🇧", "صربستان": "🇷🇸", "چک": "🇨🇿", "یونان": "🇬🇷",
+	"برزیل": "🇧🇷", "آرژانتین": "🇦🇷", "اروگوئه": "🇺🇾", "کلمبیا": "🇨🇴", "شیلی": "🇨🇱", "اکوادور": "🇪🇨", "پرو": "🇵🇪", "پاراگوئه": "🇵🇾",
+	"مراکش": "🇲🇦", "سنگال": "🇸🇳", "مصر": "🇪🇬", "نیجریه": "🇳🇬", "غنا": "🇬🇭", "الجزایر": "🇩🇿", "تونس": "🇹🇳", "ساحل عاج": "🇨🇮", "کامرون": "🇨🇲", "آفریقای جنوبی": "🇿🇦",
+	"آمریکا": "🇺🇸", "مکزیک": "🇲🇽", "کانادا": "🇨🇦", "کاستاریکا": "🇨🇷"
+}
 const CLUB_TEAMS := [
 	"پرسپولیس", "استقلال", "تراکتور", "سپاهان",
 	"آرسنال", "چلسی", "لیورپول", "منچسترسیتی", "منچستریونایتد", "تاتنهام", "نیوکاسل یونایتد",
@@ -91,7 +99,12 @@ var winning_score := DEFAULT_WINNING_SCORE
 var professional_mode := false
 var selected_surface := 3
 var tournament_kind := 0
-var tournament_team_indices := [0, 1]
+var tournament_team_indices := [0, 1, 2, 3]
+var tournament_human_players := 1
+var tournament_human_teams: Array[String] = []
+var tournament_round_winners: Array[String] = []
+var tournament_pair_index := 0
+var tournament_current_teams: Array[String] = []
 var tournament_mode := false
 var tournament_wins := [0, 0]
 var tournament_match := 1
@@ -216,6 +229,9 @@ var tournament_team1_button: Button
 var tournament_team2_button: Button
 var tournament_start_button: Button
 var tournament_size_button: Button
+var tournament_human_count_button: Button
+var tournament_team3_button: Button
+var tournament_team4_button: Button
 var vs_ai_button: Button
 var ai_difficulty_button: Button
 var net_style_button: Button
@@ -334,8 +350,11 @@ func _setup_font() -> void:
 	ai_difficulty_button.add_theme_font_override("font", sys_font)
 	tournament_kind_button.add_theme_font_override("font", sys_font)
 	tournament_size_button.add_theme_font_override("font", sys_font)
+	tournament_human_count_button.add_theme_font_override("font", sys_font)
 	tournament_team1_button.add_theme_font_override("font", sys_font)
 	tournament_team2_button.add_theme_font_override("font", sys_font)
+	tournament_team3_button.add_theme_font_override("font", sys_font)
+	tournament_team4_button.add_theme_font_override("font", sys_font)
 	tournament_start_button.add_theme_font_override("font", sys_font)
 	score_down_button.add_theme_font_override("font", sys_font)
 	score_up_button.add_theme_font_override("font", sys_font)
@@ -1160,10 +1179,16 @@ func _build_hud() -> void:
 	tournament_kind_button.pressed.connect(_cycle_tournament_kind)
 	tournament_size_button = _new_button(menu_panel, "تعداد تیم‌ها: ۴")
 	tournament_size_button.pressed.connect(_cycle_tournament_size)
+	tournament_human_count_button = _new_button(menu_panel, "بازیکنان انسانی: ۱")
+	tournament_human_count_button.pressed.connect(_cycle_tournament_human_players)
 	tournament_team1_button = _new_button(menu_panel, "آبی · ایران")
 	tournament_team1_button.pressed.connect(_cycle_tournament_team.bind(0))
 	tournament_team2_button = _new_button(menu_panel, "قرمز · ژاپن")
 	tournament_team2_button.pressed.connect(_cycle_tournament_team.bind(1))
+	tournament_team3_button = _new_button(menu_panel, "بازیکن ۳ · تیم")
+	tournament_team3_button.pressed.connect(_cycle_tournament_team.bind(2))
+	tournament_team4_button = _new_button(menu_panel, "بازیکن ۴ · تیم")
+	tournament_team4_button.pressed.connect(_cycle_tournament_team.bind(3))
 	tournament_start_button = _new_button(menu_panel, "🏆 شروع جام حذفی دونفره · بهترین از ۳ بازی")
 	tournament_start_button.pressed.connect(_on_tournament_start_pressed)
 	start_game_button = _new_button(menu_panel, "شروع بازی با تنظیمات")
@@ -1179,6 +1204,9 @@ func _build_hud() -> void:
 	_style_button(music_style_button, Color(0.18, 0.16, 0.25, 1.0))
 	_style_button(tournament_kind_button, Color(0.10, 0.20, 0.27, 1.0))
 	_style_button(tournament_size_button, Color(0.12, 0.24, 0.30, 1.0))
+	_style_button(tournament_human_count_button, Color(0.15, 0.23, 0.28, 1.0))
+	_style_button(tournament_team3_button, Color(0.12, 0.20, 0.28, 1.0))
+	_style_button(tournament_team4_button, Color(0.28, 0.13, 0.18, 1.0))
 	_style_button(vs_ai_button, Color(0.10, 0.18, 0.23, 1.0))
 	_style_button(ai_difficulty_button, Color(0.13, 0.16, 0.20, 1.0))
 	_style_button(tournament_team1_button, Color(0.07, 0.17, 0.27, 1.0))
@@ -1529,15 +1557,17 @@ func _layout_menu(view_size: Vector2, _landscape: bool) -> void:
 	_layout_label(daily_challenge_button, _scaled_rect(Rect2(Vector2(86, 692), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(17 * panel_scale))
 	_layout_label(tournament_kind_button, _scaled_rect(Rect2(Vector2(86, 280), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(18 * panel_scale))
 	_layout_label(tournament_size_button, _scaled_rect(Rect2(Vector2(86, 348), Vector2(panel_ref.x - 172, 58)), panel_scale), roundi(18 * panel_scale))
+	_layout_label(tournament_human_count_button, _scaled_rect(Rect2(Vector2(86, 416), Vector2(panel_ref.x - 172, 50)), panel_scale), roundi(16 * panel_scale))
 	var team_gap := 12.0
 	var team_width := (panel_ref.x - 184 - team_gap) * 0.5
-	tournament_team1_button.position = Vector2(86, 416) * panel_scale
-	tournament_team1_button.size = Vector2(team_width, 58) * panel_scale
-	tournament_team2_button.position = Vector2(86 + team_width + team_gap, 416) * panel_scale
-	tournament_team2_button.size = tournament_team1_button.size
-	for control in [tournament_team1_button, tournament_team2_button]:
-		control.add_theme_font_size_override("font_size", roundi(16 * panel_scale))
-	_layout_label(tournament_start_button, _scaled_rect(Rect2(Vector2(86, 486), Vector2(panel_ref.x - 172, 70)), panel_scale), roundi(19 * panel_scale))
+	for i in range(4):
+		var control: Button = [tournament_team1_button, tournament_team2_button, tournament_team3_button, tournament_team4_button][i]
+		var row := floori(float(i) / 2.0)
+		var col := i % 2
+		control.position = Vector2(86 + col * (team_width + team_gap), 474 + row * 56) * panel_scale
+		control.size = Vector2(team_width, 48) * panel_scale
+		control.add_theme_font_size_override("font_size", roundi(15 * panel_scale))
+	_layout_label(tournament_start_button, _scaled_rect(Rect2(Vector2(86, 590), Vector2(panel_ref.x - 172, 62)), panel_scale), roundi(18 * panel_scale))
 	menu_title.text = "سه‌توپ"
 	_update_move_count_label()
 
@@ -1588,7 +1618,11 @@ func _load_winning_score() -> void:
 		tournament_kind = clampi(settings.get_value("game", "tournament_kind", 0), 0, 1)
 		var saved_teams: Array = settings.get_value("game", "teams", [0, 1])
 		if saved_teams.size() >= 2:
-			tournament_team_indices = [clampi(saved_teams[0], 0, _tournament_team_pool().size() - 1), clampi(saved_teams[1], 0, _tournament_team_pool().size() - 1)]
+			tournament_team_indices.clear()
+			for i in range(4):
+				tournament_team_indices.append(clampi(int(saved_teams[i]) if i < saved_teams.size() else i, 0, _tournament_team_pool().size() - 1))
+		var saved_human_count: int = int(settings.get_value("game", "tournament_human_players", 1))
+		tournament_human_players = clampi(saved_human_count, 1, 4)
 		tournament_size = clampi(settings.get_value("game", "tournament_size", 4), 2, 8)
 		tournament_saved_available = bool(settings.get_value("cup", "active", false))
 		_load_saved_tournament_progress()
@@ -1622,10 +1656,24 @@ func _load_saved_tournament_progress() -> bool:
 	tournament_size = clampi(settings.get_value("cup", "size", tournament_size), 2, 8)
 	tournament_round = maxi(1, int(settings.get_value("cup", "round", 1)))
 	tournament_match = maxi(1, int(settings.get_value("cup", "match", 1)))
+	tournament_human_players = clampi(int(settings.get_value("cup", "human_players", tournament_human_players)), 1, 4)
+	tournament_pair_index = maxi(0, int(settings.get_value("cup", "pair_index", 0)))
 	var saved_entrants: Array = settings.get_value("cup", "entrants", [])
 	tournament_entrants.clear()
 	for team in saved_entrants:
 		tournament_entrants.append(str(team))
+	var saved_round_winners: Array = settings.get_value("cup", "round_winners", [])
+	tournament_round_winners.clear()
+	for team in saved_round_winners:
+		tournament_round_winners.append(str(team))
+	var saved_current_teams: Array = settings.get_value("cup", "current_teams", [])
+	tournament_current_teams.clear()
+	for team in saved_current_teams:
+		tournament_current_teams.append(str(team))
+	var saved_human_teams: Array = settings.get_value("cup", "human_teams", [])
+	tournament_human_teams.clear()
+	for team in saved_human_teams:
+		tournament_human_teams.append(str(team))
 	var saved_remaining: Array = settings.get_value("cup", "remaining", [])
 	tournament_remaining.clear()
 	for team in saved_remaining:
@@ -1641,7 +1689,14 @@ func _load_saved_tournament_progress() -> bool:
 		tournament_log.append(str(item))
 	var saved_teams: Array = settings.get_value("cup", "team_indices", tournament_team_indices)
 	if saved_teams.size() >= 2:
-		tournament_team_indices = [clampi(saved_teams[0], 0, _tournament_team_pool().size() - 1), clampi(saved_teams[1], 0, _tournament_team_pool().size() - 1)]
+		tournament_team_indices.clear()
+		for i in range(4):
+			tournament_team_indices.append(clampi(int(saved_teams[i]) if i < saved_teams.size() else i, 0, _tournament_team_pool().size() - 1))
+	if tournament_current_teams.is_empty() and not tournament_remaining.is_empty():
+		tournament_current_teams = [tournament_remaining[0], tournament_opponent if tournament_opponent != "" else tournament_remaining[1]]
+	if tournament_human_teams.is_empty():
+		for i in range(tournament_human_players):
+			tournament_human_teams.append(str(_tournament_team_pool()[tournament_team_indices[i]]))
 	var saved_scores: Array = settings.get_value("cup", "scores", [0, 0])
 	if saved_scores.size() >= 2:
 		tournament_resume_scores = [int(saved_scores[0]), int(saved_scores[1])]
@@ -1659,6 +1714,11 @@ func _save_tournament_progress(active: bool) -> void:
 		settings.set_value("cup", "size", tournament_size)
 		settings.set_value("cup", "round", tournament_round)
 		settings.set_value("cup", "match", tournament_match)
+		settings.set_value("cup", "human_players", tournament_human_players)
+		settings.set_value("cup", "human_teams", tournament_human_teams)
+		settings.set_value("cup", "round_winners", tournament_round_winners)
+		settings.set_value("cup", "pair_index", tournament_pair_index)
+		settings.set_value("cup", "current_teams", tournament_current_teams)
 		settings.set_value("cup", "remaining", tournament_remaining)
 		settings.set_value("cup", "entrants", tournament_entrants)
 		settings.set_value("cup", "scores", scores)
@@ -1680,6 +1740,7 @@ func _save_winning_score() -> void:
 	settings.set_value("game", "tournament_kind", tournament_kind)
 	settings.set_value("game", "teams", tournament_team_indices)
 	settings.set_value("game", "tournament_size", tournament_size)
+	settings.set_value("game", "tournament_human_players", tournament_human_players)
 	settings.set_value("game", "net_style", selected_net_style)
 	settings.set_value("game", "music_style", music_style)
 	settings.set_value("game", "vs_ai", bool(saved_game_settings.get("vs_ai", vs_ai)))
@@ -1702,7 +1763,11 @@ func _player_display_name(player_idx: int) -> String:
 	if tournament_mode:
 		var pool := _tournament_team_pool()
 		if player_idx == 1:
+			if tournament_current_teams.size() >= 2:
+				return tournament_current_teams[0]
 			return tournament_remaining[0] if not tournament_remaining.is_empty() else pool[tournament_team_indices[0]]
+		if tournament_current_teams.size() >= 2:
+			return tournament_current_teams[1]
 		return tournament_opponent if tournament_opponent != "" else pool[tournament_team_indices[1]]
 	if vs_ai and player_idx == 2:
 		return "هوش مصنوعی"
@@ -1756,10 +1821,14 @@ func _player_team_color(player_idx: int) -> Color:
 		return Color("#3799d0") if player_idx == 1 else Color("#d95560")
 	return _team_color_for_name(_player_display_name(player_idx))
 
+func _team_display_mark(team_name: String) -> String:
+	if tournament_kind == 0:
+		return str(NATIONAL_FLAG_EMOJI.get(team_name, team_name.substr(0, 1)))
+	return team_name.substr(0, 1)
+
 func _player_mark_text(player_idx: int) -> String:
 	if tournament_mode:
-		var name := _player_display_name(player_idx)
-		return name.substr(0, 1)
+		return _team_display_mark(_player_display_name(player_idx))
 	if vs_ai and player_idx == 2:
 		return "ا"
 	return _fa(player_idx)
@@ -1778,13 +1847,29 @@ func _refresh_tournament_menu() -> void:
 	var music_names := ["خاموش", "آرکید", "استادیومی"]
 	music_style_button.text = "موسیقی: %s" % music_names[music_style]
 	tournament_kind_button.text = "رقابت: جام باشگاه‌ها" if tournament_kind == 1 else "رقابت: جام ملت‌ها"
+	tournament_human_players = clampi(tournament_human_players, 1, 4)
+	while tournament_team_indices.size() < 4:
+		tournament_team_indices.append(tournament_team_indices.size())
+	var team_pool := _tournament_team_pool()
+	var used_indices: Array[int] = []
+	for i in range(tournament_human_players):
+		tournament_team_indices[i] = posmod(tournament_team_indices[i], team_pool.size())
+		while used_indices.has(tournament_team_indices[i]):
+			tournament_team_indices[i] = (tournament_team_indices[i] + 1) % team_pool.size()
+		used_indices.append(tournament_team_indices[i])
+	if tournament_size < tournament_human_players:
+		tournament_size = 4
 	tournament_size_button.text = "تعداد تیم‌ها: %s" % _fa(tournament_size)
+	tournament_human_count_button.text = "شرکت‌کنندگان انسانی: %s · لمس برای تغییر" % _fa(tournament_human_players)
 	vs_ai_button.text = "🤖 مقابل هوش مصنوعی" if vs_ai else "👤 دو نفره"
 	ai_difficulty_button.text = "قدرت حریف: %s" % ["آسان", "معمولی", "سخت"][ai_difficulty - 1]
 	var teams := _tournament_team_pool()
-	tournament_team1_button.text = "◈ %s · %s" % [teams[tournament_team_indices[0]].substr(0, 1), teams[tournament_team_indices[0]]]
-	tournament_team2_button.text = "◈ %s · %s" % [teams[tournament_team_indices[1]].substr(0, 1), teams[tournament_team_indices[1]]]
-	tournament_start_button.text = ("▶ ادامهٔ جام ذخیره‌شده · " if tournament_saved_available else "🏆 شروع جام حذفی · ") + "%s تیم · بهترین از ۳" % _fa(tournament_size)
+	var team_buttons: Array[Button] = [tournament_team1_button, tournament_team2_button, tournament_team3_button, tournament_team4_button]
+	for i in range(team_buttons.size()):
+		var team_name: String = teams[tournament_team_indices[i]]
+		team_buttons[i].text = "%s · %s" % [_team_display_mark(team_name), team_name]
+		team_buttons[i].visible = selected_menu_page == 1 and i < tournament_human_players
+	tournament_start_button.text = ("▶ ادامهٔ جام ذخیره‌شده · " if tournament_saved_available else "🏆 جام حذفی · ") + "%s تیم · %s بازیکن · بهترین از ۳" % [_fa(tournament_size), _fa(tournament_human_players)]
 	_refresh_progress_ui()
 
 func _set_menu_tab(page: int) -> void:
@@ -1804,9 +1889,11 @@ func _set_menu_tab(page: int) -> void:
 			score_down_button, score_up_button, vs_ai_button, ai_difficulty_button,
 			professional_button, start_game_button, quick_game_button, practice_button]:
 		control.visible = play_visible
-	for control in [tournament_kind_button, tournament_size_button, tournament_team1_button,
-			tournament_team2_button, tournament_start_button]:
+	for control in [tournament_kind_button, tournament_size_button, tournament_human_count_button,
+			tournament_team1_button, tournament_team2_button, tournament_team3_button,
+			tournament_team4_button, tournament_start_button]:
 		control.visible = cup_visible
+	_refresh_tournament_menu()
 	for control in [surface_cycle_button, net_style_button, music_style_button,
 			music_volume_slider, music_volume_label, sfx_volume_slider, sfx_volume_label,
 			haptics_button, reduced_motion_button, colorblind_button, theme_cycle_button]:
@@ -1826,8 +1913,8 @@ func _cycle_ai_difficulty() -> void:
 
 func _cycle_tournament_size() -> void:
 	tournament_size = 4 if tournament_size == 2 else 8 if tournament_size == 4 else 2
-	_save_winning_score()
 	_refresh_tournament_menu()
+	_save_winning_score()
 
 func _cycle_net_style() -> void:
 	selected_net_style = (selected_net_style + 1) % 5
@@ -1853,59 +1940,135 @@ func _cycle_surface() -> void:
 
 func _cycle_tournament_kind() -> void:
 	tournament_kind = 1 - tournament_kind
-	tournament_team_indices = [0, 1]
+	tournament_team_indices = [0, 1, 2, 3]
 	_save_winning_score()
 	_refresh_tournament_menu()
 
 func _cycle_tournament_team(player_idx: int) -> void:
 	var teams := _tournament_team_pool()
-	tournament_team_indices[player_idx] = (tournament_team_indices[player_idx] + 1) % teams.size()
-	if tournament_team_indices[0] == tournament_team_indices[1]:
-		tournament_team_indices[player_idx] = (tournament_team_indices[player_idx] + 1) % teams.size()
+	var candidate := tournament_team_indices[player_idx]
+	for _attempt in range(teams.size()):
+		candidate = (candidate + 1) % teams.size()
+		var duplicate := false
+		for i in range(tournament_human_players):
+			if i != player_idx and tournament_team_indices[i] == candidate:
+				duplicate = true
+				break
+		if not duplicate:
+			break
+	tournament_team_indices[player_idx] = candidate
 	_save_winning_score()
 	_refresh_tournament_menu()
+
+func _cycle_tournament_human_players() -> void:
+	tournament_human_players = tournament_human_players % 4 + 1
+	if tournament_size < tournament_human_players:
+		tournament_size = 4
+	_refresh_tournament_menu()
+	_save_winning_score()
 
 func _on_tournament_start_pressed() -> void:
 	if tournament_saved_available and _load_saved_tournament_progress():
 		practice_mode = false
 		daily_challenge = false
 		professional_mode = false
-		vs_ai = true
 		tournament_mode = true
-		_refresh_tournament_menu()
-		_launch_configured_game()
+		menu_overlay.visible = false
+		tutorial_overlay.visible = false
+		if tournament_current_teams.is_empty():
+			_advance_tournament_bracket()
+		else:
+			vs_ai = not (tournament_human_teams.has(tournament_current_teams[0]) and tournament_human_teams.has(tournament_current_teams[1]))
+			_launch_configured_game()
 		return
 	practice_mode = false
 	daily_challenge = false
 	professional_mode = false
-	vs_ai = true
 	tournament_mode = true
+	menu_overlay.visible = false
+	tutorial_overlay.visible = false
+	tournament_human_players = clampi(tournament_human_players, 1, 4)
+	if tournament_size < tournament_human_players:
+		tournament_size = 4
 	tournament_wins = [0, 0]
-	tournament_match = 1
+	tournament_match = 0
 	tournament_round = 1
+	tournament_pair_index = 0
+	tournament_round_winners.clear()
+	tournament_human_teams.clear()
+	tournament_current_teams.clear()
 	tournament_champion = ""
-	tournament_log = ["شروع جام · %s تیم" % _fa(tournament_size)]
+	tournament_log = ["شروع جام · %s تیم · %s بازیکن انسانی" % [_fa(tournament_size), _fa(tournament_human_players)]]
 	var pool := _tournament_team_pool()
-	var entrants: Array[String] = []
-	entrants.append(str(pool[tournament_team_indices[0]]))
-	entrants.append(str(pool[tournament_team_indices[1]]))
+	for i in range(tournament_human_players):
+		tournament_human_teams.append(str(pool[tournament_team_indices[i]]))
 	var remaining_pool: Array = []
-	for i in range(pool.size()):
-		if i != tournament_team_indices[0] and i != tournament_team_indices[1]:
-			remaining_pool.append(pool[i])
+	for team in pool:
+		if not tournament_human_teams.has(str(team)):
+			remaining_pool.append(team)
 	remaining_pool.shuffle()
-	while entrants.size() < tournament_size and not remaining_pool.is_empty():
-		entrants.append(str(remaining_pool.pop_back()))
-	tournament_remaining = entrants
-	tournament_entrants = entrants.duplicate()
-	tournament_opponent = tournament_remaining[1]
-	tournament_log.append("دور %s: %s در برابر %s" % [
-		_fa(tournament_round), tournament_remaining[0], tournament_opponent
-	])
-	_refresh_tournament_bracket()
+	tournament_remaining = tournament_human_teams.duplicate()
+	while tournament_remaining.size() < tournament_size and not remaining_pool.is_empty():
+		tournament_remaining.append(str(remaining_pool.pop_back()))
+	tournament_entrants = tournament_remaining.duplicate()
+	_advance_tournament_bracket()
 	_save_tournament_progress(true)
 	_save_winning_score()
-	_launch_configured_game()
+
+func _advance_tournament_bracket() -> void:
+	while tournament_mode:
+		var match_count := ceili(float(tournament_remaining.size()) / 2.0)
+		if tournament_pair_index >= match_count:
+			tournament_remaining = tournament_round_winners.duplicate()
+			tournament_round_winners.clear()
+			tournament_pair_index = 0
+			tournament_round += 1
+			if tournament_remaining.size() <= 1:
+				tournament_champion = tournament_remaining[0] if not tournament_remaining.is_empty() else tournament_champion
+				tournament_log.append("قهرمان جام: %s" % tournament_champion)
+				var human_champion := tournament_human_teams.has(tournament_champion)
+				if human_champion:
+					stats["cups"] = int(stats["cups"]) + 1
+					_unlock_achievement("first_cup")
+				_record_match_result(1 if human_champion else 2)
+				_save_tournament_progress(false)
+				_refresh_tournament_bracket()
+				state = GameState.MATCH_OVER
+				status_label.text = "%s قهرمان جام شد!" % tournament_champion
+				_show_banner("قهرمان جام: %s" % tournament_champion, Color(0.3, 1.0, 0.5))
+				_show_victory_screen()
+				return
+		var first_index := tournament_pair_index * 2
+		if first_index >= tournament_remaining.size():
+			tournament_pair_index += 1
+			continue
+		var team_a: String = tournament_remaining[first_index]
+		if first_index + 1 >= tournament_remaining.size():
+			tournament_round_winners.append(team_a)
+			tournament_pair_index += 1
+			continue
+		var team_b: String = tournament_remaining[first_index + 1]
+		var a_human := tournament_human_teams.has(team_a)
+		var b_human := tournament_human_teams.has(team_b)
+		if not a_human and not b_human:
+			var winner := team_a if randf() < 0.5 else team_b
+			tournament_round_winners.append(winner)
+			tournament_log.append("شبیه‌سازی: %s به سود %s" % [team_b if winner == team_a else team_a, winner])
+			tournament_pair_index += 1
+			continue
+		tournament_current_teams = [team_a, team_b] if a_human else [team_b, team_a]
+		tournament_opponent = tournament_current_teams[1]
+		vs_ai = not (a_human and b_human)
+		tournament_wins = [0, 0]
+		tournament_match = 0
+		tournament_log.append("دور %s: %s در برابر %s" % [_fa(tournament_round), tournament_current_teams[0], tournament_current_teams[1]])
+		_refresh_tournament_bracket()
+		_save_tournament_progress(true)
+		state = GameState.TRANSITION
+		status_label.text = "دور %s · %s در برابر %s" % [_fa(tournament_round), tournament_current_teams[0], tournament_current_teams[1]]
+		_show_banner("مسابقهٔ دو بازیکن انسانی" if a_human and b_human else "نوبت بازیکن انسانی", Color(1.0, 0.82, 0.38))
+		_delayed_tournament_match(1.2)
+		return
 
 func _update_move_count_label() -> void:
 	if move_count_label != null:
@@ -2288,8 +2451,8 @@ func _show_victory_screen() -> void:
 		else _player_display_name(current_player)
 	victory_title.text = ("قهرمان جام: %s" if tournament_mode else "قهرمان: %s") % champion_name
 	if tournament_mode:
-		victory_summary.text = "نتیجهٔ سری حذفی: %s — %s" % [
-			_fa(tournament_wins[current_player - 1]), _fa(tournament_wins[1 if current_player == 1 else 0])
+		victory_summary.text = "جام حذفی %s تیمی · %s بازیکن انسانی؛ هر مسابقه بهترین از ۳ بود." % [
+			_fa(tournament_size), _fa(tournament_human_players)
 		]
 	else:
 		victory_summary.text = "نتیجهٔ نهایی  %s  —  %s گل" % [
@@ -3098,82 +3261,25 @@ func _finish_shot(kind: ShotKind, foul_reason: String = "") -> void:
 
 func _finish_tournament_match() -> void:
 	tournament_wins[current_player - 1] += 1
-	_save_tournament_progress(true)
 	_update_hud()
 	if tournament_wins[current_player - 1] < 2:
 		state = GameState.TRANSITION
 		status_label.text = "%s این بازی را برد؛ یک برد تا صعود!" % _player_display_name(current_player)
 		_show_banner("یک برد تا صعود!", Color(1.0, 0.82, 0.38))
+		_save_tournament_progress(true)
 		_delayed_tournament_match(2.0)
 		return
-	var winner_name := _player_display_name(current_player)
-	var loser_name := _player_display_name(2 if current_player == 1 else 1)
+	var winner_name: String = tournament_current_teams[current_player - 1]
+	var loser_name: String = tournament_current_teams[1 if current_player == 1 else 0]
 	tournament_log.append("نتیجهٔ سری: %s %s–%s %s" % [
 		winner_name, _fa(tournament_wins[current_player - 1]),
 		_fa(tournament_wins[1 if current_player == 1 else 0]), loser_name
 	])
-	if current_player != 1:
-		var survivors: Array[String] = []
-		for team_index in range(1, tournament_remaining.size()):
-			survivors.append(tournament_remaining[team_index])
-		if survivors.is_empty():
-			survivors.append(_player_display_name(current_player))
-		while survivors.size() > 1:
-			var next_survivors: Array[String] = []
-			for i in range(0, survivors.size(), 2):
-				if i + 1 < survivors.size():
-					var winner := survivors[i] if randf() < 0.5 else survivors[i + 1]
-					var loser := survivors[i + 1] if winner == survivors[i] else survivors[i]
-					tournament_log.append("شبیه‌سازی: %s به سود %s" % [loser, winner])
-					next_survivors.append(winner)
-				else:
-					next_survivors.append(survivors[i])
-			survivors = next_survivors
-		tournament_champion = survivors[0]
-		_record_match_result(2)
-		_save_tournament_progress(false)
-		_refresh_tournament_bracket()
-		state = GameState.MATCH_OVER
-		status_label.text = "%s شما را از جام حذف کرد." % tournament_champion
-		_show_banner("پایان رقابت", Color(1.0, 0.48, 0.42))
-		_show_victory_screen()
-		return
-	if tournament_remaining.size() <= 2:
-		tournament_champion = tournament_remaining[0] if not tournament_remaining.is_empty() else _player_display_name(current_player)
-		tournament_log.append("قهرمان جام: %s" % tournament_champion)
-		stats["cups"] = int(stats["cups"]) + 1
-		_unlock_achievement("first_cup")
-		_record_match_result(1)
-		_save_tournament_progress(false)
-		_refresh_tournament_bracket()
-		state = GameState.MATCH_OVER
-		status_label.text = "%s قهرمان جام شد!" % tournament_champion
-		_show_banner("قهرمان جام: %s" % tournament_champion, Color(0.3, 1.0, 0.5))
-		_show_victory_screen()
-		return
-	var next_round: Array[String] = [tournament_remaining[0]]
-	for i in range(2, tournament_remaining.size(), 2):
-		if i + 1 < tournament_remaining.size():
-			var simulated_winner := tournament_remaining[i] if randf() < 0.5 else tournament_remaining[i + 1]
-			var simulated_loser := tournament_remaining[i + 1] if simulated_winner == tournament_remaining[i] else tournament_remaining[i]
-			next_round.append(simulated_winner)
-			tournament_log.append("شبیه‌سازی: %s به سود %s" % [simulated_loser, simulated_winner])
-		else:
-			next_round.append(tournament_remaining[i])
-	tournament_remaining = next_round
-	tournament_round += 1
-	tournament_opponent = tournament_remaining[1]
-	tournament_log.append("دور %s: %s در برابر %s" % [
-		_fa(tournament_round), tournament_remaining[0], tournament_opponent
-	])
-	_refresh_tournament_bracket()
+	tournament_round_winners.append(winner_name)
+	tournament_pair_index += 1
 	tournament_wins = [0, 0]
 	tournament_match = 0
-	_save_tournament_progress(true)
-	state = GameState.TRANSITION
-	status_label.text = "صعود کردی! حریف بعدی: %s" % tournament_opponent
-	_show_banner("صعود به دور بعد!", Color(1.0, 0.82, 0.38))
-	_delayed_tournament_match(2.0)
+	_advance_tournament_bracket()
 
 func _delayed_tournament_match(delay_sec: float) -> void:
 	await get_tree().create_timer(delay_sec).timeout

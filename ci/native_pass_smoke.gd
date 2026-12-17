@@ -33,6 +33,18 @@ func _run() -> void:
 	var national_roster: Array = game._tournament_team_pool()
 	if national_roster.size() < 50 or national_roster.has("اسرائیل"):
 		setup_failures.append("Expanded national roster or exclusion is incorrect")
+	game.tournament_human_players = 1
+	game._cycle_tournament_human_players()
+	game._cycle_tournament_human_players()
+	game._cycle_tournament_human_players()
+	if game.tournament_human_players != 4 or game.tournament_size < 4:
+		setup_failures.append("Cup setup must allow four human participants and enough bracket slots")
+	game.tournament_human_players = 1
+	game._refresh_tournament_menu()
+	if game.tournament_team3_button == null or game.tournament_team4_button == null:
+		setup_failures.append("Native cup roster must expose team slots for four human participants")
+	if game._team_display_mark("ایران") != "🇮🇷":
+		setup_failures.append("National-team badges should use the ready-made flag emoji")
 	if game._team_color_for_name("پرسپولیس") != Color("#d62e3d"):
 		setup_failures.append("Persepolis badge color must stay red")
 	if game._team_secondary_color("بارسلونا") != Color("#153c75"):
