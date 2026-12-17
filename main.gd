@@ -28,7 +28,13 @@ const SURFACE_IDS := ["grass", "indoor", "asphalt", "table", "glass", "rug", "ca
 const SURFACE_NAMES := ["چمن", "سالن فوتسال", "آسفالت", "میز چوبی", "شیشه", "فرش", "موکت"]
 const SURFACE_DAMPING := [2.55, 1.75, 2.05, 2.0, 1.35, 3.25, 2.85]
 const NATIONAL_TEAMS := ["ایران", "ژاپن", "برزیل", "آرژانتین", "مراکش", "فرانسه", "اسپانیا", "آلمان"]
-const CLUB_TEAMS := ["پرسپولیس", "استقلال", "بارسلونا", "رئال مادرید", "لیورپول", "منچسترسیتی", "بایرن مونیخ", "الهلال"]
+const CLUB_TEAMS := [
+	"پرسپولیس", "استقلال", "تراکتور", "سپاهان",
+	"آرسنال", "چلسی", "لیورپول", "منچسترسیتی", "منچستریونایتد", "تاتنهام", "نیوکاسل یونایتد",
+	"بارسلونا", "رئال مادرید", "اتلتیکو مادرید", "سویا", "یوونتوس", "اینترمیلان", "آث میلان", "ناپولی", "آ اس رم",
+	"بایرن مونیخ", "بروسیا دورتموند", "بایر لورکوزن", "لایپزیگ", "پاری‌سن‌ژرمن", "مارسی", "لیون", "آژاکس", "پی‌اس‌وی آیندهوون",
+	"بنفیکا", "پورتو", "اسپورتینگ", "گالاتاسرای", "فنرباغچه", "سلتیک", "النصر", "اینتر میامی"
+]
 const MIX_RATE := 22050.0
 ## اندازهٔ طراحی صحنه (مستقل از اندازهٔ پنجره)
 const DESIGN_SIZE := Vector2(1080, 1920)
@@ -52,6 +58,7 @@ var ball_visuals: Array[Node2D] = []
 var ball_crease_lines: Array[Line2D] = []
 var ball_team_marks: Array[Label] = []
 var ball_team_crests: Array[Polygon2D] = []
+var ball_crest_accents: Array[Polygon2D] = []
 var active_ball: RigidBody2D = null
 var other_balls: Array[RigidBody2D] = []
 var prev_active_pos := Vector2.ZERO
@@ -1378,9 +1385,9 @@ func _layout_hud(view_size: Vector2, landscape: bool) -> void:
 		top_info_card.position = origin + Vector2(310, 5) * scale_ui
 		top_info_card.size = Vector2(435, 92) * scale_ui
 		_layout_label(turn_info_label, Rect2(origin + Vector2(326, 8) * scale_ui,
-			Vector2(405, 41) * scale_ui), roundi(20 * scale_ui))
+			Vector2(405, 41) * scale_ui), roundi(29 * scale_ui))
 		_layout_label(status_label, Rect2(origin + Vector2(326, 49) * scale_ui,
-			Vector2(405, 38) * scale_ui), roundi(17 * scale_ui))
+			Vector2(405, 38) * scale_ui), roundi(22 * scale_ui))
 		goal_meter_bg.position = origin + Vector2(315, 101) * scale_ui
 		goal_meter_bg.size = Vector2(240, 9) * scale_ui
 		menu_button.position = origin + Vector2(968, 18) * scale_ui
@@ -1574,7 +1581,7 @@ func _load_winning_score() -> void:
 		tournament_kind = clampi(settings.get_value("game", "tournament_kind", 0), 0, 1)
 		var saved_teams: Array = settings.get_value("game", "teams", [0, 1])
 		if saved_teams.size() >= 2:
-			tournament_team_indices = [clampi(saved_teams[0], 0, 7), clampi(saved_teams[1], 0, 7)]
+			tournament_team_indices = [clampi(saved_teams[0], 0, _tournament_team_pool().size() - 1), clampi(saved_teams[1], 0, _tournament_team_pool().size() - 1)]
 		tournament_size = clampi(settings.get_value("game", "tournament_size", 4), 2, 8)
 		tournament_saved_available = bool(settings.get_value("cup", "active", false))
 		_load_saved_tournament_progress()
@@ -1627,7 +1634,7 @@ func _load_saved_tournament_progress() -> bool:
 		tournament_log.append(str(item))
 	var saved_teams: Array = settings.get_value("cup", "team_indices", tournament_team_indices)
 	if saved_teams.size() >= 2:
-		tournament_team_indices = [clampi(saved_teams[0], 0, 7), clampi(saved_teams[1], 0, 7)]
+		tournament_team_indices = [clampi(saved_teams[0], 0, _tournament_team_pool().size() - 1), clampi(saved_teams[1], 0, _tournament_team_pool().size() - 1)]
 	var saved_scores: Array = settings.get_value("cup", "scores", [0, 0])
 	if saved_scores.size() >= 2:
 		tournament_resume_scores = [int(saved_scores[0]), int(saved_scores[1])]
@@ -1695,11 +1702,35 @@ func _player_display_name(player_idx: int) -> String:
 	return "بازیکن %s" % _fa(player_idx)
 
 func _team_color_for_name(team_name: String) -> Color:
-	var pool := _tournament_team_pool()
-	var team_index := maxi(pool.find(team_name), 0)
-	var palette := [Color("#2677aa"), Color("#b7474d"), Color("#218267"), Color("#7856a6"),
-		Color("#bc7c28"), Color("#3564a5"), Color("#327b9b"), Color("#9b4c72")]
-	return palette[team_index % palette.size()]
+	var club_palette := {
+		"پرسپولیس": "#d62e3d", "استقلال": "#1478c9", "تراکتور": "#d32332", "سپاهان": "#d6ae20",
+		"آرسنال": "#d7193f", "چلسی": "#1259a8", "لیورپول": "#c82335", "منچسترسیتی": "#71c6e8",
+		"منچستریونایتد": "#d52537", "تاتنهام": "#17284c", "نیوکاسل یونایتد": "#20262d",
+		"بارسلونا": "#a31848", "رئال مادرید": "#315a9a", "اتلتیکو مادرید": "#c82d41", "سویا": "#d72c3d",
+		"یوونتوس": "#27282d", "اینترمیلان": "#1455a0", "آث میلان": "#c92c3c", "ناپولی": "#58b8dc", "آ اس رم": "#8c2439",
+		"بایرن مونیخ": "#cc2539", "بروسیا دورتموند": "#d4b91e", "بایر لورکوزن": "#bc2333", "لایپزیگ": "#d62139",
+		"پاری‌سن‌ژرمن": "#193368", "مارسی": "#58b6dc", "لیون": "#182d65", "آژاکس": "#d02a3b", "پی‌اس‌وی آیندهوون": "#c92b3d",
+		"بنفیکا": "#ca2739", "پورتو": "#1763ad", "اسپورتینگ": "#16834d", "گالاتاسرای": "#cb3340",
+		"فنرباغچه": "#1e56a5", "سلتیک": "#168553", "النصر": "#d7bd25", "اینتر میامی": "#e77a9c"
+	}
+	if club_palette.has(team_name):
+		return Color(club_palette[team_name])
+	var country_palette := {
+		"ایران": "#16824a", "ژاپن": "#cc2435", "برزیل": "#16804b", "آرژانتین": "#79c9e8",
+		"مراکش": "#c72b40", "فرانسه": "#183d78", "اسپانیا": "#d73339", "آلمان": "#343434"
+	}
+	return Color(country_palette.get(team_name, "#526b7a"))
+
+func _team_secondary_color(team_name: String) -> Color:
+	var accents := {
+		"پرسپولیس": "#f6eee5", "استقلال": "#f5f8fc", "تراکتور": "#f4f3ef", "سپاهان": "#202a35",
+		"بارسلونا": "#153c75", "رئال مادرید": "#d6b452", "اینترمیلان": "#202431", "آث میلان": "#202126",
+		"بایرن مونیخ": "#2864a0", "بروسیا دورتموند": "#24272c", "آ اس رم": "#e4a938", "النصر": "#194a91",
+		"اینتر میامی": "#24232b", "فنرباغچه": "#1e56a5", "گالاتاسرای": "#e0ad32", "یوونتوس": "#f7f6f0"
+	}
+	if accents.has(team_name):
+		return Color(accents[team_name])
+	return Color("#f4eee2")
 
 func _player_team_color(player_idx: int) -> Color:
 	if not tournament_mode:
@@ -1715,6 +1746,11 @@ func _player_mark_text(player_idx: int) -> String:
 	if vs_ai and player_idx == 2:
 		return "ا"
 	return _fa(player_idx)
+
+func _team_mark_color(player_idx: int) -> Color:
+	if tournament_mode and _team_color_for_name(_player_display_name(player_idx)).get_luminance() > 0.68:
+		return Color("#17222c")
+	return Color.WHITE
 
 func _refresh_tournament_menu() -> void:
 	if surface_cycle_button == null:
@@ -2160,8 +2196,8 @@ func _launch_configured_game() -> void:
 	if professional_mode:
 		configured_moves = clampi(configured_moves, MIN_MOVES_PER_TURN, _professional_move_cap())
 	moves_per_turn = DAILY_MOVES_PER_TURN if daily_challenge else MAX_MOVES_PER_TURN if practice_mode else mini(MAX_MOVES_PER_TURN, configured_moves + _surface_move_bonus())
-	goal_meter_bg.visible = not professional_mode
-	goal_meter.visible = not professional_mode
+	goal_meter_bg.visible = false
+	goal_meter.visible = false
 	if professional_mode:
 		aim_line.visible = false
 		aim_tip.visible = false
@@ -2361,15 +2397,19 @@ func _spawn_balls() -> void:
 		])
 		visual_root.add_child(crease)
 		ball_crease_lines.append(crease)
-		var crest_points := PackedVector2Array()
-		for crest_i in range(20):
-			var crest_angle := float(crest_i) * TAU / 20.0
-			crest_points.append(Vector2.from_angle(crest_angle) * 14.0)
 		var crest := Polygon2D.new()
-		crest.polygon = crest_points
-		crest.color = Color(0.16, 0.48, 0.72, 0.94)
+		crest.polygon = PackedVector2Array([
+			Vector2(-12, -12), Vector2(12, -12), Vector2(14, -3), Vector2(10, 7),
+			Vector2.ZERO + Vector2(0, 13), Vector2(-10, 7), Vector2(-14, -3)
+		])
+		crest.color = Color(0.16, 0.48, 0.72, 0.96)
 		visual_root.add_child(crest)
 		ball_team_crests.append(crest)
+		var accent := Polygon2D.new()
+		accent.polygon = PackedVector2Array([Vector2(-8, -9), Vector2(-3, -9), Vector2(-3, 5), Vector2(-8, 2)])
+		accent.color = Color.WHITE
+		visual_root.add_child(accent)
+		ball_crest_accents.append(accent)
 		var team_mark := Label.new()
 		team_mark.text = "۱"
 		team_mark.position = Vector2(-13, -16)
@@ -2410,7 +2450,9 @@ func _start_turn(player_idx: int) -> void:
 	for i in range(ball_crease_lines.size()):
 		ball_crease_lines[i].default_color = _player_team_color(current_player).lightened(0.10)
 		ball_team_crests[i].color = _player_team_color(current_player)
+		ball_crest_accents[i].color = _team_secondary_color(_player_display_name(current_player))
 		ball_team_marks[i].text = _player_mark_text(current_player)
+		ball_team_marks[i].add_theme_color_override("font_color", _team_mark_color(current_player))
 	_refresh_goal_net()
 	moves_left = moves_per_turn
 	state = GameState.TURN_SETUP
@@ -2700,12 +2742,12 @@ func _professional_shot_power(has_pressure: bool, pressure: float, peak_speed: f
 	# Measure finger flick speed in design pixels/second. A small dead zone avoids
 	# weak accidental drags; the eased curve still distinguishes gentle, medium,
 	# and fast flicks before reaching the full-power ceiling.
-	var speed_intensity := clampf((peak_speed - 90.0) / 1050.0, 0.0, 1.0)
+	var speed_intensity := clampf((peak_speed - 60.0) / 650.0, 0.0, 1.0)
 	var stroke_intensity := clampf((stroke_length - 30.0) / 310.0, 0.0, 1.0)
-	var intensity := pow(speed_intensity, 0.72) * 0.68 + stroke_intensity * 0.32
+	var intensity := pow(speed_intensity, 0.72) * 0.75 + stroke_intensity * 0.25
 	if has_pressure:
 		var pressure_intensity := clampf((pressure - 0.04) / 0.96, 0.0, 1.0)
-		intensity = clampf(intensity * 0.55 + pressure_intensity * 0.45, 0.0, 1.0)
+		intensity = maxf(intensity, pressure_intensity * 0.88)
 	return lerpf(220.0, MAX_DRAG_DIST * IMPULSE_MULTIPLIER, intensity)
 
 func _professional_shot_impulse(swipe: Vector2, has_pressure: bool = false,
@@ -2785,11 +2827,20 @@ func _process(delta: float) -> void:
 	_fill_music_buffer()
 	if main_camera == null:
 		return
-	var show_approach_meter := not professional_mode and is_dragging
-	goal_meter_bg.visible = show_approach_meter
-	goal_meter.visible = show_approach_meter
-	if not show_approach_meter:
+	var show_drag_meter := is_dragging and (state == GameState.WAITING_FOR_INPUT)
+	goal_meter_bg.visible = show_drag_meter
+	goal_meter.visible = show_drag_meter
+	if not show_drag_meter:
 		goal_meter.size.x = 0.0
+	elif professional_mode:
+		var swipe := drag_current_pos - drag_start_pos
+		var pressure_range := pro_touch_pressure_max - pro_touch_pressure_min
+		var pressure_supported := pro_touch_pressure_samples >= 2 and (pressure_range >= 0.04 \
+			or pro_touch_pressure_max < 0.43 or pro_touch_pressure_max > 0.57)
+		var power := _professional_shot_power(pressure_supported, pro_touch_pressure_max,
+			pro_peak_flick_speed, swipe.length())
+		goal_meter.size.x = goal_meter_bg.size.x * clampf((power - 220.0) / (MAX_DRAG_DIST * IMPULSE_MULTIPLIER - 220.0), 0.0, 1.0)
+		goal_meter.color = Color("#63d5e8")
 	if shake_strength > 0.15:
 		shake_strength = lerpf(shake_strength, 0.0, 10.0 * delta)
 		main_camera.position = camera_center + Vector2(
@@ -3176,13 +3227,12 @@ func _update_hud() -> void:
 			"دروازه باز است؛ از شکاف عبور کن و به هدف شوت بزن."]
 		status_label.text = "تمرین %s/۳ · %s" % [_fa(practice_step + 1), practice_prompts[practice_step]]
 	var total_tournament_rounds := 1 if tournament_size == 2 else 2 if tournament_size == 4 else 3
-	var cup_score := " | جام %s/%s · %s–%s" % [
-		_fa(tournament_round), _fa(total_tournament_rounds),
-		_fa(tournament_wins[0]), _fa(tournament_wins[1])
-	] if tournament_mode else ""
-	turn_info_label.text = "نوبت %s | حرکت %s/%s | مسیر %s%s" % [
-		_player_display_name(current_player), _fa(moves_left), _fa(moves_per_turn), gate_txt, cup_score
+	var cup_score := " · جام %s/%s" % [_fa(tournament_round), _fa(total_tournament_rounds)] if tournament_mode else ""
+	turn_info_label.text = "نوبت %s · حرکت %s/%s%s" % [
+		_player_display_name(current_player), _fa(moves_left), _fa(moves_per_turn), cup_score
 	]
+	if not practice_mode and status_label.text.is_empty():
+		status_label.text = "هدف %s · مسیر %s" % [_fa(_match_target_score()), gate_txt]
 	if goal_meter != null:
 		goal_meter.color = Color(0.3, 1.0, 0.5) if gate_open else Color(1.0, 0.35, 0.35)
 		if not is_dragging:

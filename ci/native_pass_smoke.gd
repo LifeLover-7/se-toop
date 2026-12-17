@@ -121,9 +121,9 @@ func _run() -> void:
 		failures.append("Tournament size did not wrap to two entrants")
 	game.tournament_size = 4
 	var pro_short_swipe: Vector2 = game._professional_shot_impulse(
-		Vector2(0, -40), true, 0.35, 0.0)
+		Vector2(0, -40), false, 0.0, 0.0)
 	var pro_long_swipe: Vector2 = game._professional_shot_impulse(
-		Vector2(0, -500), true, 0.35, 0.0)
+		Vector2(0, -500), false, 0.0, 0.0)
 	var pro_light_pressure: Vector2 = game._professional_shot_impulse(
 		Vector2(0, -80), true, 0.15, 0.0)
 	var pro_heavy_pressure: Vector2 = game._professional_shot_impulse(

@@ -194,6 +194,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .cup-team-heading{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;color:#ead9b5}.cup-team-heading strong{font-size:.8rem}.cup-team-heading small{font-size:.62rem;color:#99a6a7}
   .team-select-card{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 10px;background:linear-gradient(110deg,#26343b,#172128);color:#f3e8d4;text-align:right;box-shadow:none}
   .team-badge{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:50%;border:1px solid rgba(255,224,158,.38);background:linear-gradient(145deg,#34545a,#192b32);font-size:.9rem;font-weight:900;color:#ffe2a1}
+  .team-crest{display:block;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+  .team-select-card>.team-crest{width:35px;height:41px}
+  .team-picker-grid{max-height:64dvh;overflow-y:auto;overscroll-behavior:contain;padding:3px}
+  .team-picker-option{min-width:0}
+  .team-picker-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:2px;text-align:start}
+  .team-picker-copy small{color:#9aa9ad;font-size:.58rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .team-select-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.team-select-copy small{font-size:.63rem;color:#a3b2b2}
   .cup-note{max-width:410px;margin:0 auto!important;color:#9faeaf!important;font-size:.68rem!important;text-align:center}
   .cup-start-button{width:min(100%,430px);font-weight:900;color:#2b1b09;background:linear-gradient(125deg,#533719,#bd843b 52%,#e4b967)}
@@ -205,7 +211,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .dialog-stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(5,10,14,.45);font-size:.75rem;color:#d8cfbd}
   .dialog-stepper>div{display:flex;align-items:center;gap:8px}.dialog-stepper button{width:34px;min-height:34px;padding:0;background:#28333b;color:#fff0d4;box-shadow:none}.dialog-stepper strong{min-width:25px;color:#ffe0a1;font-size:1rem}
   .dialog-choice-label{margin:8px 0 5px;text-align:right;font-size:.72rem;color:#b8c2c0}.dialog-opponent{width:100%;margin-bottom:12px}.dialog-opponent button{font-size:.84rem;min-height:48px}.dialog-opponent #ai-difficulty{flex:1.1}.dialog-actions{display:flex;gap:9px}.dialog-actions button{flex:1;min-height:44px;font-size:.8rem}.dialog-actions #mode-start{font-weight:900}
-  .team-dialog-card{width:min(480px,100%)}.team-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.team-picker-option{display:flex;align-items:center;gap:8px;min-height:56px;padding:7px 9px;text-align:right;background:linear-gradient(145deg,#202d33,#11191e);color:#eee4d1;box-shadow:none}.team-picker-option .team-badge{flex-basis:34px;width:34px;height:34px}.team-picker-option strong{font-size:.73rem}.team-picker-option.selected{border-color:#e2bd70;background:linear-gradient(145deg,#3f351f,#1f211e)}
+  .team-dialog-card{width:min(480px,100%)}.team-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.team-picker-option{display:flex;align-items:center;gap:8px;min-height:56px;padding:7px 9px;text-align:right;background:linear-gradient(145deg,#202d33,#11191e);color:#eee4d1;box-shadow:none}.team-picker-option .team-badge{flex-basis:34px;width:34px;height:34px}.team-picker-option .team-crest{width:34px;height:40px}.team-picker-option strong{font-size:.73rem}.team-picker-option.selected{border-color:#e2bd70;background:linear-gradient(145deg,#3f351f,#1f211e)}
   @media(max-height:760px){#menu .card{padding-top:12px;padding-bottom:12px}.menu-tabs{margin-bottom:8px}.mode-tile{min-height:64px}.cup-cta{min-height:48px}}
   @media(max-width:360px){.cup-player-row{flex-wrap:wrap}.cup-player-row>span{width:100%}.team-picker-grid{gap:6px}.team-picker-option{padding:6px}.secondary-mode-grid{gap:6px}}
   .achievement-heading{display:flex;justify-content:space-between;align-items:center;width:min(100%,430px);margin:12px auto 8px;color:#ffe0a1;text-align:right}
@@ -221,7 +227,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   @media(max-width:600px){
     #menu{padding:7px;}
     #menu .card{width:min(100%,580px);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 14px);padding:18px 16px 16px;border-radius:22px;}
-    #menu .pro-mode-button{min-height:58px;padding:7px 13px;margin-bottom:7px;}
+    #menu .pro-mode-button{min-height:52px;padding:6px 13px;margin-bottom:7px;}
+    #menu .pro-mode-button small{display:none!important}
     #menu .mode-tile{min-height:62px;padding:8px 10px;}
     #menu .mode-tile small{display:none}
     #menu .mode-tile strong{font-size:.84rem}
@@ -233,6 +240,22 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
     #page-cup .cup-team-selection{padding:8px}
     #page-cup .cup-note{font-size:.62rem!important;line-height:1.5!important}
     #page-cup .cup-start-button{min-height:46px;padding:8px;margin-top:0}
+    #menu.cup-open{place-items:stretch center}
+    #menu.cup-open>.card{margin:auto;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 12px);}
+    #menu.cup-open>.card>.eyebrow,#menu.cup-open>.card>.brand-mark,#menu.cup-open>.card>h1,#menu.cup-open>.card>p:not(.eyebrow){display:none!important}
+    #menu.cup-open .pro-mode-button small{display:none!important}
+    #menu.cup-open .menu-tabs{margin:0 auto 8px}
+    #page-cup.active{gap:7px;padding:0 0 2px}
+    #page-cup .cup-player-row{flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px}
+    #page-cup .cup-player-row>span{width:100%;margin:0}
+    #page-cup .cup-player-option{flex:1 1 0;min-width:0;padding-inline:4px;font-size:.62rem;white-space:nowrap}
+    #page-cup .cup-size-row{gap:5px;padding:7px}
+    #page-cup .cup-size-row>span{font-size:.68rem}
+    #page-cup .cup-size-row button{min-width:62px;padding-inline:6px;flex:0 0 auto}
+    #page-cup .cup-team-heading{gap:6px;min-width:0;flex-wrap:wrap}
+    #page-cup .cup-team-heading small{max-width:100%;font-size:.6rem}
+    #page-cup .team-select-card{min-width:0;gap:7px;padding-inline:7px}
+    .team-picker-grid{max-height:58dvh;overflow-y:auto;overscroll-behavior:contain}
     .team-dialog-card{width:min(560px,100%);max-height:calc(100dvh - 24px);padding:24px 20px!important}
     .team-picker-grid{gap:10px}.team-picker-option{min-height:64px;padding:10px}
   }
@@ -430,7 +453,7 @@ const SURFACES=[
 ];
 const TEAM_POOLS={
   national:["ایران","ژاپن","برزیل","آرژانتین","مراکش","فرانسه","اسپانیا","آلمان"],
-  club:["پرسپولیس","استقلال","بارسلونا","رئال مادرید","لیورپول","منچسترسیتی","بایرن مونیخ","الهلال"]
+  club:["پرسپولیس","استقلال","تراکتور","سپاهان","آرسنال","چلسی","لیورپول","منچسترسیتی","منچستریونایتد","تاتنهام","نیوکاسل یونایتد","بارسلونا","رئال مادرید","اتلتیکو مادرید","سویا","یوونتوس","اینترمیلان","آث میلان","ناپولی","آ اس رم","بایرن مونیخ","بروسیا دورتموند","بایر لورکوزن","لایپزیگ","پاری‌سن‌ژرمن","مارسی","لیون","آژاکس","پی‌اس‌وی آیندهوون","بنفیکا","پورتو","اسپورتینگ","گالاتاسرای","فنرباغچه","سلتیک","النصر","اینتر میامی"]
 };
 let selectedSurface="table", tournamentKind="national", teamIndices=[0,1];
 let configuredAIDifficulty=2;
@@ -699,9 +722,9 @@ function queueAITurn(){
 }
 function updateHud(){
   if(practiceMode)statusText=["تمرین ۱/۳ · توپ میانی را از شکاف پایینی عبور بده.","تمرین ۲/۳ · از شکاف عبور کن و توپ را بالاتر از خط هجوم نگه دار.","تمرین ۳/۳ · دروازه باز است؛ از شکاف عبور کن و گل بزن."][practiceStep];
-  const cupText=tournamentMode?" | جام · دور "+fa(tournamentRound)+"/"+fa(Math.log2(tournamentSize))+"":"";
-  turnText = "نوبت " + playerName(player) + " | حرکت " + fa(movesLeft) + "/" + fa(movesPerTurn)
-           + " | هدف " + fa(dailyMode?1:winningScore) + " | مسیر " + (gateOpen ? "آزاد" : "بسته")+cupText;
+  const cupText=tournamentMode?" · جام "+fa(tournamentRound)+"/"+fa(Math.log2(tournamentSize)):"";
+  turnText = "نوبت "+playerName(player)+" · حرکت "+fa(movesLeft)+"/"+fa(movesPerTurn)+cupText;
+  if(!statusText)statusText="هدف "+fa(dailyMode?1:winningScore)+" · مسیر "+(gateOpen?"آزاد":"بسته");
 }
 
 // ------------------------------ ذرات
@@ -1058,9 +1081,21 @@ function playerName(index){
   if(vsAI&&index===2)return "هوش مصنوعی";
   return "بازیکن "+fa(index);
 }
-const TEAM_COLORS=["#2677aa","#b7474d","#218267","#7856a6","#bc7c28","#3564a5","#327b9b","#9b4c72"];
-function teamColorForName(team){
-  const idx=teamPool().indexOf(team);return TEAM_COLORS[(idx<0?0:idx)%TEAM_COLORS.length];
+const TEAM_BRANDING={
+ "ایران":["#16824a","#f8f7ee","#d83d48","IR"],"ژاپن":["#f7f4ed","#cc2435","#233c75","JP"],"برزیل":["#16804b","#f5d83c","#2366b1","BR"],"آرژانتین":["#79c9e8","#f8f5e8","#e3b83d","AR"],"مراکش":["#c72b40","#176d4b","#f2e4c7","MA"],"فرانسه":["#183d78","#f7f6ef","#dc3446","FR"],"اسپانیا":["#d73339","#edc746","#b92732","ES"],"آلمان":["#242424","#d83a40","#efc644","DE"],
+ "پرسپولیس":["#d62e3d","#f6eee5","#9d2030","PFC"],"استقلال":["#1478c9","#f5f8fc","#112f68","EST"],"تراکتور":["#d32332","#f4f3ef","#8b1826","TR"],"سپاهان":["#e0b521","#202a35","#fff2ae","SEP"],
+ "آرسنال":["#d7193f","#f5f2e8","#163d73","ARS"],"چلسی":["#1259a8","#f5f5f1","#d3b25d","CHE"],"لیورپول":["#c82335","#f5eee5","#d8ae50","LIV"],"منچسترسیتی":["#71c6e8","#f6f4ef","#172b4d","MCI"],"منچستریونایتد":["#d52537","#f5eee7","#c9a04b","MUN"],"تاتنهام":["#17284c","#f6f5f0","#5e9bd0","TOT"],"نیوکاسل یونایتد":["#20262d","#f4f3ed","#3a414a","NEW"],"بارسلونا":["#a31848","#153c75","#edc142","FCB"],"رئال مادرید":["#f8f6ed","#28569b","#d6b452","RMA"],"اتلتیکو مادرید":["#c82d41","#f5f4ed","#244c91","ATM"],"سویا":["#d72c3d","#f6f1e8","#1b365b","SEV"],"یوونتوس":["#202126","#f7f6f0","#c9b77b","JUV"],"اینترمیلان":["#1455a0","#202431","#f1f3f1","INT"],"آث میلان":["#c92c3c","#202126","#f3eee6","ACM"],"ناپولی":["#58b8dc","#f7f6ef","#1b5a9e","NAP"],"آ اس رم":["#8c2439","#e4a938","#f2e8d1","ROM"],"بایرن مونیخ":["#cc2539","#f6f3ef","#2864a0","FCB"],"بروسیا دورتموند":["#e7c622","#24272c","#f5efcf","BVB"],"بایر لورکوزن":["#bc2333","#20242a","#f0d257","B04"],"لایپزیگ":["#d62139","#f6f3ee","#243e74","RBL"],"پاری‌سن‌ژرمن":["#193368","#e94355","#f4f1e8","PSG"],"مارسی":["#58b6dc","#f7f6f0","#1e5489","OM"],"لیون":["#182d65","#f6f4ee","#d92a3d","OL"],"آژاکس":["#f5f3ec","#cf2839","#1c345e","AJA"],"پی‌اس‌وی آیندهوون":["#c92b3d","#f5f2ea","#172e52","PSV"],"بنفیکا":["#ca2739","#f7f0e4","#d4b85b","SLB"],"پورتو":["#f4f3ec","#1763ad","#cf3441","FCP"],"اسپورتینگ":["#16834d","#f5f4ee","#177445","SCP"],"گالاتاسرای":["#db9b22","#c92a39","#f4eee4","GS"],"فنرباغچه":["#e6ce2a","#1e56a5","#f4efcf","FB"],"سلتیک":["#168553","#f6f4ec","#182c4c","CEL"],"النصر":["#e3c431","#194a91","#f5efcf","NSR"],"اینتر میامی":["#e77a9c","#24232b","#f7e7ec","IM"],
+};
+function teamBrand(team){return TEAM_BRANDING[team]||["#526b7a","#f4eee2","#d8b466",(team||"?").trim().slice(0,2)];}
+function crestInk(color){const n=parseInt(color.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (.2126*r+.7152*g+.0722*b)>165?"#17222c":"#fff";}
+function teamColorForName(team){return teamBrand(team)[0];}
+function teamCrestSvg(team,size=36){const [a,b,c,mark]=teamBrand(team);return `<svg class="team-crest" width="${size}" height="${Math.round(size*1.16)}" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path d="M7 4h34l4 12-5 22-16 14L8 38 3 16z" fill="${a}"/><path d="M17 12h14v26L24 45l-7-7z" fill="${b}"/><path d="M7 9h34v5H7z" fill="${c}" opacity=".96"/><path d="M7 4h34l4 12-5 22-16 14L8 38 3 16z" fill="none" stroke="#fff3d4" stroke-width="2.2"/><text x="24" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="${mark.length>2?10:13}" font-weight="900" fill="${crestInk(b)}">${mark}</text></svg>`;}
+function drawTeamCrestCanvas(team,size=22){
+  const [a,b,c,mark]=teamBrand(team);ctx.save();ctx.scale(size/48,size/56);
+  ctx.beginPath();ctx.moveTo(7,4);ctx.lineTo(41,4);ctx.lineTo(45,16);ctx.lineTo(40,38);ctx.lineTo(24,52);ctx.lineTo(8,38);ctx.lineTo(3,16);ctx.closePath();ctx.fillStyle=a;ctx.fill();
+  ctx.beginPath();ctx.moveTo(17,12);ctx.lineTo(31,12);ctx.lineTo(31,38);ctx.lineTo(24,45);ctx.lineTo(17,38);ctx.closePath();ctx.fillStyle=b;ctx.fill();
+  ctx.fillStyle=c;ctx.fillRect(7,8,34,5);ctx.strokeStyle="#fff3d4";ctx.lineWidth=2;ctx.stroke();
+  const shortMark=mark.length>2?mark.slice(0,2):mark;ctx.fillStyle=crestInk(b);ctx.font=`900 ${shortMark.length>1?20:24}px Arial,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(shortMark,24,27);ctx.restore();
 }
 function playerColor(index){
   if(!tournamentMode&&colorblind)return index===1?"#0072B2":"#E69F00";
@@ -1068,10 +1103,9 @@ function playerColor(index){
   return teamColorForName(playerName(index));
 }
 function playerMark(index){return (colorblind?(index===1?"▲":"■"):"")+ (playerName(index).trim().charAt(0)||String(index));}
-const NATIONAL_MARKS={"ایران":"🇮🇷","ژاپن":"🇯🇵","برزیل":"🇧🇷","آرژانتین":"🇦🇷","مراکش":"🇲🇦","فرانسه":"🇫🇷","اسپانیا":"🇪🇸","آلمان":"🇩🇪"};
-const CLUB_MARKS={"پرسپولیس":"🔴","استقلال":"🔵","بارسلونا":"🔴","رئال مادرید":"👑","لیورپول":"🔴","منچسترسیتی":"🩵","بایرن مونیخ":"🔴","الهلال":"🔵"};
-function teamMark(team){return (tournamentKind==="national"?NATIONAL_MARKS[team]:CLUB_MARKS[team])||"🏆";}
-function teamCardMarkup(index){const name=teamPool()[teamIndices[index]];return `<span class="team-badge">${teamMark(name)}</span><span class="team-select-copy"><strong>${name}</strong><small>${tournamentKind==="national"?"تیم ملی":"باشگاه"} · برای تغییر لمس کن</small></span><b aria-hidden="true">✎</b>`;}
+function teamMark(team){return teamBrand(team)[3];}
+function teamLeagueForName(name){if(["پرسپولیس","استقلال","تراکتور","سپاهان"].includes(name))return "لیگ ایران";if(["النصر"].includes(name))return "لیگ عربستان";if(name==="اینتر میامی")return "آمریکا · تیم مسی";if(["آرسنال","چلسی","لیورپول","منچسترسیتی","منچستریونایتد","تاتنهام","نیوکاسل یونایتد"].includes(name))return "لیگ برتر انگلیس";if(["بارسلونا","رئال مادرید","اتلتیکو مادرید","سویا"].includes(name))return "لالیگا";if(["یوونتوس","اینترمیلان","آث میلان","ناپولی","آ اس رم"].includes(name))return "سری آ ایتالیا";if(["بایرن مونیخ","بروسیا دورتموند","بایر لورکوزن","لایپزیگ"].includes(name))return "بوندس‌لیگا";if(["پاری‌سن‌ژرمن","مارسی","لیون"].includes(name))return "لیگ فرانسه";if(["آژاکس","پی‌اس‌وی آیندهوون"].includes(name))return "اردیویسه";if(["بنفیکا","پورتو","اسپورتینگ"].includes(name))return "لیگ پرتغال";if(["گالاتاسرای","فنرباغچه"].includes(name))return "سوپرلیگ ترکیه";if(name==="سلتیک")return "لیگ اسکاتلند";return "تیم ملی";}
+function teamCardMarkup(index){const name=teamPool()[teamIndices[index]];return `${teamCrestSvg(name,34)}<span class="team-select-copy"><strong>${name}</strong><small>${tournamentKind==="national"?"تیم ملی":""} · برای تغییر لمس کن</small></span><b aria-hidden="true">✎</b>`;}
 const CUP_SAVE_KEY="se-toop-cup-progress-v1";
 function saveTournamentProgress(){
   if(!tournamentMode||!tournamentRemaining.length)return;
@@ -1183,6 +1217,7 @@ movePlusEl.addEventListener("click",()=>{configuredMoves=Math.min(MAX_MOVES_PER_
 scoreMinusEl.addEventListener("click",()=>{winningScore=Math.max(MIN_WINNING_SCORE,winningScore-1);updateMoveCount();});
 scorePlusEl.addEventListener("click",()=>{winningScore=Math.min(MAX_WINNING_SCORE,winningScore+1);updateMoveCount();});
 function selectMenuPage(page){
+  menuEl.classList.toggle("cup-open",page==="cup");
   for(const tab of document.querySelectorAll(".menu-tabs button"))tab.classList.toggle("active",tab.dataset.page===page);
   for(const node of document.querySelectorAll(".menu-page"))node.classList.toggle("active",node.id==="page-"+page);
 }
@@ -1230,7 +1265,7 @@ function openTeamPicker(slot){
   document.getElementById("team-dialog-title").textContent=`تیم بازیکن ${fa(slot+1)} را انتخاب کن`;
   document.getElementById("team-dialog-copy").textContent=tournamentKind==="national"?"نشان تیم ملی دلخواهت را انتخاب کن.":"نشان باشگاه دلخواهت را انتخاب کن.";
   const grid=document.getElementById("team-picker-grid");
-  grid.innerHTML=teamPool().map((name,index)=>`<button type="button" class="team-picker-option${index===teamIndices[slot]?" selected":""}" data-team-index="${index}"><span class="team-badge">${teamMark(name)}</span><strong>${name}</strong></button>`).join("");
+  grid.innerHTML=teamPool().map((name,index)=>`<button type="button" class="team-picker-option${index===teamIndices[slot]?" selected":""}" data-team-index="${index}">${teamCrestSvg(name,34)}<span class="team-picker-copy"><strong>${name}</strong><small>${teamLeagueForName(name)}</small></span></button>`).join("");
   grid.querySelectorAll("[data-team-index]").forEach(button=>button.addEventListener("click",()=>{
     const chosen=Number(button.dataset.teamIndex);
     if(tournamentHumanPlayers>1&&chosen===teamIndices[1-slot])return;
@@ -1320,13 +1355,13 @@ function noteProfessionalInput(p,e){
 function professionalImpulse(swipe){
   const len=Math.hypot(swipe.x,swipe.y);
   const maxPower=MAX_DRAG*P.imp;
-  const speedIntensity=clamp((proPeakSpeed-90)/1050,0,1);
+  const speedIntensity=clamp((proPeakSpeed-60)/650,0,1);
   const strokeIntensity=clamp((len-30)/310,0,1);
-  let intensity=Math.pow(speedIntensity,.72)*.68+strokeIntensity*.32;
+  let intensity=Math.pow(speedIntensity,.72)*.75+strokeIntensity*.25;
   const pressureRange=proPressureMax-proPressureMin;
   if(proPressureSamples>=2&&(pressureRange>=.04||proPressureMax<.43||proPressureMax>.57)){
     const pressureIntensity=clamp((proTouchPressure-.04)/.96,0,1);
-    intensity=clamp(intensity*.55+pressureIntensity*.45,0,1);
+    intensity=Math.max(intensity,pressureIntensity*.88);
   }
   const power=lerp(220,maxPower,intensity);
   return {x:swipe.x/len*power,y:swipe.y/len*power};
@@ -1357,8 +1392,9 @@ function onDown(e){
 function onMove(e){
   if(!dragging || !dragBall) return;
   e.preventDefault();
-  dragPos=toDesign(e);
-  noteProfessionalInput(dragPos,e);
+  const coalesced=typeof e.getCoalescedEvents==="function"?e.getCoalescedEvents():[];
+  if(coalesced.length){for(const sample of coalesced){const point=toDesign(sample);noteProfessionalInput(point,sample);dragPos=point;}}
+  else{dragPos=toDesign(e);noteProfessionalInput(dragPos,e);}
 }
 function onUp(e){
   if(!dragging || !dragBall) return;
@@ -1447,19 +1483,17 @@ function drawSurfaceProcedural(){
     ctx.beginPath();ctx.moveTo(x,y+h*.52);ctx.lineTo(x+w,y+h*.52);ctx.stroke();
     ctx.beginPath();ctx.arc(x+w/2,y+h*.52,80,0,Math.PI*2);ctx.stroke();
   }else if(selectedSurface==="indoor"){
-    ctx.fillStyle="#a96f3e";ctx.fillRect(x,y,w,h);
-    for(let i=0;i<12;i++){ctx.fillStyle=i%2?"rgba(255,224,165,.11)":"rgba(69,35,15,.12)";ctx.fillRect(x+i*w/12,y,w/12,h);}
-    ctx.strokeStyle="rgba(255,246,224,.70)";ctx.lineWidth=4;
-    ctx.strokeRect(x+34,y+34,w-68,h-68);
+    ctx.fillStyle="#117490";ctx.fillRect(x,y,w,h);
+    const indoorGlow=ctx.createLinearGradient(x,y,x+w,y+h);indoorGlow.addColorStop(0,"rgba(73,208,224,.12)");indoorGlow.addColorStop(1,"rgba(3,35,70,.12)");ctx.fillStyle=indoorGlow;ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle="rgba(238,250,255,.86)";ctx.lineWidth=5;ctx.strokeRect(x+34,y+34,w-68,h-68);
     ctx.beginPath();ctx.moveTo(x+34,y+h/2);ctx.lineTo(x+w-34,y+h/2);ctx.stroke();
-    ctx.beginPath();ctx.arc(x+w/2,y+h/2,92,0,Math.PI*2);ctx.stroke();
-    for(const endY of [y+34,y+h-34]){
-      const boxY=endY===y+34?endY:endY-205;
-      ctx.strokeRect(x+w*.25,boxY,w*.5,205);
-      ctx.beginPath();ctx.arc(x+w/2,boxY+(endY===y+34?205:0),70,0,Math.PI);ctx.stroke();
-      ctx.beginPath();ctx.arc(x+w/2,boxY+(endY===y+34?150:55),4,0,Math.PI*2);ctx.fillStyle="#fff3d7";ctx.fill();
+    ctx.beginPath();ctx.arc(x+w/2,y+h/2,104,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle="#effaff";ctx.beginPath();ctx.arc(x+w/2,y+h/2,5,0,Math.PI*2);ctx.fill();
+    for(const top of [true,false]){
+      const boxY=top?y+34:y+h-230;ctx.strokeRect(x+w*.31,boxY,w*.38,196);
+      ctx.beginPath();ctx.arc(x+w/2,top?boxY+196:boxY,91,top?0:Math.PI,top?Math.PI:Math.PI*2);ctx.stroke();
+      ctx.beginPath();ctx.arc(x+w/2,top?boxY+146:boxY+50,5,0,Math.PI*2);ctx.fill();
     }
-    ctx.fillStyle="rgba(255,255,255,.20)";ctx.fillRect(x+w*.49,y+8,10,h-16);
   }else if(selectedSurface==="asphalt"){
     ctx.fillStyle="#41474b";ctx.fillRect(x,y,w,h);
     ctx.fillStyle="rgba(228,232,225,.13)";
@@ -1669,7 +1703,7 @@ function drawBall(b){
   ctx.strokeStyle=playerColor(player);ctx.globalAlpha=.75;ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(b.pts[1].x*.62,b.pts[1].y*.62);ctx.lineTo(0,0);ctx.lineTo(b.pts[5].x*.68,b.pts[5].y*.68);ctx.lineTo(b.pts[8].x*.58,b.pts[8].y*.58);ctx.stroke();
   ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,12,0,6.2832);ctx.fillStyle=playerColor(player);ctx.fill();ctx.strokeStyle="#fff6e4";ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle="#fffaf0";ctx.font="bold 13px Vazirmatn,Tahoma,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(tournamentMode?teamMark(playerName(player)):playerMark(player),0,1);
+  if(tournamentMode)drawTeamCrestCanvas(playerName(player),22);else{ctx.fillStyle="#fffaf0";ctx.font="bold 13px Vazirmatn,Tahoma,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(playerMark(player),0,1);}
   ctx.restore();
   if(b===dragBall && dragging){
     ctx.beginPath(); ctx.arc(b.p.x,b.p.y,R+12,0,6.2832);
@@ -1683,14 +1717,18 @@ function drawScoreCard(x,y,w,h,name,score,color,active,small=false){
   const alpha=active?0.92:0.66;
   rr(x,y,w,h,13);
   ctx.fillStyle=active?"rgba(19,24,29,.96)":"rgba(12,15,18,.88)"; ctx.fill();
-  ctx.strokeStyle=color; ctx.globalAlpha=active?0.9:0.42; ctx.lineWidth=active?2.5:1.5; ctx.stroke();
-  ctx.globalAlpha=alpha; ctx.fillStyle=color; rr(x+5,y+7,5,h-14,3); ctx.fill();
+  const secondary=tournamentMode?teamBrand(name)[1]:color;
+  const edge=ctx.createLinearGradient(x,y,x+w,y+h);edge.addColorStop(0,color);edge.addColorStop(1,secondary);
+  ctx.strokeStyle=edge; ctx.globalAlpha=active?0.9:0.42; ctx.lineWidth=active?2.5:1.5; ctx.stroke();
+  ctx.globalAlpha=alpha; const stripe=ctx.createLinearGradient(x,y,x,y+h);stripe.addColorStop(0,color);stripe.addColorStop(1,secondary);ctx.fillStyle=stripe;rr(x+5,y+7,5,h-14,3); ctx.fill();
   ctx.textBaseline="middle"; ctx.textAlign="left";
   ctx.font=`bold ${small?34:40}px Vazirmatn,Tahoma,sans-serif`; ctx.fillStyle="#fff4dc";
   ctx.fillText(fa(score)+"/"+fa(dailyMode?1:winningScore),x+24,y+h/2+1);
   ctx.textAlign="right"; ctx.font=`600 ${small?20:23}px Vazirmatn,Tahoma,sans-serif`;
   ctx.fillStyle=active?"#f4e9d5":"#aaa9a5";
-  ctx.fillText(name,x+w-18,y+h/2+1);
+  const teamLabel=tournamentMode?x+w-47:x+w-18;
+  ctx.fillText(name,teamLabel,y+h/2+1);
+  if(tournamentMode){ctx.save();ctx.translate(x+w-36,y+(h-22)/2);drawTeamCrestCanvas(name,19);ctx.restore();}
   if(active){ctx.beginPath();ctx.arc(x+w-10,y+10,3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
   ctx.restore();
 }
@@ -1709,7 +1747,7 @@ function drawHudMenuButton(x,y,w,h){
 function drawHudText(text,rightX,y,maxWidth,size,color,weight=600){
   let fontSize=size;
   ctx.font=`${weight} ${fontSize}px Vazirmatn,Tahoma,sans-serif`;
-  while(fontSize>14 && ctx.measureText(text).width>maxWidth){
+  while(fontSize>(weight>=800?26:20) && ctx.measureText(text).width>maxWidth){
     fontSize--;
     ctx.font=`${weight} ${fontSize}px Vazirmatn,Tahoma,sans-serif`;
   }
@@ -1729,10 +1767,16 @@ function drawHud(){
   drawScoreCard(15,7,282,51,playerName(1),scores[0],playerColor(1),player===1);
   drawScoreCard(15,68,282,51,playerName(2),scores[1],playerColor(2),player===2);
 
-  drawHudText(turnText,740,34,425,26,"#f2f2f2");
-  drawHudText(statusText,740,76,425,22,"#d1c8b8");
-  // Gate state already appears in turnText; avoid a second horizontal HUD bar that
-  // could be mistaken for the physical line behind the goal.
+  drawHudText(turnText,740,34,425,34,"#f2f2f2",800);
+  drawHudText(statusText,740,78,425,24,"#d1c8b8",650);
+  if(professionalMode&&dragging&&dragBall){
+    const swipe={x:dragPos.x-dragStartPos.x,y:dragPos.y-dragStartPos.y},len=Math.hypot(swipe.x,swipe.y);
+    if(len>1){const strength=clamp((Math.hypot(...Object.values(professionalImpulse(swipe)))-220)/(MAX_DRAG*P.imp-220),0,1),bx=475,by=110,bw=185;
+      ctx.fillStyle="rgba(255,255,255,.13)";rr(bx,by,bw,7,4);ctx.fill();
+      const grad=ctx.createLinearGradient(bx,by,bx+bw,by);grad.addColorStop(0,"#4bc5dc");grad.addColorStop(1,"#ffe08c");ctx.fillStyle=grad;rr(bx,by,bw*strength,7,4);ctx.fill();
+      drawHudText("قدرت "+fa(Math.round(strength*100))+"٪",740,111,74,17,"#d8f7ff",700);
+    }
+  }
   drawHudMenuButton(968,18,94,82);
   if(banner.on){
     const t=banner.t; let sc=1,al=1;
