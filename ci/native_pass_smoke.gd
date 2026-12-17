@@ -128,8 +128,8 @@ func _run() -> void:
 		Vector2(0, -80), true, 0.15, 0.0)
 	var pro_heavy_pressure: Vector2 = game._professional_shot_impulse(
 		Vector2(0, -80), true, 0.85, 0.0)
-	if not is_equal_approx(pro_short_swipe.length(), pro_long_swipe.length()):
-		failures.append("Professional shot power still depends on swipe distance")
+	if pro_long_swipe.length() <= pro_short_swipe.length():
+		failures.append("Professional shot power does not respond to swipe intensity")
 	if pro_heavy_pressure.length() <= pro_light_pressure.length():
 		failures.append("Professional shot power does not respond to touch pressure")
 	var pro_slow_flick: Vector2 = game._professional_shot_impulse(
@@ -138,6 +138,12 @@ func _run() -> void:
 		Vector2(0, -80), false, 0.0, 1200.0)
 	if pro_fast_flick.length() <= pro_slow_flick.length():
 		failures.append("Fallback professional power does not respond to flick speed")
+	game.selected_surface = 5
+	if game._surface_move_bonus() != 1:
+		failures.append("High-friction surface did not grant its bonus move")
+	game.selected_surface = 4
+	if game._surface_move_bonus() != 0:
+		failures.append("Low-friction surface incorrectly granted a bonus move")
 	if game.get_node_or_null("GoalBackstop") == null:
 		failures.append("Goal tunnel has no physical backstop")
 	game.gap_crossed = false

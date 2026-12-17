@@ -84,9 +84,13 @@ var tournament_match := 1
 var tournament_size := 4
 var tournament_round := 1
 var tournament_remaining: Array[String] = []
+var tournament_entrants: Array[String] = []
 var tournament_opponent := ""
 var tournament_champion := ""
 var tournament_log: Array[String] = []
+var tournament_saved_available := false
+var tournament_resume_pending := false
+var tournament_resume_scores: Array[int] = [0, 0]
 var vs_ai := false
 var ai_difficulty := 2
 var ai_turn_pending := false
@@ -524,11 +528,8 @@ func _update_surface_visuals() -> void:
 				_set_surface_pattern(10 + i, Vector2(x, y + 150.0 + i * 128.0), Vector2(w, 2),
 					Color(0.86, 1.0, 0.83, 0.065))
 		1:
-			table_surface.color = Color("#b27a48")
-			for i in range(12):
-				_set_surface_pattern(i, Vector2(x + i * 80.0, y), Vector2(3, h), Color(0.30, 0.15, 0.08, 0.27))
-			for i in range(9):
-				_set_surface_pattern(12 + i, Vector2(x, y + i * 180.0), Vector2(w, 2), Color(1.0, 0.78, 0.48, 0.12))
+			table_surface.color = Color("#116f8e")
+			_set_surface_pattern(0, Vector2(x + 12, y + 12), Vector2(w - 24, h - 24), Color(0.35, 0.85, 0.96, 0.055))
 		2:
 			table_surface.color = Color("#41474b")
 			for i in range(80):
@@ -609,6 +610,11 @@ func _build_futsal_markings() -> void:
 				angle += PI
 			arc.append(Vector2(center.x, arc_center_y) + Vector2.from_angle(angle) * 74.0)
 		_add_futsal_line(arc)
+		var penalty_spot := PackedVector2Array()
+		var spot_center := Vector2(center.x, y + 190.0 if top_half else y + h - 190.0)
+		for i in range(13):
+			penalty_spot.append(spot_center + Vector2.from_angle(float(i) / 12.0 * TAU) * 5.0)
+		_add_futsal_line(penalty_spot)
 	_refresh_futsal_markings()
 
 func _refresh_futsal_markings() -> void:
@@ -1545,6 +1551,9 @@ func _layout_tutorial(view_size: Vector2, landscape: bool) -> void:
 	tutorial_continue_button.size = Vector2(panel_ref.x - 144, 66) * panel_scale
 	tutorial_continue_button.add_theme_font_size_override("font_size", roundi(22 * panel_scale))
 
+func _surface_move_bonus() -> int:
+	return 1 if SURFACE_DAMPING[selected_surface] >= 2.5 else 0
+
 func _minimum_configured_moves() -> int:
 	return MIN_MOVES_PER_TURN
 
@@ -1567,6 +1576,8 @@ func _load_winning_score() -> void:
 		if saved_teams.size() >= 2:
 			tournament_team_indices = [clampi(saved_teams[0], 0, 7), clampi(saved_teams[1], 0, 7)]
 		tournament_size = clampi(settings.get_value("game", "tournament_size", 4), 2, 8)
+		tournament_saved_available = bool(settings.get_value("cup", "active", false))
+		_load_saved_tournament_progress()
 		if not [2, 4, 8].has(tournament_size):
 			tournament_size = 4
 		selected_net_style = clampi(settings.get_value("game", "net_style", 0), 0, 4)
@@ -1587,6 +1598,64 @@ func _load_winning_score() -> void:
 		unlocked_achievements.clear()
 		for achievement in saved_achievements:
 			unlocked_achievements.append(str(achievement))
+
+func _load_saved_tournament_progress() -> bool:
+	var settings := ConfigFile.new()
+	if settings.load(USER_SETTINGS_PATH) != OK or not bool(settings.get_value("cup", "active", false)):
+		tournament_saved_available = false
+		return false
+	tournament_kind = clampi(settings.get_value("cup", "kind", tournament_kind), 0, 1)
+	tournament_size = clampi(settings.get_value("cup", "size", tournament_size), 2, 8)
+	tournament_round = maxi(1, int(settings.get_value("cup", "round", 1)))
+	tournament_match = maxi(1, int(settings.get_value("cup", "match", 1)))
+	var saved_entrants: Array = settings.get_value("cup", "entrants", [])
+	tournament_entrants.clear()
+	for team in saved_entrants:
+		tournament_entrants.append(str(team))
+	var saved_remaining: Array = settings.get_value("cup", "remaining", [])
+	tournament_remaining.clear()
+	for team in saved_remaining:
+		tournament_remaining.append(str(team))
+	var saved_wins: Array = settings.get_value("cup", "wins", [0, 0])
+	if saved_wins.size() >= 2:
+		tournament_wins = [int(saved_wins[0]), int(saved_wins[1])]
+	tournament_opponent = str(settings.get_value("cup", "opponent", ""))
+	tournament_champion = str(settings.get_value("cup", "champion", ""))
+	var saved_log: Array = settings.get_value("cup", "log", [])
+	tournament_log.clear()
+	for item in saved_log:
+		tournament_log.append(str(item))
+	var saved_teams: Array = settings.get_value("cup", "team_indices", tournament_team_indices)
+	if saved_teams.size() >= 2:
+		tournament_team_indices = [clampi(saved_teams[0], 0, 7), clampi(saved_teams[1], 0, 7)]
+	var saved_scores: Array = settings.get_value("cup", "scores", [0, 0])
+	if saved_scores.size() >= 2:
+		tournament_resume_scores = [int(saved_scores[0]), int(saved_scores[1])]
+	selected_surface = clampi(settings.get_value("cup", "surface", selected_surface), 0, SURFACE_IDS.size() - 1)
+	tournament_saved_available = not tournament_remaining.is_empty()
+	tournament_resume_pending = tournament_saved_available
+	return tournament_saved_available
+
+func _save_tournament_progress(active: bool) -> void:
+	var settings := ConfigFile.new()
+	settings.load(USER_SETTINGS_PATH)
+	settings.set_value("cup", "active", active and not tournament_remaining.is_empty())
+	if active and not tournament_remaining.is_empty():
+		settings.set_value("cup", "kind", tournament_kind)
+		settings.set_value("cup", "size", tournament_size)
+		settings.set_value("cup", "round", tournament_round)
+		settings.set_value("cup", "match", tournament_match)
+		settings.set_value("cup", "remaining", tournament_remaining)
+		settings.set_value("cup", "entrants", tournament_entrants)
+		settings.set_value("cup", "scores", scores)
+		settings.set_value("cup", "surface", selected_surface)
+		settings.set_value("cup", "wins", tournament_wins)
+		settings.set_value("cup", "opponent", tournament_opponent)
+		settings.set_value("cup", "champion", tournament_champion)
+		settings.set_value("cup", "log", tournament_log)
+		settings.set_value("cup", "team_indices", tournament_team_indices)
+	tournament_saved_available = active and not tournament_remaining.is_empty()
+	settings.save(USER_SETTINGS_PATH)
 
 func _save_winning_score() -> void:
 	var settings := ConfigFile.new()
@@ -1660,9 +1729,9 @@ func _refresh_tournament_menu() -> void:
 	vs_ai_button.text = "🤖 مقابل هوش مصنوعی" if vs_ai else "👤 دو نفره"
 	ai_difficulty_button.text = "قدرت حریف: %s" % ["آسان", "معمولی", "سخت"][ai_difficulty - 1]
 	var teams := _tournament_team_pool()
-	tournament_team1_button.text = "تیم شما · %s" % teams[tournament_team_indices[0]]
-	tournament_team2_button.text = "حریف آغازین · %s" % teams[tournament_team_indices[1]]
-	tournament_start_button.text = "🏆 شروع جام حذفی · %s تیم · بهترین از ۳" % _fa(tournament_size)
+	tournament_team1_button.text = "◈ %s · %s" % [teams[tournament_team_indices[0]].substr(0, 1), teams[tournament_team_indices[0]]]
+	tournament_team2_button.text = "◈ %s · %s" % [teams[tournament_team_indices[1]].substr(0, 1), teams[tournament_team_indices[1]]]
+	tournament_start_button.text = ("▶ ادامهٔ جام ذخیره‌شده · " if tournament_saved_available else "🏆 شروع جام حذفی · ") + "%s تیم · بهترین از ۳" % _fa(tournament_size)
 	_refresh_progress_ui()
 
 func _set_menu_tab(page: int) -> void:
@@ -1744,6 +1813,15 @@ func _cycle_tournament_team(player_idx: int) -> void:
 	_refresh_tournament_menu()
 
 func _on_tournament_start_pressed() -> void:
+	if tournament_saved_available and _load_saved_tournament_progress():
+		practice_mode = false
+		daily_challenge = false
+		professional_mode = false
+		vs_ai = true
+		tournament_mode = true
+		_refresh_tournament_menu()
+		_launch_configured_game()
+		return
 	practice_mode = false
 	daily_challenge = false
 	professional_mode = false
@@ -1766,11 +1844,13 @@ func _on_tournament_start_pressed() -> void:
 	while entrants.size() < tournament_size and not remaining_pool.is_empty():
 		entrants.append(str(remaining_pool.pop_back()))
 	tournament_remaining = entrants
+	tournament_entrants = entrants.duplicate()
 	tournament_opponent = tournament_remaining[1]
 	tournament_log.append("دور %s: %s در برابر %s" % [
 		_fa(tournament_round), tournament_remaining[0], tournament_opponent
 	])
 	_refresh_tournament_bracket()
+	_save_tournament_progress(true)
 	_save_winning_score()
 	_launch_configured_game()
 
@@ -1920,11 +2000,20 @@ func _on_quick_game_pressed() -> void:
 func _refresh_tournament_bracket() -> void:
 	if bracket_label == null:
 		return
-	var start := maxi(tournament_log.size() - 8, 0)
-	var recent: Array[String] = []
+	var rows: Array[String] = []
+	if not tournament_entrants.is_empty():
+		rows.append("🏆 دور %s از %s" % [_fa(tournament_round), _fa(roundi(log(float(tournament_size)) / log(2.0)))])
+		for i in range(0, tournament_entrants.size(), 2):
+			var team_a := tournament_entrants[i]
+			var team_b := tournament_entrants[i + 1] if i + 1 < tournament_entrants.size() else "استراحت"
+			rows.append("├─ %s  ─┐" % team_a)
+			rows.append("│  %s  ─┴─ صعود" % team_b)
+		if tournament_round > 1:
+			rows.append("مرحلهٔ جاری: %s" % " · ".join(PackedStringArray(tournament_remaining)))
+	var start := maxi(tournament_log.size() - 5, 0)
 	for i in range(start, tournament_log.size()):
-		recent.append(tournament_log[i])
-	bracket_label.text = "براکت جام\n" + ("\n".join(PackedStringArray(recent)) if not recent.is_empty() else "جامی در جریان نیست.")
+		rows.append(tournament_log[i])
+	bracket_label.text = "براکت جام\n" + ("\n".join(PackedStringArray(rows)) if not rows.is_empty() else "جامی در جریان نیست.")
 
 func _refresh_menu_gamification() -> void:
 	if rank_label == null:
@@ -2070,7 +2159,7 @@ func _on_professional_mode_pressed() -> void:
 func _launch_configured_game() -> void:
 	if professional_mode:
 		configured_moves = clampi(configured_moves, MIN_MOVES_PER_TURN, _professional_move_cap())
-	moves_per_turn = DAILY_MOVES_PER_TURN if daily_challenge else MAX_MOVES_PER_TURN if practice_mode else configured_moves
+	moves_per_turn = DAILY_MOVES_PER_TURN if daily_challenge else MAX_MOVES_PER_TURN if practice_mode else mini(MAX_MOVES_PER_TURN, configured_moves + _surface_move_bonus())
 	goal_meter_bg.visible = not professional_mode
 	goal_meter.visible = not professional_mode
 	if professional_mode:
@@ -2287,7 +2376,7 @@ func _spawn_balls() -> void:
 		team_mark.size = Vector2(26, 32)
 		team_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		team_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		team_mark.add_theme_font_size_override("font_size", 19)
+		team_mark.add_theme_font_size_override("font_size", 17)
 		team_mark.add_theme_color_override("font_color", Color.WHITE)
 		team_mark.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 		team_mark.add_theme_constant_override("outline_size", 2)
@@ -2306,7 +2395,11 @@ func _start_new_match() -> void:
 	match_recorded = false
 	if daily_challenge:
 		seed(daily_seed)
-	scores = [0, 0]
+	if tournament_mode and tournament_resume_pending:
+		scores = tournament_resume_scores.duplicate()
+		tournament_resume_pending = false
+	else:
+		scores = [0, 0]
 	current_player = 1
 	_start_turn(2 if tournament_mode and tournament_match % 2 == 0 else 1)
 	_show_toast("")
@@ -2412,9 +2505,6 @@ func _queue_ai_turn() -> void:
 		var targets: Array[Vector2] = [goal_target,
 			Vector2(TABLE_RECT.get_center().x, _attack_line_y() - BALL_RADIUS),
 			gap_midpoint + Vector2(0, 420), gap_midpoint - Vector2(0, 420)]
-		for blocker in blockers:
-			var away := (candidate.global_position - blocker.global_position).normalized()
-			targets.append(blocker.global_position + away * BALL_RADIUS * 3.0)
 		for target in targets:
 			var direction := (target - candidate.global_position).normalized()
 			if direction.length_squared() < 0.001:
@@ -2427,6 +2517,8 @@ func _queue_ai_turn() -> void:
 				blockers[1].global_position)
 			cost += maxf(BALL_RADIUS * 2.6 - clearance0, 0.0) * 1.2
 			cost += maxf(BALL_RADIUS * 2.6 - clearance1, 0.0) * 1.2
+			if clearance0 < BALL_RADIUS * 1.25 or clearance1 < BALL_RADIUS * 1.25:
+				cost += 1400.0
 			var gap_clearance := _segment_distance_to_point(candidate.global_position, target, gap_midpoint)
 			if gap_clearance < BALL_RADIUS * 1.8:
 				cost -= 460.0
@@ -2444,10 +2536,10 @@ func _queue_ai_turn() -> void:
 		ai_turn_pending = false
 		return
 	var aim := best_aim
-	var spread: float = [0.20, 0.09, 0.025][clampi(ai_difficulty - 1, 0, 2)]
-	if ai_difficulty < 3:
-		aim = aim.rotated(randf_range(-spread, spread))
-	var power: float = [2050.0, 2700.0, 3150.0][clampi(ai_difficulty - 1, 0, 2)]
+	var spread: float = [0.24, 0.12, 0.05][clampi(ai_difficulty - 1, 0, 2)]
+	aim = aim.rotated(randf_range(-spread, spread))
+	var base_power: float = [2050.0, 2700.0, 3150.0][clampi(ai_difficulty - 1, 0, 2)]
+	var power: float = base_power * randf_range(0.70, 1.08)
 	active_ball = best_ball
 	ai_turn_pending = false
 	_shoot_ball(best_ball, aim * power)
@@ -2481,6 +2573,8 @@ func _handle_back_request() -> void:
 func _pause_game() -> void:
 	if state == GameState.MENU or state == GameState.MATCH_OVER or state == GameState.PAUSED:
 		return
+	if tournament_mode:
+		_save_tournament_progress(true)
 	state_before_pause = state
 	state = GameState.PAUSED
 	pause_overlay.visible = true
@@ -2602,22 +2696,23 @@ func _sample_professional_input(pos: Vector2, event: InputEvent) -> void:
 	pro_last_sample_pos = pos
 	pro_last_sample_time_usec = now_usec
 
-func _professional_shot_power(has_pressure: bool, pressure: float, peak_speed: float) -> float:
+func _professional_shot_power(has_pressure: bool, pressure: float, peak_speed: float, stroke_length: float = 0.0) -> float:
 	# Measure finger flick speed in design pixels/second. A small dead zone avoids
 	# weak accidental drags; the eased curve still distinguishes gentle, medium,
 	# and fast flicks before reaching the full-power ceiling.
-	var speed_intensity := clampf((peak_speed - 160.0) / 1450.0, 0.0, 1.0)
-	var intensity := pow(speed_intensity, 0.78)
+	var speed_intensity := clampf((peak_speed - 90.0) / 1050.0, 0.0, 1.0)
+	var stroke_intensity := clampf((stroke_length - 30.0) / 310.0, 0.0, 1.0)
+	var intensity := pow(speed_intensity, 0.72) * 0.68 + stroke_intensity * 0.32
 	if has_pressure:
 		var pressure_intensity := clampf((pressure - 0.04) / 0.96, 0.0, 1.0)
-		intensity = maxf(intensity, pressure_intensity * 0.65)
+		intensity = clampf(intensity * 0.55 + pressure_intensity * 0.45, 0.0, 1.0)
 	return lerpf(220.0, MAX_DRAG_DIST * IMPULSE_MULTIPLIER, intensity)
 
 func _professional_shot_impulse(swipe: Vector2, has_pressure: bool = false,
 		pressure: float = 0.0, peak_speed: float = 0.0) -> Vector2:
 	if swipe.length_squared() < 0.001:
 		return Vector2.ZERO
-	return swipe.normalized() * _professional_shot_power(has_pressure, pressure, peak_speed)
+	return swipe.normalized() * _professional_shot_power(has_pressure, pressure, peak_speed, swipe.length())
 
 func _end_drag(pos: Vector2, event: InputEvent) -> void:
 	_sample_professional_input(pos, event)
@@ -2935,6 +3030,7 @@ func _finish_shot(kind: ShotKind, foul_reason: String = "") -> void:
 
 func _finish_tournament_match() -> void:
 	tournament_wins[current_player - 1] += 1
+	_save_tournament_progress(true)
 	_update_hud()
 	if tournament_wins[current_player - 1] < 2:
 		state = GameState.TRANSITION
@@ -2967,6 +3063,7 @@ func _finish_tournament_match() -> void:
 			survivors = next_survivors
 		tournament_champion = survivors[0]
 		_record_match_result(2)
+		_save_tournament_progress(false)
 		_refresh_tournament_bracket()
 		state = GameState.MATCH_OVER
 		status_label.text = "%s شما را از جام حذف کرد." % tournament_champion
@@ -2979,6 +3076,7 @@ func _finish_tournament_match() -> void:
 		stats["cups"] = int(stats["cups"]) + 1
 		_unlock_achievement("first_cup")
 		_record_match_result(1)
+		_save_tournament_progress(false)
 		_refresh_tournament_bracket()
 		state = GameState.MATCH_OVER
 		status_label.text = "%s قهرمان جام شد!" % tournament_champion
@@ -3003,6 +3101,7 @@ func _finish_tournament_match() -> void:
 	_refresh_tournament_bracket()
 	tournament_wins = [0, 0]
 	tournament_match = 0
+	_save_tournament_progress(true)
 	state = GameState.TRANSITION
 	status_label.text = "صعود کردی! حریف بعدی: %s" % tournament_opponent
 	_show_banner("صعود به دور بعد!", Color(1.0, 0.82, 0.38))
@@ -3012,6 +3111,9 @@ func _delayed_tournament_match(delay_sec: float) -> void:
 	await get_tree().create_timer(delay_sec).timeout
 	if state == GameState.TRANSITION and tournament_mode:
 		tournament_match += 1
+		tournament_resume_scores = [0, 0]
+		scores = [0, 0]
+		_save_tournament_progress(true)
 		_start_new_match()
 
 func _setup_practice_drill() -> void:
@@ -3060,8 +3162,10 @@ func _delayed_turn(delay_sec: float) -> void:
 func _update_hud() -> void:
 	var mark1 := "▶ " if current_player == 1 else "   "
 	var mark2 := "▶ " if current_player == 2 else "   "
-	p1_score_label.text = "%s%s" % [mark1, _player_display_name(1)]
-	p2_score_label.text = "%s%s" % [mark2, _player_display_name(2)]
+	var emblem1 := "◈ %s · " % _player_mark_text(1) if tournament_mode else ""
+	var emblem2 := "◈ %s · " % _player_mark_text(2) if tournament_mode else ""
+	p1_score_label.text = "%s%s%s" % [mark1, emblem1, _player_display_name(1)]
+	p2_score_label.text = "%s%s%s" % [mark2, emblem2, _player_display_name(2)]
 	p1_score_value.text = "%s/%s" % [_fa(scores[0]), _fa(_match_target_score())]
 	p2_score_value.text = "%s/%s" % [_fa(scores[1]), _fa(_match_target_score())]
 

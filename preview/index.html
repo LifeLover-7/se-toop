@@ -179,9 +179,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .professional-button{background:linear-gradient(125deg,#123d4d,#16728b 55%,#48b2c1);border-color:rgba(118,225,235,.58);color:#f0ffff;box-shadow:0 10px 28px rgba(36,156,177,.18),inset 0 1px rgba(255,255,255,.23)}
   .professional-button small{color:#d1f6f7!important}
   .cup-cta{display:flex;align-items:center;gap:10px;width:min(100%,430px);min-height:56px;margin:0 auto 9px;padding:8px 14px;border:1px solid rgba(255,226,167,.68);border-radius:16px;color:#2b1d0d;background:linear-gradient(125deg,#533719,#bd843b 52%,#e4b967);box-shadow:0 8px 22px rgba(180,117,40,.2);text-align:right}
-  .cup-cta>span{font-size:1.2rem}.cup-cta>strong{font-size:.88rem}.cup-cta>small{margin-inline-start:auto;color:#493319;font-size:.68rem}.cup-cta>b{font-size:1.2rem}
+  .cup-cta>span{font-size:1.2rem}.cup-cta>strong{font-size:.94rem}.cup-cta>strong small{margin:0;color:#493319;font-size:.68rem}.cup-cta>b{margin-inline-start:auto;font-size:1.2rem}
   .secondary-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,430px);margin:0 auto}
-  .secondary-mode-grid .daily-tile{grid-column:1/-1}
+  .secondary-mode-grid .daily-tile{grid-column:auto;align-items:center;min-height:83px}
   .back-to-play{align-self:flex-start;padding:7px 12px;min-height:36px;background:rgba(8,14,18,.7);border-color:rgba(255,255,255,.12);color:#e7c47b;box-shadow:none}
   .cup-kind-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,430px);margin:0 auto}
   .cup-kind-card{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:98px;padding:13px 8px;border-radius:17px;color:#ddd3c3;background:linear-gradient(145deg,#202a30,#12191e);border:1px solid rgba(255,255,255,.10);box-shadow:none}
@@ -198,13 +198,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .cup-note{max-width:410px;margin:0 auto!important;color:#9faeaf!important;font-size:.68rem!important;text-align:center}
   .cup-start-button{width:min(100%,430px);font-weight:900;color:#2b1b09;background:linear-gradient(125deg,#533719,#bd843b 52%,#e4b967)}
   .app-dialog{position:fixed;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);z-index:40;display:grid;place-items:center;padding:18px;box-sizing:border-box;background:rgba(3,6,9,.78);backdrop-filter:blur(8px)}
-  .app-dialog.hidden{display:none!important}.dialog-card{position:relative;width:min(420px,100%);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 36px);overflow:auto;box-sizing:border-box;padding:24px 20px 18px;border:1px solid rgba(255,218,143,.28);border-radius:23px;background:linear-gradient(145deg,#253039,#13191e 68%,#241d14);color:#f6eddb;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+  .app-dialog.hidden{display:none!important}.dialog-card{position:relative;width:min(500px,100%);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 36px);overflow:auto;box-sizing:border-box;padding:24px 20px 18px;border:1px solid rgba(255,218,143,.28);border-radius:23px;background:radial-gradient(ellipse at 50% 0%,rgba(65,162,177,.2),transparent 52%),linear-gradient(145deg,#253943,#13191e 68%,#332718);color:#f6eddb;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.55)}
   .dialog-close{position:absolute;top:10px;left:10px;width:34px;min-height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#ded4c3;box-shadow:none;font-size:1.2rem}
   .dialog-icon{display:block;font-size:1.7rem}.dialog-card h2{margin:6px 0;color:#ffe0a1;font-size:1.2rem}.dialog-card>p{margin:4px auto 14px!important;color:#aebaba;font-size:.78rem!important}
   .custom-rule-controls{display:grid;gap:8px;margin:10px 0 14px}.custom-rule-controls.hidden{display:none!important}
   .dialog-stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(5,10,14,.45);font-size:.75rem;color:#d8cfbd}
   .dialog-stepper>div{display:flex;align-items:center;gap:8px}.dialog-stepper button{width:34px;min-height:34px;padding:0;background:#28333b;color:#fff0d4;box-shadow:none}.dialog-stepper strong{min-width:25px;color:#ffe0a1;font-size:1rem}
-  .dialog-choice-label{margin:8px 0 5px;text-align:right;font-size:.72rem;color:#b8c2c0}.dialog-opponent{width:100%;margin-bottom:12px}.dialog-opponent button{font-size:.72rem}.dialog-opponent #ai-difficulty{flex:1.1}.dialog-actions{display:flex;gap:9px}.dialog-actions button{flex:1;min-height:44px;font-size:.8rem}.dialog-actions #mode-start{font-weight:900}
+  .dialog-choice-label{margin:8px 0 5px;text-align:right;font-size:.72rem;color:#b8c2c0}.dialog-opponent{width:100%;margin-bottom:12px}.dialog-opponent button{font-size:.84rem;min-height:48px}.dialog-opponent #ai-difficulty{flex:1.1}.dialog-actions{display:flex;gap:9px}.dialog-actions button{flex:1;min-height:44px;font-size:.8rem}.dialog-actions #mode-start{font-weight:900}
   .team-dialog-card{width:min(480px,100%)}.team-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.team-picker-option{display:flex;align-items:center;gap:8px;min-height:56px;padding:7px 9px;text-align:right;background:linear-gradient(145deg,#202d33,#11191e);color:#eee4d1;box-shadow:none}.team-picker-option .team-badge{flex-basis:34px;width:34px;height:34px}.team-picker-option strong{font-size:.73rem}.team-picker-option.selected{border-color:#e2bd70;background:linear-gradient(145deg,#3f351f,#1f211e)}
   @media(max-height:760px){#menu .card{padding-top:12px;padding-bottom:12px}.menu-tabs{margin-bottom:8px}.mode-tile{min-height:64px}.cup-cta{min-height:48px}}
   @media(max-width:360px){.cup-player-row{flex-wrap:wrap}.cup-player-row>span{width:100%}.team-picker-grid{gap:6px}.team-picker-option{padding:6px}.secondary-mode-grid{gap:6px}}
@@ -218,6 +218,28 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .achievement-card small{display:block;min-height:30px;margin-top:4px;color:#9da8a9;font-size:.62rem;line-height:1.5}
   .achievement-progress{height:4px;margin:7px 0;border-radius:99px;background:#080d10;overflow:hidden}.achievement-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#47bad0,#f0c778)}
   .achievement-card em{display:block;color:#aab3b1;font-size:.6rem;font-style:normal}
+  @media(max-width:600px){
+    #menu{padding:7px;}
+    #menu .card{width:min(100%,580px);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 14px);padding:18px 16px 16px;border-radius:22px;}
+    #menu .pro-mode-button{min-height:58px;padding:7px 13px;margin-bottom:7px;}
+    #menu .mode-tile{min-height:62px;padding:8px 10px;}
+    #menu .mode-tile small{display:none}
+    #menu .mode-tile strong{font-size:.84rem}
+    #menu .secondary-mode-grid .mode-tile{min-height:62px}
+    #menu .cup-cta{min-height:60px;margin-bottom:8px}
+    #page-cup.active{display:flex;gap:9px;padding:0 3px 4px;box-sizing:border-box;}
+    #page-cup>.menu-section-heading{margin:0 auto 3px}
+    #page-cup .cup-kind-card{min-height:82px;padding:9px 6px}
+    #page-cup .cup-team-selection{padding:8px}
+    #page-cup .cup-note{font-size:.62rem!important;line-height:1.5!important}
+    #page-cup .cup-start-button{min-height:46px;padding:8px;margin-top:0}
+    .team-dialog-card{width:min(560px,100%);max-height:calc(100dvh - 24px);padding:24px 20px!important}
+    .team-picker-grid{gap:10px}.team-picker-option{min-height:64px;padding:10px}
+  }
+  .resume-cup-button{width:min(100%,430px);min-height:44px;color:#b8edf0;background:linear-gradient(110deg,#153e45,#1b6063);border-color:rgba(124,232,224,.32);font-weight:800}
+  .cup-bracket{width:min(100%,430px);box-sizing:border-box;margin:2px auto;padding:10px;border:1px solid rgba(230,193,120,.22);border-radius:15px;background:rgba(6,12,16,.65);color:#e9dfce;text-align:right}
+  .cup-bracket h3{margin:0 0 8px;color:#f2d28f;font-size:.78rem}.bracket-stage{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0;padding:6px 7px;border-right:2px solid rgba(226,190,115,.25);border-radius:8px;background:rgba(11,20,25,.45)}.bracket-stage>b{grid-column:1/-1;color:#9eafb2;font-size:.62rem}.bracket-match{position:relative;display:grid;gap:3px;min-width:0;padding:4px;border:1px solid rgba(255,255,255,.055);border-radius:8px}.bracket-team{padding:5px 7px;border-radius:7px;background:#18242a;font-size:.65rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bracket-team.winner{color:#9ff0c4;border:1px solid rgba(100,220,150,.3)}
   @media(max-width:360px){.card{padding-inline:14px}.move-row{gap:4px;padding-inline:4px}.move-row strong{min-width:0;font-size:.9rem}#move-minus,#move-plus,#score-minus,#score-plus{width:42px;min-width:42px;padding:5px}.mode-grid{gap:7px}.mode-tile{padding-inline:9px}}
 
 </style>
@@ -242,7 +264,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
       <button id="professional-mode" class="pro-mode-button professional-button" type="button" aria-label="شروع بازی حرفه‌ای">
         <span class="mode-icon" aria-hidden="true">✦</span><span class="mode-copy"><strong>میدان حرفه‌ای</strong><small>چالش مهارتی · انتخاب نوع حریف</small></span><span class="mode-chevron" aria-hidden="true">‹</span>
       </button>
-      <button id="open-cup" class="cup-cta" type="button"><span>🏆</span><strong>ورود به جام</strong><small>ملی یا باشگاهی</small><b>‹</b></button>
+      <button id="open-cup" class="cup-cta" type="button"><span>🏆</span><strong>ورود به جام <small>(ملی یا باشگاهی)</small></strong><b>‹</b></button>
       <div class="secondary-mode-grid">
         <button id="practice-game" class="mode-tile practice-tile" type="button"><span class="tile-icon">🎯</span><strong>تمرین مهارت</strong><small>پاس تا گل · مرحله‌ای</small></button>
         <button id="daily-challenge" class="mode-tile daily-tile" type="button">☀️ چالش روزانهٔ ثابت</button>
@@ -265,7 +287,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
         <div id="second-team-choice" class="hidden"><div class="cup-team-heading"><strong>تیم بازیکن ۲</strong><small>فقط در جام دونفره</small></div><button id="team2-cycle" class="team-select-card" type="button"></button></div>
       </section>
       <p class="cup-note">تیم‌های رایانه‌ای و مسیر جام به‌صورت تصادفی چیده می‌شوند؛ زمین هر مسابقه هم تغییر می‌کند.</p>
-      <button id="tournament-start" class="cup-start-button" type="button">🏆 آغاز جام</button>
+      <button id="resume-cup" class="resume-cup-button hidden" type="button">▶ ادامهٔ جام ذخیره‌شده</button><div id="cup-bracket" class="cup-bracket" aria-live="polite"></div><button id="tournament-start" class="cup-start-button" type="button">🏆 آغاز جام</button>
     </div>
     <div class="menu-page" id="page-arena">
       <div class="menu-section-heading"><span>تنظیمات بازی</span><small>ظاهر میدان، توپ و صدا</small></div>
@@ -378,7 +400,7 @@ const STOP_SPEED = 12;
 const DEFAULT_WINNING_SCORE = 3;
 const MIN_WINNING_SCORE = 1, MAX_WINNING_SCORE = 15;
 const DEFAULT_MOVES_PER_TURN = 3;
-const MIN_MOVES_PER_TURN = 2, MAX_MOVES_PER_TURN = Number.MAX_SAFE_INTEGER, PROFESSIONAL_MIN_MOVES = 3;
+const MIN_MOVES_PER_TURN = 2, MAX_MOVES_PER_TURN = 9, PROFESSIONAL_MIN_MOVES = 3;
 const MIN_SHOT_DRAG = 24;
 let movesPerTurn = DEFAULT_MOVES_PER_TURN, configuredMoves = DEFAULT_MOVES_PER_TURN;
 
@@ -453,7 +475,7 @@ const PRACTICE_LAYOUTS=[
   [{x:540,y:1350},{x:400,y:1140},{x:680,y:1140}],
   [{x:540,y:1500},{x:400,y:1250},{x:680,y:1250}]
 ];
-let tournamentLog=[];
+let tournamentLog=[],tournamentEntrants=[],resumeCupScores=null,resumingCupMatch=false;
 const defaultStats={matches:0,wins:0,goals:0,proGoals:0,cups:0,dailyWins:0,passes:0};
 let progress={...defaultStats}, achievements=[], haptics=true,reducedMotion=false,colorblind=false;
 let musicVolume=.45,sfxVolume=.75,themeIndex=0;
@@ -634,11 +656,11 @@ function startMatch(){
   matchRecorded=false;scores=[0,0];
   if(dailyMode){if(!randomBeforeDaily)randomBeforeDaily=Math.random;Math.random=dailyRand(dailySeed);}
   if(tournamentMode){
-    const choices=SURFACES.filter(surface=>surface.id!==selectedSurface);
-    selectedSurface=choices[Math.floor(Math.random()*choices.length)].id;updateMoveCount();
+    if(!resumingCupMatch){const choices=SURFACES.filter(surface=>surface.id!==selectedSurface);selectedSurface=choices[Math.floor(Math.random()*choices.length)].id;}
+    updateMoveCount();movesPerTurn=Math.min(9,configuredMoves+surfaceTurnBonus());
   }
   const openingPlayer=tournamentMode&&tournamentMatch%2===0?2:1;
-  startTurn(openingPlayer);
+  startTurn(openingPlayer);resumingCupMatch=false;
 }
 function queueAITurn(){
   if(player!==2||(!vsAI&&(!tournamentMode||tournamentHumanPlayers>1)))return;
@@ -652,11 +674,14 @@ function queueAITurn(){
       if(defenders.length!==2)continue;
       const gap={x:(defenders[0].p.x+defenders[1].p.x)/2,y:(defenders[0].p.y+defenders[1].p.y)/2};
       const targets=[goal,{x:W/2,y:ATTACK_Y-R},{x:gap.x,y:gap.y-300},{x:gap.x-130,y:gap.y-120},{x:gap.x+130,y:gap.y-120}];
-      for(const defender of defenders){const dx=candidate.p.x-defender.p.x,dy=candidate.p.y-defender.p.y,len=Math.hypot(dx,dy)||1;targets.push({x:defender.p.x+dx/len*R*3,y:defender.p.y+dy/len*R*3});}
       for(const target of targets){
         const dx=target.x-candidate.p.x,dy=target.y-candidate.p.y,len=Math.hypot(dx,dy)||1,aim={x:dx/len,y:dy/len};
         let cost=len*.12+Math.abs(target.x-goal.x)*.045;
-        for(const defender of defenders)cost+=Math.max(R*2.5-pointSegmentDistance(defender.p,candidate.p,target),0)*.9;
+        for(const defender of defenders){
+          const clearance=pointSegmentDistance(defender.p,candidate.p,target);
+          cost+=Math.max(R*2.5-clearance,0)*1.35;
+          if(clearance<R*1.25)cost+=1400; // Keep the planned shot away from its own balls.
+        }
         if(pointSegmentDistance(gap,candidate.p,target)<R*2.2)cost-=260;
         if(target.y<ATTACK_Y)cost-=gateOpen?180:35;
         if(Math.hypot(target.x-goal.x,target.y-goal.y)<R*2&&!gateOpen)cost+=900;
@@ -666,9 +691,10 @@ function queueAITurn(){
     }
     if(!ball)return;
     const activeDifficulty=dailyMode?DAILY_RULES.aiDifficulty:aiDifficulty;
-    const jitter=activeDifficulty===1?.18:activeDifficulty===2?.07:.018;
-    const angle=Math.atan2(bestAim.y,bestAim.x)+(aiDifficulty<3?rnd(-jitter,jitter):0);
-    const power=[1050,1850,2500][activeDifficulty-1];    activeBall=ball;shoot(ball,{x:Math.cos(angle)*power,y:Math.sin(angle)*power});
+    const jitter=activeDifficulty===1?.24:activeDifficulty===2?.12:.055;
+    const angle=Math.atan2(bestAim.y,bestAim.x)+rnd(-jitter,jitter);
+    const accuracy=[.68,.84,.94][activeDifficulty-1];
+    const power=[1050,1850,2500][activeDifficulty-1]*rnd(accuracy,1.08);    activeBall=ball;shoot(ball,{x:Math.cos(angle)*power,y:Math.sin(angle)*power});
   });
 }
 function updateHud(){
@@ -853,6 +879,7 @@ function professionalEarlyGoalMessage(){
 }
 
 function showVictoryScreen(){
+  if(tournamentMode){try{localStorage.removeItem(CUP_SAVE_KEY);}catch(e){}refreshTournamentMenu();}
   if(practiceComplete){winnerNameEl.textContent="تمرین کامل شد!";document.querySelector(".winner-kicker").textContent="مربی‌گری سه‌توپ";winnerSummaryEl.textContent="سه مهارت را تمرین کردی: پاس دقیق، بازکردن دروازه و شوت نهایی.";winnerScreenEl.classList.remove("hidden");return;}
   const winner=tournamentMode?tournamentChampion:playerName(player);
   winnerNameEl.textContent=winner;
@@ -874,10 +901,10 @@ function finishTournamentMatch(winner){
   }
   tournamentWins[winner-1]++;
   tournamentLog.push(`دور ${fa(tournamentRound)} · ${playerName(winner)} ${fa(tournamentWins[winner-1])}–${fa(tournamentWins[2-winner])} ${playerName(winner===1?2:1)}`);
-  if(tournamentWins[winner-1]<2){
+  if(tournamentWins[winner-1]<2){saveTournamentProgress();
     state=ST.TRANS;statusText=playerName(winner)+" برد اول را گرفت؛ یک برد تا صعود!";
     showBanner("یک برد تا صعود!", "#ffd477");
-    afterDelay(1.7,()=>{if(state===ST.TRANS){tournamentMatch++;startMatch();}});
+    afterDelay(1.7,()=>{if(state===ST.TRANS){tournamentMatch++;startMatch();saveTournamentProgress();}});
     return;
   }
   if(winner!==1){
@@ -902,7 +929,7 @@ function finishTournamentMatch(winner){
     const a=tournamentRemaining[i],b=tournamentRemaining[i+1];
     next.push(Math.random()<.5?a:b);
   }
-  tournamentRemaining=next;tournamentRound++;tournamentMatch=0;tournamentWins=[0,0];tournamentOpponent=tournamentRemaining[1];tournamentLog.push(`دور ${fa(tournamentRound)} · ${tournamentRemaining.join("، ")}`);
+  tournamentRemaining=next;tournamentRound++;tournamentMatch=0;tournamentWins=[0,0];tournamentOpponent=tournamentRemaining[1];tournamentLog.push(`دور ${fa(tournamentRound)} · ${tournamentRemaining.join("، ")}`);saveTournamentProgress();refreshCupBracket();
   state=ST.TRANS;statusText="صعود کردی! حریف بعدی: "+tournamentOpponent;
   showBanner("صعود به دور بعد!", "#ffd477");
   afterDelay(2,()=>{if(state===ST.TRANS){tournamentMatch++;startMatch();}});
@@ -916,8 +943,8 @@ function beginTournament(replay=false){
   const rest=pool.filter(name=>name!==human&&name!==preferred);
   for(let i=rest.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}
   const opponent=preferred||rest.shift();
-  tournamentRemaining=[human,opponent,...rest.slice(0,Math.max(0,tournamentSize-2))];
-  tournamentOpponent=tournamentRemaining[1];scores=[0,0];
+  tournamentRemaining=[human,opponent,...rest.slice(0,Math.max(0,tournamentSize-2))];tournamentEntrants=tournamentRemaining.slice();
+  tournamentOpponent=tournamentRemaining[1];scores=[0,0];saveTournamentProgress();refreshCupBracket();
   if(replay)startMatch();else hideMenuAndStart(false);
 }
 function finish(kind, reason){
@@ -1019,6 +1046,7 @@ function screenPoint(e){
 }
 function toDesign(e){return screenPoint(e);}
 function hitMenu(p){return p.x>=968&&p.x<=1062&&p.y<=100;}
+function surfaceTurnBonus(){const surface=SURFACES.find(s=>s.id===selectedSurface);return surface&&surface.damp>=2.5?1:0;}
 function professionalMoveCap(){
   const damping=(SURFACES.find(s=>s.id===selectedSurface)||SURFACES[3]).damp;
   return damping<=1.5?2:damping>=2.5?4:3;
@@ -1044,6 +1072,53 @@ const NATIONAL_MARKS={"ایران":"🇮🇷","ژاپن":"🇯🇵","برزیل"
 const CLUB_MARKS={"پرسپولیس":"🔴","استقلال":"🔵","بارسلونا":"🔴","رئال مادرید":"👑","لیورپول":"🔴","منچسترسیتی":"🩵","بایرن مونیخ":"🔴","الهلال":"🔵"};
 function teamMark(team){return (tournamentKind==="national"?NATIONAL_MARKS[team]:CLUB_MARKS[team])||"🏆";}
 function teamCardMarkup(index){const name=teamPool()[teamIndices[index]];return `<span class="team-badge">${teamMark(name)}</span><span class="team-select-copy"><strong>${name}</strong><small>${tournamentKind==="national"?"تیم ملی":"باشگاه"} · برای تغییر لمس کن</small></span><b aria-hidden="true">✎</b>`;}
+const CUP_SAVE_KEY="se-toop-cup-progress-v1";
+function saveTournamentProgress(){
+  if(!tournamentMode||!tournamentRemaining.length)return;
+  try{localStorage.setItem(CUP_SAVE_KEY,JSON.stringify({kind:tournamentKind,size:tournamentSize,humanPlayers:tournamentHumanPlayers,teamIndices,entrants:tournamentEntrants,remaining:tournamentRemaining,opponent:tournamentOpponent,round:tournamentRound,match:tournamentMatch,wins:tournamentWins,log:tournamentLog,champion:tournamentChampion,scores,surface:selectedSurface}));}catch(e){}
+}
+function loadTournamentProgress(){try{return JSON.parse(localStorage.getItem(CUP_SAVE_KEY)||"null");}catch(e){return null;}}
+function refreshCupBracket(){
+  const box=document.getElementById("cup-bracket");if(!box)return;
+  const saved=loadTournamentProgress();
+  const entrants=tournamentEntrants.length?tournamentEntrants:(saved?.entrants||[]);
+  const size=entrants.length||tournamentSize;
+  const rounds=Math.max(1,Math.round(Math.log2(size)));
+  const current=tournamentMode?tournamentRound:(saved?.round||1);
+  let html=`<h3>براکت جام · ${fa(current)} از ${fa(rounds)} دور</h3>`;
+  if(!entrants.length){
+    const slots=Array.from({length:size},(_,i)=>`تیم ${fa(i+1)}`);
+    for(let r=0;r<rounds;r++){
+      const matches=Math.max(1,slots.length>>r);
+      html+=`<div class="bracket-stage"><b>دور ${fa(r+1)}</b>`;
+      for(let m=0;m<matches;m+=2)html+=`<div class="bracket-match"><span class="bracket-team">${r===0?slots[m]:"برندهٔ بازی "+fa(m+1)}</span><span class="bracket-team">${r===0?(slots[m+1]||"استراحت"):"برندهٔ بازی "+fa(m+2)}</span></div>`;
+      html+="</div>";
+    }
+  }else{
+    let teams=entrants.slice();
+    for(let r=0;r<rounds;r++){
+      html+=`<div class="bracket-stage"><b>دور ${fa(r+1)}</b>`;
+      for(let m=0;m<teams.length;m+=2){
+        let a=teams[m]||"برندهٔ پیشین",b=teams[m+1]||"استراحت";
+        if(r===current-1&&tournamentRemaining.length>m+1){a=tournamentRemaining[m];b=tournamentRemaining[m+1];}
+        html+=`<div class="bracket-match"><span class="bracket-team${r<current-1?" winner":""}">${a}</span><span class="bracket-team${r<current-1?" winner":""}">${b}</span></div>`;
+      }
+      html+="</div>";
+      if(teams.length<=1)break;
+      const nextSize=Math.ceil(teams.length/2);teams=Array.from({length:nextSize},(_,i)=>`برندهٔ بازی ${fa(i+1)}`);
+    }
+  }
+  box.innerHTML=html;
+}
+function resumeSavedCup(){
+  const saved=loadTournamentProgress();if(!saved)return;
+  tournamentKind=saved.kind||"national";tournamentSize=saved.size||4;tournamentHumanPlayers=saved.humanPlayers||1;teamIndices=saved.teamIndices||[0,1];
+  tournamentEntrants=saved.entrants||[];tournamentRemaining=saved.remaining||[];tournamentOpponent=saved.opponent||tournamentRemaining[1]||"";
+  tournamentRound=saved.round||1;tournamentMatch=saved.match||1;tournamentWins=saved.wins||[0,0];tournamentLog=saved.log||[];tournamentChampion=saved.champion||"";resumeCupScores=Array.isArray(saved.scores)?saved.scores:null;selectedSurface=saved.surface||selectedSurface;resumingCupMatch=true;
+  tournamentMode=true;vsAI=tournamentHumanPlayers===1;professionalMode=false;dailyMode=false;practiceMode=false;
+  const menu=document.getElementById("menu");menu.classList.add("hidden");startMatch();
+  if(resumeCupScores){scores=resumeCupScores.slice(0,2);updateHud();resumeCupScores=null;}
+}
 function refreshTournamentMenu(){
   if(tournamentHumanPlayers>1&&teamIndices[0]===teamIndices[1])teamIndices[1]=(teamIndices[0]+1)%teamPool().length;
   document.querySelectorAll("[data-cup-kind]").forEach(button=>{button.classList.toggle("selected",button.dataset.cupKind===tournamentKind);button.setAttribute("aria-pressed",String(button.dataset.cupKind===tournamentKind));});
@@ -1052,6 +1127,9 @@ function refreshTournamentMenu(){
   document.getElementById("second-team-choice").classList.toggle("hidden",tournamentHumanPlayers<2);
   document.querySelectorAll("[data-cup-players]").forEach(button=>button.classList.toggle("selected",Number(button.dataset.cupPlayers)===tournamentHumanPlayers));
   tournamentSizeEl.textContent=fa(tournamentSize)+" تیم";
+  const saved=loadTournamentProgress();const resume=document.getElementById("resume-cup");
+  if(resume)resume.classList.toggle("hidden",!saved);
+  refreshCupBracket();
 }
 function updateMoveCount(){
   if(vsAiEl){vsAiEl.textContent=vsAI?"🤖 هوش مصنوعی":"👥 دو نفره";vsAiEl.setAttribute("aria-pressed",String(vsAI));vsAiEl.classList.toggle("selected",vsAI);}
@@ -1087,7 +1165,7 @@ function startConfiguredGame(){
 }
 function hideMenuAndStart(proMode=false){
   professionalMode=proMode;
-  movesPerTurn=dailyMode?DAILY_RULES.moves:practiceMode?9:configuredMoves;
+  movesPerTurn=dailyMode?DAILY_RULES.moves:practiceMode?9:Math.min(9,configuredMoves+surfaceTurnBonus());
   updateMoveCount();menuEl.classList.add("hidden");modeDialog.classList.add("hidden");
   startConfiguredGame();
 }
@@ -1127,11 +1205,11 @@ function closeModeDialog(){modeDialog.classList.add("hidden");}
 function launchSelectedMode(){
   finishDailyRng();dailyMode=false;practiceMode=false;practiceComplete=false;tournamentMode=false;
   if(pendingGameMode==="quick"){
-    professionalMode=false;configuredMoves=4;winningScore=3;movesPerTurn=4;
+    professionalMode=false;configuredMoves=4;winningScore=3;movesPerTurn=Math.min(9,configuredMoves+surfaceTurnBonus());
   }else if(pendingGameMode==="professional"){
-    professionalMode=true;configuredMoves=3;winningScore=5;movesPerTurn=3;
+    professionalMode=true;configuredMoves=3;winningScore=5;movesPerTurn=Math.min(9,configuredMoves+surfaceTurnBonus());
   }else{
-    professionalMode=false;movesPerTurn=configuredMoves;
+    professionalMode=false;movesPerTurn=Math.min(9,configuredMoves+surfaceTurnBonus());
   }
   try{localStorage.setItem("se-toop-winning-score",String(winningScore));}catch(e){}
   updateMoveCount();modeDialog.classList.add("hidden");menuEl.classList.add("hidden");startConfiguredGame();
@@ -1143,6 +1221,7 @@ document.getElementById("mode-start").addEventListener("click",launchSelectedMod
 document.getElementById("mode-cancel").addEventListener("click",closeModeDialog);
 document.querySelector("#mode-dialog .dialog-close").addEventListener("click",closeModeDialog);
 document.getElementById("open-cup").addEventListener("click",()=>{selectMenuPage("cup");refreshTournamentMenu();});
+document.getElementById("resume-cup").addEventListener("click",resumeSavedCup);
 document.querySelectorAll("[data-back-play]").forEach(button=>button.addEventListener("click",()=>selectMenuPage("play")));
 document.querySelectorAll("[data-cup-kind]").forEach(button=>button.addEventListener("click",()=>{tournamentKind=button.dataset.cupKind;teamIndices=[0,1];refreshTournamentMenu();}));
 document.querySelectorAll("[data-cup-players]").forEach(button=>button.addEventListener("click",()=>{tournamentHumanPlayers=Number(button.dataset.cupPlayers);refreshTournamentMenu();}));
@@ -1215,7 +1294,7 @@ document.getElementById("theme-cycle").addEventListener("click",cycleTheme);
 musicVolumeEl.addEventListener("input",()=>{musicVolume=+musicVolumeEl.value;if(backgroundSource&&backgroundSource.gainNode)backgroundSource.gainNode.gain.value=.48*musicVolume;persistSettings();});
 sfxVolumeEl.addEventListener("input",()=>{sfxVolume=+sfxVolumeEl.value;persistSettings();});
 const pauseScreen=document.getElementById("pause-screen");
-function pauseGame(){if([ST.MENU,ST.OVER,ST.PAUSED].includes(state))return;state=ST.PAUSED;pauseScreen.classList.remove("hidden");const bracket=document.getElementById("bracket-view");bracket.classList.toggle("hidden",!tournamentMode);bracket.textContent=tournamentMode?"براکت جام\n"+tournamentLog.slice(-8).join("\n"):"";document.getElementById("pause-resume").focus();}
+function pauseGame(){if([ST.MENU,ST.OVER,ST.PAUSED].includes(state))return;state=ST.PAUSED;pauseScreen.classList.remove("hidden");const bracket=document.getElementById("bracket-view");bracket.classList.toggle("hidden",!tournamentMode);bracket.textContent=tournamentMode?"براکت جام · "+tournamentLog.slice(-8).join(" · "):"";if(tournamentMode)saveTournamentProgress();document.getElementById("pause-resume").focus();}
 function resumeGame(){if(state!==ST.PAUSED)return;pauseScreen.classList.add("hidden");state=pausedState;}
 let pausedState=ST.WAIT;const oldPauseGame=pauseGame;pauseGame=function(){if([ST.MENU,ST.OVER,ST.PAUSED].includes(state))return;pausedState=state;oldPauseGame();};
 document.getElementById("pause-resume").addEventListener("click",resumeGame);
@@ -1241,12 +1320,13 @@ function noteProfessionalInput(p,e){
 function professionalImpulse(swipe){
   const len=Math.hypot(swipe.x,swipe.y);
   const maxPower=MAX_DRAG*P.imp;
-  const speedIntensity=clamp((proPeakSpeed-160)/1450,0,1);
-  let intensity=Math.pow(speedIntensity,.78);
+  const speedIntensity=clamp((proPeakSpeed-90)/1050,0,1);
+  const strokeIntensity=clamp((len-30)/310,0,1);
+  let intensity=Math.pow(speedIntensity,.72)*.68+strokeIntensity*.32;
   const pressureRange=proPressureMax-proPressureMin;
   if(proPressureSamples>=2&&(pressureRange>=.04||proPressureMax<.43||proPressureMax>.57)){
     const pressureIntensity=clamp((proTouchPressure-.04)/.96,0,1);
-    intensity=Math.max(intensity,pressureIntensity*.65);
+    intensity=clamp(intensity*.55+pressureIntensity*.45,0,1);
   }
   const power=lerp(220,maxPower,intensity);
   return {x:swipe.x/len*power,y:swipe.y/len*power};
@@ -1339,7 +1419,7 @@ function loadBakedRenderAssets(){
   const ballImage=new Image();ballImage.src="assets/ball-base.png";bakedBallImage=ballImage;
   if(typeof Image==="undefined")return;
   for(const surface of ["grass","indoor","asphalt","glass","rug","carpet"]){
-    const image=new Image();image.src=`assets/surface-${surface}.png`;bakedSurfaceImages[surface]=image;
+    const image=new Image();image.src=surface==="indoor"?"assets/surface-indoor.svg":`assets/surface-${surface}.png`;bakedSurfaceImages[surface]=image;
   }
   for(let theme=0;theme<4;theme++){
     const image=new Image();image.src=`assets/surface-table-${theme}.png`;bakedSurfaceImages[`table-${theme}`]=image;
@@ -1589,7 +1669,7 @@ function drawBall(b){
   ctx.strokeStyle=playerColor(player);ctx.globalAlpha=.75;ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(b.pts[1].x*.62,b.pts[1].y*.62);ctx.lineTo(0,0);ctx.lineTo(b.pts[5].x*.68,b.pts[5].y*.68);ctx.lineTo(b.pts[8].x*.58,b.pts[8].y*.58);ctx.stroke();
   ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,12,0,6.2832);ctx.fillStyle=playerColor(player);ctx.fill();ctx.strokeStyle="#fff6e4";ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle="#fffaf0";ctx.font="bold 13px Vazirmatn,Tahoma,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(playerMark(player),0,1);
+  ctx.fillStyle="#fffaf0";ctx.font="bold 13px Vazirmatn,Tahoma,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(tournamentMode?teamMark(playerName(player)):playerMark(player),0,1);
   ctx.restore();
   if(b===dragBall && dragging){
     ctx.beginPath(); ctx.arc(b.p.x,b.p.y,R+12,0,6.2832);
