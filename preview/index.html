@@ -62,7 +62,7 @@
   button:focus-visible{outline:3px solid #ffe4a7;outline-offset:3px}
   #move-minus,#move-plus,#score-minus,#score-plus{width:54px;padding:8px;font-size:1.5rem;border-radius:13px;background:linear-gradient(180deg,#333c47,#20262e);color:#f6e8cf}
   #start-game,#tutorial-continue{width:min(100%,430px);font-weight:800;color:#23170a;background:linear-gradient(180deg,#ffd789,#d79f4d);font-size:1.08rem}
-  .menu-tabs{display:flex;gap:7px;width:min(100%,430px);margin:12px auto 17px;padding:5px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(6,9,12,.52)}
+  .menu-tabs{display:flex;box-sizing:border-box;gap:7px;width:min(100%,430px);margin:12px auto 17px;padding:5px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(6,9,12,.52)}
   .menu-tabs button{flex:1;min-width:0;padding:8px 4px;min-height:40px;border-radius:11px;background:transparent;border-color:transparent;color:#bdb6aa;font-size:.82rem;box-shadow:none}
   .menu-tabs button.active{color:#271b0d;background:linear-gradient(180deg,#f1d393,#c89449);border-color:rgba(255,231,180,.46);box-shadow:0 5px 16px rgba(0,0,0,.3)}
   .rank-quest{width:min(100%,430px);box-sizing:border-box;margin:0 auto 14px;padding:12px 14px 10px;border:1px solid rgba(113,205,225,.28);border-radius:18px;text-align:right;background:radial-gradient(ellipse at 0 0,rgba(52,177,194,.17),transparent 54%),linear-gradient(135deg,rgba(15,38,47,.96),rgba(21,25,31,.96));box-shadow:0 10px 26px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.05)}
@@ -111,7 +111,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   html,body{overflow-x:hidden;overscroll-behavior:none}
   #menu,#tutorial,#pause-screen,#winner-screen{overflow-x:hidden;touch-action:pan-y}
   .card{box-sizing:border-box;width:min(580px,100%);max-width:100%;min-width:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
-  #menu .card{width:min(580px,100%);padding:clamp(16px,2.4vh,24px) clamp(16px,4vw,28px) 20px}
+  #menu .card{box-sizing:border-box;width:min(580px,100%);max-width:100%;min-width:0;padding:clamp(16px,2.4vh,24px) clamp(16px,4vw,28px) 20px}
   #menu .eyebrow{margin-bottom:2px!important;font-size:.65rem!important}
   #menu .brand-mark{height:34px;gap:8px;margin:0 auto 4px}
   #menu .paper-ball{width:26px;height:26px}
@@ -134,7 +134,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   #menu .mode-grid{gap:8px;margin-bottom:10px}
   #menu .mode-tile{min-height:72px;padding:9px 11px}
   #menu .mode-tile.daily-tile{min-height:46px}
-  .menu-page{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+  .menu-page{box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow-x:hidden}
   .menu-section-heading{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:min(100%,430px);margin:4px auto 12px;text-align:right}
   .menu-section-heading span{font-size:1rem;font-weight:900;color:#ffe0a1}
   .menu-section-heading small{font-size:.75rem;color:#9eabb0}
@@ -142,7 +142,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .pro-mode-button{position:relative;width:100%;min-height:78px;justify-content:flex-start;margin:0 auto 10px;border-radius:19px;text-align:right}
   .pro-mode-button .mode-copy{align-items:flex-start;text-align:right}
   .pro-mode-button .mode-chevron{margin-inline-start:auto;font-size:1.8rem;opacity:.8}
-  .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,430px);margin:0 auto 14px}
+  .mode-grid{display:grid;box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,430px);margin:0 auto 14px}
   .mode-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-width:0;margin:0;min-height:83px;padding:11px 13px;box-sizing:border-box;border-radius:17px;text-align:right;color:#f6ead6;background:linear-gradient(145deg,#26323a,#182127);border:1px solid rgba(141,190,202,.22);box-shadow:0 8px 18px rgba(0,0,0,.22)}
   .mode-tile .tile-icon{font-size:1.15rem;line-height:1}
   .mode-tile strong{font-size:.88rem;color:#fff0d0}
@@ -178,31 +178,31 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .mode-tile.custom-tile{background:linear-gradient(145deg,#3c3c2e,#24251f);border-color:rgba(224,192,129,.35)}
   .professional-button{background:linear-gradient(125deg,#123d4d,#16728b 55%,#48b2c1);border-color:rgba(118,225,235,.58);color:#f0ffff;box-shadow:0 10px 28px rgba(36,156,177,.18),inset 0 1px rgba(255,255,255,.23)}
   .professional-button small{color:#d1f6f7!important}
-  .cup-cta{display:flex;align-items:center;gap:10px;width:min(100%,430px);min-height:56px;margin:0 auto 9px;padding:8px 14px;border:1px solid rgba(255,226,167,.68);border-radius:16px;color:#2b1d0d;background:linear-gradient(125deg,#533719,#bd843b 52%,#e4b967);box-shadow:0 8px 22px rgba(180,117,40,.2);text-align:right}
+  .cup-cta{display:flex;box-sizing:border-box;align-items:center;gap:10px;width:min(100%,430px);min-height:56px;margin:0 auto 9px;padding:8px 14px;border:1px solid rgba(255,226,167,.68);border-radius:16px;color:#2b1d0d;background:linear-gradient(125deg,#533719,#bd843b 52%,#e4b967);box-shadow:0 8px 22px rgba(180,117,40,.2);text-align:right}
   .cup-cta>span{font-size:1.2rem}.cup-cta>strong{font-size:.94rem}.cup-cta>strong small{margin:0;color:#493319;font-size:.68rem}.cup-cta>b{margin-inline-start:auto;font-size:1.2rem}
-  .secondary-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,430px);margin:0 auto}
+  .secondary-mode-grid{display:grid;box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:8px;width:min(100%,430px);margin:0 auto}
   .secondary-mode-grid .daily-tile{grid-column:auto;align-items:center;min-height:83px}
   .back-to-play{align-self:flex-start;padding:7px 12px;min-height:36px;background:rgba(8,14,18,.7);border-color:rgba(255,255,255,.12);color:#e7c47b;box-shadow:none}
-  .cup-kind-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,430px);margin:0 auto}
+  .cup-kind-cards{display:grid;box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,430px);margin:0 auto}
   .cup-kind-card{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:98px;padding:13px 8px;border-radius:17px;color:#ddd3c3;background:linear-gradient(145deg,#202a30,#12191e);border:1px solid rgba(255,255,255,.10);box-shadow:none}
   .cup-kind-card>span{font-size:1.45rem}.cup-kind-card>strong{font-size:.85rem}.cup-kind-card>small{font-size:.68rem;color:#9eaaac}
   .cup-kind-card.selected{border-color:#e6bf70;background:linear-gradient(145deg,#47371e,#24211b);box-shadow:inset 0 0 0 1px rgba(248,216,149,.16),0 7px 18px rgba(0,0,0,.22)}
-  .cup-size-row,.cup-player-row{display:flex;align-items:center;gap:7px;width:min(100%,430px);margin:0 auto;padding:8px 10px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(7,12,16,.54);color:#ddd4c2;font-size:.75rem}
+  .cup-size-row,.cup-player-row{display:flex;box-sizing:border-box;align-items:center;gap:7px;width:min(100%,430px);margin:0 auto;padding:8px 10px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(7,12,16,.54);color:#ddd4c2;font-size:.75rem}
   .cup-size-row>span,.cup-player-row>span{margin-inline-end:auto}.cup-size-row button,.cup-player-option{min-height:36px;padding:6px 10px;font-size:.72rem;background:linear-gradient(145deg,#28343b,#172027);color:#ede0c8;box-shadow:none}
   .cup-player-option.selected{border-color:#78d2df;color:#a9eff4;background:#18343c}
-  .cup-team-selection{width:min(100%,430px);padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(7,12,16,.42)}
+  .cup-team-selection{box-sizing:border-box;min-width:0;width:min(100%,430px);padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:rgba(7,12,16,.42)}
   .cup-team-heading{display:flex;justify-content:space-between;align-items:center;margin:0 2px 6px;color:#ead9b5}.cup-team-heading strong{font-size:.8rem}.cup-team-heading small{font-size:.62rem;color:#99a6a7}
-  .team-select-card{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 10px;background:linear-gradient(110deg,#26343b,#172128);color:#f3e8d4;text-align:right;box-shadow:none}
+  .team-select-card{display:flex;box-sizing:border-box;min-width:0;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 10px;background:linear-gradient(110deg,#26343b,#172128);color:#f3e8d4;text-align:right;box-shadow:none}
   .team-badge{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:50%;border:1px solid rgba(255,224,158,.38);background:linear-gradient(145deg,#34545a,#192b32);font-size:.9rem;font-weight:900;color:#ffe2a1}
   .team-crest{display:block;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
-  .team-select-card>.team-crest{width:35px;height:41px}
+  .team-select-card>.team-crest{width:35px;height:41px}.team-select-card>.team-crest.national-flag{width:42px;height:25px}
   .team-picker-grid{max-height:64dvh;overflow-y:auto;overscroll-behavior:contain;padding:3px}
   .team-picker-option{min-width:0}
   .team-picker-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:2px;text-align:start}
   .team-picker-copy small{color:#9aa9ad;font-size:.58rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .team-select-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.team-select-copy small{font-size:.63rem;color:#a3b2b2}
   .cup-note{max-width:410px;margin:0 auto!important;color:#9faeaf!important;font-size:.68rem!important;text-align:center}
-  .cup-start-button{width:min(100%,430px);font-weight:900;color:#2b1b09;background:linear-gradient(125deg,#533719,#bd843b 52%,#e4b967)}
+  .cup-start-button{box-sizing:border-box;width:min(100%,430px);max-width:100%;min-width:0;font-weight:900;color:#2b1b09;background:linear-gradient(125deg,#533719,#bd843b 52%,#e4b967)}
   .app-dialog{position:fixed;inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);z-index:40;display:grid;place-items:center;padding:18px;box-sizing:border-box;background:rgba(3,6,9,.78);backdrop-filter:blur(8px)}
   .app-dialog.hidden{display:none!important}.dialog-card{position:relative;width:min(500px,100%);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 36px);overflow:auto;box-sizing:border-box;padding:24px 20px 18px;border:1px solid rgba(255,218,143,.28);border-radius:23px;background:radial-gradient(ellipse at 50% 0%,rgba(65,162,177,.2),transparent 52%),linear-gradient(145deg,#253943,#13191e 68%,#332718);color:#f6eddb;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.55)}
   .dialog-close{position:absolute;top:10px;left:10px;width:34px;min-height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#ded4c3;box-shadow:none;font-size:1.2rem}
@@ -211,7 +211,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .dialog-stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(5,10,14,.45);font-size:.75rem;color:#d8cfbd}
   .dialog-stepper>div{display:flex;align-items:center;gap:8px}.dialog-stepper button{width:34px;min-height:34px;padding:0;background:#28333b;color:#fff0d4;box-shadow:none}.dialog-stepper strong{min-width:25px;color:#ffe0a1;font-size:1rem}
   .dialog-choice-label{margin:8px 0 5px;text-align:right;font-size:.72rem;color:#b8c2c0}.dialog-opponent{width:100%;margin-bottom:12px}.dialog-opponent button{font-size:.84rem;min-height:48px}.dialog-opponent #ai-difficulty{flex:1.1}.dialog-actions{display:flex;gap:9px}.dialog-actions button{flex:1;min-height:44px;font-size:.8rem}.dialog-actions #mode-start{font-weight:900}
-  .team-dialog-card{width:min(480px,100%)}.team-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.team-picker-option{display:flex;align-items:center;gap:8px;min-height:56px;padding:7px 9px;text-align:right;background:linear-gradient(145deg,#202d33,#11191e);color:#eee4d1;box-shadow:none}.team-picker-option .team-badge{flex-basis:34px;width:34px;height:34px}.team-picker-option .team-crest{width:34px;height:40px}.team-picker-option strong{font-size:.73rem}.team-picker-option.selected{border-color:#e2bd70;background:linear-gradient(145deg,#3f351f,#1f211e)}
+  .team-dialog-card{width:min(480px,100%)}.team-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.team-picker-option{display:flex;align-items:center;gap:8px;min-height:56px;padding:7px 9px;text-align:right;background:linear-gradient(145deg,#202d33,#11191e);color:#eee4d1;box-shadow:none}.team-picker-option .team-badge{flex-basis:34px;width:34px;height:34px}.team-picker-option .team-crest{width:34px;height:40px}.team-picker-option .team-crest.national-flag{width:38px;height:23px}.team-picker-option strong{font-size:.73rem}.team-picker-option.selected{border-color:#e2bd70;background:linear-gradient(145deg,#3f351f,#1f211e)}
   @media(max-height:760px){#menu .card{padding-top:12px;padding-bottom:12px}.menu-tabs{margin-bottom:8px}.mode-tile{min-height:64px}.cup-cta{min-height:48px}}
   @media(max-width:360px){.cup-player-row{flex-wrap:wrap}.cup-player-row>span{width:100%}.team-picker-grid{gap:6px}.team-picker-option{padding:6px}.secondary-mode-grid{gap:6px}}
   .achievement-heading{display:flex;justify-content:space-between;align-items:center;width:min(100%,430px);margin:12px auto 8px;color:#ffe0a1;text-align:right}
@@ -225,36 +225,39 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .achievement-progress{height:4px;margin:7px 0;border-radius:99px;background:#080d10;overflow:hidden}.achievement-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#47bad0,#f0c778)}
   .achievement-card em{display:block;color:#aab3b1;font-size:.6rem;font-style:normal}
   @media(max-width:600px){
-    #menu{padding:7px;}
-    #menu .card{width:min(100%,580px);max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 14px);padding:18px 16px 16px;border-radius:22px;}
+    #menu{padding:12px;box-sizing:border-box;width:100%;}
+    #menu .card{box-sizing:border-box;width:min(100%,540px);max-width:100%;min-width:0;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 32px);padding:18px 16px 16px;border-radius:22px;}
     #menu .pro-mode-button{min-height:52px;padding:6px 13px;margin-bottom:7px;}
     #menu .pro-mode-button small{display:none!important}
-    #menu .mode-tile{min-height:62px;padding:8px 10px;}
+    #menu .mode-tile{box-sizing:border-box;width:100%;min-width:0;min-height:62px;padding:8px 10px;}
     #menu .mode-tile small{display:none}
     #menu .mode-tile strong{font-size:.84rem}
-    #menu .secondary-mode-grid .mode-tile{min-height:62px}
+    #menu .mode-grid,#menu .secondary-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,430px);margin-inline:auto;}
+    #menu .mode-grid>.mode-tile,#menu .secondary-mode-grid>.mode-tile{grid-column:auto;justify-self:stretch;align-self:stretch;}
+    #menu .secondary-mode-grid .mode-tile{width:100%;min-width:0;min-height:62px}
     #menu .cup-cta{min-height:60px;margin-bottom:8px}
     #page-cup.active{display:flex;gap:9px;padding:0 3px 4px;box-sizing:border-box;}
     #page-cup>.menu-section-heading{margin:0 auto 3px}
-    #page-cup .cup-kind-card{min-height:82px;padding:9px 6px}
-    #page-cup .cup-team-selection{padding:8px}
-    #page-cup .cup-note{font-size:.62rem!important;line-height:1.5!important}
-    #page-cup .cup-start-button{min-height:46px;padding:8px;margin-top:0}
+    #page-cup .cup-kind-cards{width:min(100%,430px);max-width:100%;}
+    #page-cup .cup-kind-card{box-sizing:border-box;min-width:0;min-height:82px;padding:9px 6px}
+    #page-cup .cup-team-selection{width:min(100%,430px);max-width:100%;padding:8px}
+    #page-cup .cup-note{box-sizing:border-box;width:min(100%,430px);max-width:100%;padding-inline:4px;font-size:.62rem!important;line-height:1.5!important}
+    #page-cup .cup-start-button{width:min(100%,430px);max-width:100%;min-height:46px;padding:8px;margin:0 auto;}
     #menu.cup-open{place-items:stretch center}
-    #menu.cup-open>.card{margin:auto;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 12px);}
+    #menu.cup-open>.card{margin:auto;max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 32px);}
     #menu.cup-open>.card>.eyebrow,#menu.cup-open>.card>.brand-mark,#menu.cup-open>.card>h1,#menu.cup-open>.card>p:not(.eyebrow){display:none!important}
     #menu.cup-open .pro-mode-button small{display:none!important}
     #menu.cup-open .menu-tabs{margin:0 auto 8px}
-    #page-cup.active{gap:7px;padding:0 0 2px}
-    #page-cup .cup-player-row{flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px}
+    #page-cup.active{box-sizing:border-box;width:100%;min-width:0;gap:7px;padding:0 0 2px}
+    #page-cup .cup-player-row{flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px;width:min(100%,430px);max-width:100%;}
     #page-cup .cup-player-row>span{width:100%;margin:0}
     #page-cup .cup-player-option{flex:1 1 0;min-width:0;padding-inline:4px;font-size:.62rem;white-space:nowrap}
-    #page-cup .cup-size-row{gap:5px;padding:7px}
+    #page-cup .cup-size-row{gap:5px;padding:7px;width:min(100%,430px);max-width:100%;}
     #page-cup .cup-size-row>span{font-size:.68rem}
     #page-cup .cup-size-row button{min-width:62px;padding-inline:6px;flex:0 0 auto}
-    #page-cup .cup-team-heading{gap:6px;min-width:0;flex-wrap:wrap}
+    #page-cup .cup-team-heading{box-sizing:border-box;gap:6px;min-width:0;flex-wrap:wrap}
     #page-cup .cup-team-heading small{max-width:100%;font-size:.6rem}
-    #page-cup .team-select-card{min-width:0;gap:7px;padding-inline:7px}
+    #page-cup .team-select-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;gap:7px;padding-inline:7px}
     .team-picker-grid{max-height:58dvh;overflow-y:auto;overscroll-behavior:contain}
     .team-dialog-card{width:min(560px,100%);max-height:calc(100dvh - 24px);padding:24px 20px!important}
     .team-picker-grid{gap:10px}.team-picker-option{min-height:64px;padding:10px}
@@ -452,7 +455,7 @@ const SURFACES=[
   {id:"carpet",name:"موکت",damp:2.85}
 ];
 const TEAM_POOLS={
-  national:["ایران","ژاپن","برزیل","آرژانتین","مراکش","فرانسه","اسپانیا","آلمان"],
+  national:["ایران","ژاپن","کرهٔ جنوبی","استرالیا","عربستان","قطر","عراق","امارات","ازبکستان","چین","اندونزی","تایلند","ویتنام","فرانسه","اسپانیا","آلمان","انگلیس","پرتغال","هلند","ایتالیا","بلژیک","کرواسی","دانمارک","سوئیس","اتریش","لهستان","ترکیه","اوکراین","سوئد","نروژ","اسکاتلند","ولز","صربستان","چک","یونان","برزیل","آرژانتین","اروگوئه","کلمبیا","شیلی","اکوادور","پرو","پاراگوئه","مراکش","سنگال","مصر","نیجریه","غنا","الجزایر","تونس","ساحل عاج","کامرون","آفریقای جنوبی","آمریکا","مکزیک","کانادا","کاستاریکا"],
   club:["پرسپولیس","استقلال","تراکتور","سپاهان","آرسنال","چلسی","لیورپول","منچسترسیتی","منچستریونایتد","تاتنهام","نیوکاسل یونایتد","بارسلونا","رئال مادرید","اتلتیکو مادرید","سویا","یوونتوس","اینترمیلان","آث میلان","ناپولی","آ اس رم","بایرن مونیخ","بروسیا دورتموند","بایر لورکوزن","لایپزیگ","پاری‌سن‌ژرمن","مارسی","لیون","آژاکس","پی‌اس‌وی آیندهوون","بنفیکا","پورتو","اسپورتینگ","گالاتاسرای","فنرباغچه","سلتیک","النصر","اینتر میامی"]
 };
 let selectedSurface="table", tournamentKind="national", teamIndices=[0,1];
@@ -1083,14 +1086,60 @@ function playerName(index){
 }
 const TEAM_BRANDING={
  "ایران":["#16824a","#f8f7ee","#d83d48","IR"],"ژاپن":["#f7f4ed","#cc2435","#233c75","JP"],"برزیل":["#16804b","#f5d83c","#2366b1","BR"],"آرژانتین":["#79c9e8","#f8f5e8","#e3b83d","AR"],"مراکش":["#c72b40","#176d4b","#f2e4c7","MA"],"فرانسه":["#183d78","#f7f6ef","#dc3446","FR"],"اسپانیا":["#d73339","#edc746","#b92732","ES"],"آلمان":["#242424","#d83a40","#efc644","DE"],
+ "کرهٔ جنوبی":["#fffdf7","#c83245","#17457d","KR"],"استرالیا":["#163b79","#f8f6ed","#d12e42","AU"],"عربستان":["#168151","#f4f1e5","#d8c88e","SA"],"قطر":["#812242","#f6f1e8","#dec5a4","QA"],"عراق":["#d72839","#f6f3ea","#17191b","IQ"],"امارات":["#16834e","#f5f2e8","#d92f42","AE"],"ازبکستان":["#2387bd","#f7f5ec","#2b9859","UZ"],"چین":["#d8293e","#edc34c","#bb2637","CN"],"اندونزی":["#d92c3b","#f8f5ec","#bd2635","ID"],"تایلند":["#d52d40","#f6f3ea","#23457c","TH"],"ویتنام":["#d8293e","#edcc36","#b92537","VN"],"انگلیس":["#f8f6f0","#d3293b","#294f8c","ENG"],"پرتغال":["#16804c","#d82c3f","#e1c447","PT"],"هلند":["#d82c3f","#f8f5ec","#28518f","NL"],"ایتالیا":["#188457","#f8f6ef","#d63845","IT"],"بلژیک":["#242424","#e5c43b","#d62c3d","BE"],"کرواسی":["#d52d3e","#fffdf6","#28529a","HR"],"دانمارک":["#d32b3a","#fff8eb","#9b2430","DK"],"سوئیس":["#d72f3d","#f7f5ef","#be2633","CH"],"اتریش":["#d52f3d","#fffaf0","#b82432","AT"],"لهستان":["#f9f6ee","#d62b3e","#bb2334","PL"],"ترکیه":["#d62c3c","#fff7ec","#b32534","TR"],"اوکراین":["#3189d0","#f2ce3c","#2369ad","UA"],"سوئد":["#2466ad","#edc932","#1c528d","SE"],"نروژ":["#d62e3c","#f7f4ec","#1a3155","NO"],"اسکاتلند":["#24549c","#f5f5ef","#1c3d76","SCO"],"ولز":["#d92c3e","#f5f3eb","#178352","WAL"],"صربستان":["#d63242","#28549a","#f6f3ed","RS"],"چک":["#f8f5ed","#d52e3f","#26518d","CZ"],"یونان":["#2862a9","#f8f6ee","#1b477f","GR"],"اروگوئه":["#69bce0","#fffdf5","#e9c942","UY"],"کلمبیا":["#e8c833","#245ca1","#d82e3e","CO"],"شیلی":["#f8f5ed","#d72d3d","#27539a","CL"],"اکوادور":["#e5c338","#27579b","#d82f3d","EC"],"پرو":["#d52d3f","#fffaf0","#bd2435","PE"],"پاراگوئه":["#d52e3d","#f7f3e9","#2554a1","PY"],"سنگال":["#168451","#edc937","#d62c3d","SN"],"مصر":["#d83140","#f5f2e9","#202126","EG"],"نیجریه":["#16804d","#f7f5ef","#16804d","NG"],"غنا":["#d82d3c","#e7c530","#16824f","GH"],"الجزایر":["#16814e","#f7f5ec","#d52d3d","DZ"],"تونس":["#d72e3d","#f8f4eb","#d72e3d","TN"],"ساحل عاج":["#ee8a38","#fff8ec","#17834f","CI"],"کامرون":["#16804d","#d72c3b","#e4c334","CM"],"آفریقای جنوبی":["#168451","#e5c33b","#2672aa","RSA"],"آمریکا":["#d52e3d","#f8f6ee","#23529a","USA"],"مکزیک":["#16804d","#f7f5ec","#d52c3d","MX"],"کانادا":["#d62e3d","#f8f5ed","#d62e3d","CA"],"کاستاریکا":["#24569c","#f7f5ed","#d52d3d","CR"],
  "پرسپولیس":["#d62e3d","#f6eee5","#9d2030","PFC"],"استقلال":["#1478c9","#f5f8fc","#112f68","EST"],"تراکتور":["#d32332","#f4f3ef","#8b1826","TR"],"سپاهان":["#e0b521","#202a35","#fff2ae","SEP"],
  "آرسنال":["#d7193f","#f5f2e8","#163d73","ARS"],"چلسی":["#1259a8","#f5f5f1","#d3b25d","CHE"],"لیورپول":["#c82335","#f5eee5","#d8ae50","LIV"],"منچسترسیتی":["#71c6e8","#f6f4ef","#172b4d","MCI"],"منچستریونایتد":["#d52537","#f5eee7","#c9a04b","MUN"],"تاتنهام":["#17284c","#f6f5f0","#5e9bd0","TOT"],"نیوکاسل یونایتد":["#20262d","#f4f3ed","#3a414a","NEW"],"بارسلونا":["#a31848","#153c75","#edc142","FCB"],"رئال مادرید":["#f8f6ed","#28569b","#d6b452","RMA"],"اتلتیکو مادرید":["#c82d41","#f5f4ed","#244c91","ATM"],"سویا":["#d72c3d","#f6f1e8","#1b365b","SEV"],"یوونتوس":["#202126","#f7f6f0","#c9b77b","JUV"],"اینترمیلان":["#1455a0","#202431","#f1f3f1","INT"],"آث میلان":["#c92c3c","#202126","#f3eee6","ACM"],"ناپولی":["#58b8dc","#f7f6ef","#1b5a9e","NAP"],"آ اس رم":["#8c2439","#e4a938","#f2e8d1","ROM"],"بایرن مونیخ":["#cc2539","#f6f3ef","#2864a0","FCB"],"بروسیا دورتموند":["#e7c622","#24272c","#f5efcf","BVB"],"بایر لورکوزن":["#bc2333","#20242a","#f0d257","B04"],"لایپزیگ":["#d62139","#f6f3ee","#243e74","RBL"],"پاری‌سن‌ژرمن":["#193368","#e94355","#f4f1e8","PSG"],"مارسی":["#58b6dc","#f7f6f0","#1e5489","OM"],"لیون":["#182d65","#f6f4ee","#d92a3d","OL"],"آژاکس":["#f5f3ec","#cf2839","#1c345e","AJA"],"پی‌اس‌وی آیندهوون":["#c92b3d","#f5f2ea","#172e52","PSV"],"بنفیکا":["#ca2739","#f7f0e4","#d4b85b","SLB"],"پورتو":["#f4f3ec","#1763ad","#cf3441","FCP"],"اسپورتینگ":["#16834d","#f5f4ee","#177445","SCP"],"گالاتاسرای":["#db9b22","#c92a39","#f4eee4","GS"],"فنرباغچه":["#e6ce2a","#1e56a5","#f4efcf","FB"],"سلتیک":["#168553","#f6f4ec","#182c4c","CEL"],"النصر":["#e3c431","#194a91","#f5efcf","NSR"],"اینتر میامی":["#e77a9c","#24232b","#f7e7ec","IM"],
 };
 function teamBrand(team){return TEAM_BRANDING[team]||["#526b7a","#f4eee2","#d8b466",(team||"?").trim().slice(0,2)];}
 function crestInk(color){const n=parseInt(color.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (.2126*r+.7152*g+.0722*b)>165?"#17222c":"#fff";}
+function isNationalTeam(team){return TEAM_POOLS.national.includes(team);}
 function teamColorForName(team){return teamBrand(team)[0];}
-function teamCrestSvg(team,size=36){const [a,b,c,mark]=teamBrand(team);return `<svg class="team-crest" width="${size}" height="${Math.round(size*1.16)}" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path d="M7 4h34l4 12-5 22-16 14L8 38 3 16z" fill="${a}"/><path d="M17 12h14v26L24 45l-7-7z" fill="${b}"/><path d="M7 9h34v5H7z" fill="${c}" opacity=".96"/><path d="M7 4h34l4 12-5 22-16 14L8 38 3 16z" fill="none" stroke="#fff3d4" stroke-width="2.2"/><text x="24" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="${mark.length>2?10:13}" font-weight="900" fill="${crestInk(b)}">${mark}</text></svg>`;}
+function teamIconMarkup(team,size=34){return isNationalTeam(team)?teamFlagSvg(team,size):teamCrestSvg(team,size);}
+function teamFlagSvg(team,size=36){
+  const [a,b,c,mark]=teamBrand(team),clipId="flagclip-"+mark.toLowerCase();let shapes=`<rect width="60" height="36" fill="${a}"/><rect y="12" width="60" height="12" fill="${b}"/><rect y="24" width="60" height="12" fill="${c}"/>`;
+  const vertical=["فرانسه","ایتالیا","ایرلند","رومانی","مکزیک","ساحل عاج","بلژیک"];
+  if(vertical.includes(team))shapes=`<rect width="20" height="36" fill="${a}"/><rect x="20" width="20" height="36" fill="${b}"/><rect x="40" width="20" height="36" fill="${c}"/>`;
+  if(team==="اسپانیا")shapes=`<rect width="60" height="9" fill="#d73339"/><rect y="9" width="60" height="18" fill="#edc746"/><rect y="27" width="60" height="9" fill="#b92732"/>`;
+  if(team==="آلمان")shapes=`<rect width="60" height="12" fill="#242424"/><rect y="12" width="60" height="12" fill="#d83a40"/><rect y="24" width="60" height="12" fill="#efc644"/>`;
+  if(team==="انگلیس")shapes=`<rect width="60" height="36" fill="#f8f6f0"/><path d="M0 14h60v8H0zM26 0h8v36h-8z" fill="#d3293b"/>`;
+  if(team==="پرتغال")shapes=`<rect width="24" height="36" fill="#16804c"/><rect x="24" width="36" height="36" fill="#d82c3f"/><circle cx="24" cy="18" r="7" fill="#e1c447"/>`;
+  if(team==="سوئیس")shapes=`<rect width="60" height="36" fill="#d72f3d"/><path d="M25 7h10v7h8v9h-8v7H25v-7h-8v-9h8z" fill="#fff"/>`;
+  if(team==="اتریش")shapes=`<rect width="60" height="12" fill="#d52f3d"/><rect y="12" width="60" height="12" fill="#fffaf0"/><rect y="24" width="60" height="12" fill="#b82432"/>`;
+  if(team==="لهستان")shapes=`<rect width="60" height="18" fill="#f9f6ee"/><rect y="18" width="60" height="18" fill="#d62b3e"/>`;
+  if(team==="اوکراین")shapes=`<rect width="60" height="18" fill="#3189d0"/><rect y="18" width="60" height="18" fill="#f2ce3c"/>`;
+  if(team==="سوئد")shapes=`<rect width="60" height="36" fill="#2466ad"/><path d="M18 0h6v36h-6zM0 15h60v6H0z" fill="#edc932"/>`;
+  if(team==="دانمارک")shapes=`<rect width="60" height="36" fill="#d32b3a"/><path d="M18 0h5v36h-5zM0 15h60v5H0z" fill="#fff8eb"/>`;
+  if(team==="نروژ")shapes=`<rect width="60" height="36" fill="#d62e3c"/><path d="M17 0h10v36H17zM0 13h60v10H0z" fill="#fff"/><path d="M20 0h4v36h-4zM0 16h60v4H0z" fill="#1a3155"/>`;
+  if(team==="یونان")shapes=`<rect width="60" height="36" fill="#fff"/>${[0,2,4,6,8].map(i=>`<rect y="${i*4}" width="60" height="2" fill="#2862a9"/>`).join("")}<rect width="22" height="20" fill="#2862a9"/><path d="M9 0h4v20H9zM0 8h22v4H0z" fill="#fff"/>`;
+  if(team==="چک")shapes=`<rect width="60" height="18" fill="#fff"/><rect y="18" width="60" height="18" fill="#d52e3f"/><path d="M0 0 30 18 0 36z" fill="#26518d"/>`;
+  if(team==="ترکیه")shapes=`<rect width="60" height="36" fill="#d62c3c"/><circle cx="27" cy="18" r="9" fill="#fff7ec"/><circle cx="31" cy="16" r="7" fill="#d62c3c"/><path d="m39 11 2 5 5 .3-4 3.2 1.4 5-4.4-2.8-4.4 2.8 1.4-5-4-3.2 5-.3z" fill="#fff7ec"/>`;
+  if(team==="ژاپن")shapes=`<rect width="60" height="36" fill="#fffdf7"/><circle cx="30" cy="18" r="9" fill="#bc2437"/>`;
+  if(team==="برزیل")shapes=`<rect width="60" height="36" fill="#16804b"/><path d="M30 4 54 18 30 32 6 18z" fill="#f5d83c"/><circle cx="30" cy="18" r="8" fill="#2366b1"/>`;
+  if(team==="مراکش")shapes=`<rect width="60" height="36" fill="#c72b40"/><path d="m30 9 2.2 6.5H39l-5.5 4 2.1 6.5-5.6-4-5.6 4 2.1-6.5-5.5-4h6.8z" fill="none" stroke="#176d4b" stroke-width="1.7"/>`;
+  if(team==="ایران")shapes=`<rect width="60" height="12" fill="#16824a"/><rect y="12" width="60" height="12" fill="#f8f7ee"/><rect y="24" width="60" height="12" fill="#d83d48"/><path d="m30 14 2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#d83d48"/>`;
+  if(team==="آمریکا")shapes=`<rect width="60" height="36" fill="#fff"/>${Array.from({length:6},(_,i)=>`<rect y="${i*6}" width="60" height="3" fill="#c82b3c"/>`).join("")}<rect width="26" height="20" fill="#234c91"/><g fill="#fff">${[0,1,2,3].map(r=>[0,1,2].map(c=>`<circle cx="${4+c*7}" cy="${4+r*5}" r=".8"/>`).join("")).join("")}</g>`;
+  if(team==="کانادا")shapes=`<rect width="60" height="36" fill="#fff"/><rect width="15" height="36" fill="#d62e3d"/><rect x="45" width="15" height="36" fill="#d62e3d"/><path d="m30 7 2.5 6 4-2-1.5 5 4 2-5 1-1 6-3-4-3 4-1-6-5-1 4-2-1.5-5 4 2z" fill="#d62e3d"/>`;
+  if(team==="مکزیک")shapes=`<rect width="20" height="36" fill="#16804d"/><rect x="20" width="20" height="36" fill="#f7f5ec"/><rect x="40" width="20" height="36" fill="#d52c3d"/><circle cx="30" cy="19" r="4" fill="#8b7341"/><path d="M25 24h10" stroke="#16804d" stroke-width="2"/>`;
+  if(team==="کرواسی")shapes=`<rect width="60" height="12" fill="#d52d3e"/><rect y="12" width="60" height="12" fill="#fffdf6"/><rect y="24" width="60" height="12" fill="#28529a"/>${[0,1,2,3,4].map(i=>`<rect x="${25+i*2}" y="${10+(i%2)*2}" width="2" height="2" fill="${i%2?"#d52d3e":"#fff"}"/>`).join("")}`;
+  if(team==="ولز")shapes=`<rect width="60" height="18" fill="#fff"/><rect y="18" width="60" height="18" fill="#178352"/><path d="m18 18 10-6 2 5 8-4-3 7 7 3-8 2-5 7-4-8-8-1 5-3z" fill="#d92c3e"/>`;
+  if(team==="عربستان")shapes=`<rect width="60" height="36" fill="#168151"/><path d="M13 24h34" stroke="#fff" stroke-width="2.5"/><path d="m20 19 20 0" stroke="#fff" stroke-width="1.4"/>`;
+  if(team==="استرالیا")shapes=`<rect width="60" height="36" fill="#163b79"/><path d="M0 0 25 15M25 0 0 15" stroke="#fff" stroke-width="4"/><path d="M0 0 25 15M25 0 0 15" stroke="#d12e42" stroke-width="1.5"/><path d="M12 0v15M0 7.5h25" stroke="#fff" stroke-width="4"/><path d="M12 0v15M0 7.5h25" stroke="#d12e42" stroke-width="1.6"/><circle cx="43" cy="10" r="2" fill="#fff"/><circle cx="38" cy="25" r="2" fill="#fff"/><circle cx="51" cy="24" r="2" fill="#fff"/>`;
+  if(team==="اسکاتلند")shapes=`<rect width="60" height="36" fill="#24549c"/><path d="M0 0 60 36M60 0 0 36" stroke="#f5f5ef" stroke-width="7"/>`;
+  if(team==="کرهٔ جنوبی")shapes=`<rect width="60" height="36" fill="#fff"/><path d="M30 9a9 9 0 0 1 0 18 4.5 4.5 0 0 0 0-9 4.5 4.5 0 0 1 0-9" fill="#d32e43"/><path d="M30 27a9 9 0 0 1 0-18 4.5 4.5 0 0 0 0 9 4.5 4.5 0 0 1 0 9" fill="#24549a"/>`;
+  const clip=`<defs><clipPath id="${clipId}"><rect x="1" y="1" width="58" height="34" rx="5"/></clipPath></defs>`;
+  return `<svg class="team-crest national-flag" width="${size}" height="${Math.round(size*.60)}" viewBox="0 0 60 36" aria-hidden="true" focusable="false">${clip}<g clip-path="url(#${clipId})">${shapes}</g><rect x="1" y="1" width="58" height="34" rx="5" fill="none" stroke="rgba(255,255,255,.82)" stroke-width="1.6"/></svg>`;
+}
+function teamCrestSvg(team,size=36){if(isNationalTeam(team))return teamFlagSvg(team,size);const [a,b,c,mark]=teamBrand(team);return `<svg class="team-crest" width="${size}" height="${Math.round(size*1.16)}" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path d="M7 4h34l4 12-5 22-16 14L8 38 3 16z" fill="${a}"/><path d="M17 12h14v26L24 45l-7-7z" fill="${b}"/><path d="M7 9h34v5H7z" fill="${c}" opacity=".96"/><path d="M7 4h34l4 12-5 22-16 14L8 38 3 16z" fill="none" stroke="#fff3d4" stroke-width="2.2"/><text x="24" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="${mark.length>2?10:13}" font-weight="900" fill="${crestInk(b)}">${mark}</text></svg>`;}
+function drawTeamFlagCanvas(team,size){
+  const [a,b,c]=teamBrand(team),w=size,h=size*.60;ctx.save();ctx.translate(-w/2,-h/2);rr(0,0,w,h,3);ctx.clip();
+  ctx.fillStyle=a;ctx.fillRect(0,0,w,h/3);ctx.fillStyle=b;ctx.fillRect(0,h/3,w,h/3);ctx.fillStyle=c;ctx.fillRect(0,2*h/3,w,h/3);
+  if(["فرانسه","ایتالیا","مکزیک","ساحل عاج"].includes(team)){ctx.fillStyle=a;ctx.fillRect(0,0,w/3,h);ctx.fillStyle=b;ctx.fillRect(w/3,0,w/3,h);ctx.fillStyle=c;ctx.fillRect(2*w/3,0,w/3,h);}
+  if(team==="ژاپن"){ctx.fillStyle="#fffdf7";ctx.fillRect(0,0,w,h);ctx.beginPath();ctx.arc(w/2,h/2,h*.25,0,Math.PI*2);ctx.fillStyle="#bc2437";ctx.fill();}
+  if(team==="برزیل"){ctx.fillStyle="#16804b";ctx.fillRect(0,0,w,h);ctx.beginPath();ctx.moveTo(w/2,h*.12);ctx.lineTo(w*.86,h/2);ctx.lineTo(w/2,h*.88);ctx.lineTo(w*.14,h/2);ctx.closePath();ctx.fillStyle="#f5d83c";ctx.fill();ctx.beginPath();ctx.arc(w/2,h/2,h*.22,0,Math.PI*2);ctx.fillStyle="#2366b1";ctx.fill();}
+  rr(0,0,w,h,3);ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+}
 function drawTeamCrestCanvas(team,size=22){
+  if(isNationalTeam(team)){drawTeamFlagCanvas(team,size);return;}
   const [a,b,c,mark]=teamBrand(team);ctx.save();ctx.scale(size/48,size/56);
   ctx.beginPath();ctx.moveTo(7,4);ctx.lineTo(41,4);ctx.lineTo(45,16);ctx.lineTo(40,38);ctx.lineTo(24,52);ctx.lineTo(8,38);ctx.lineTo(3,16);ctx.closePath();ctx.fillStyle=a;ctx.fill();
   ctx.beginPath();ctx.moveTo(17,12);ctx.lineTo(31,12);ctx.lineTo(31,38);ctx.lineTo(24,45);ctx.lineTo(17,38);ctx.closePath();ctx.fillStyle=b;ctx.fill();
@@ -1105,7 +1154,7 @@ function playerColor(index){
 function playerMark(index){return (colorblind?(index===1?"▲":"■"):"")+ (playerName(index).trim().charAt(0)||String(index));}
 function teamMark(team){return teamBrand(team)[3];}
 function teamLeagueForName(name){if(["پرسپولیس","استقلال","تراکتور","سپاهان"].includes(name))return "لیگ ایران";if(["النصر"].includes(name))return "لیگ عربستان";if(name==="اینتر میامی")return "آمریکا · تیم مسی";if(["آرسنال","چلسی","لیورپول","منچسترسیتی","منچستریونایتد","تاتنهام","نیوکاسل یونایتد"].includes(name))return "لیگ برتر انگلیس";if(["بارسلونا","رئال مادرید","اتلتیکو مادرید","سویا"].includes(name))return "لالیگا";if(["یوونتوس","اینترمیلان","آث میلان","ناپولی","آ اس رم"].includes(name))return "سری آ ایتالیا";if(["بایرن مونیخ","بروسیا دورتموند","بایر لورکوزن","لایپزیگ"].includes(name))return "بوندس‌لیگا";if(["پاری‌سن‌ژرمن","مارسی","لیون"].includes(name))return "لیگ فرانسه";if(["آژاکس","پی‌اس‌وی آیندهوون"].includes(name))return "اردیویسه";if(["بنفیکا","پورتو","اسپورتینگ"].includes(name))return "لیگ پرتغال";if(["گالاتاسرای","فنرباغچه"].includes(name))return "سوپرلیگ ترکیه";if(name==="سلتیک")return "لیگ اسکاتلند";return "تیم ملی";}
-function teamCardMarkup(index){const name=teamPool()[teamIndices[index]];return `${teamCrestSvg(name,34)}<span class="team-select-copy"><strong>${name}</strong><small>${tournamentKind==="national"?"تیم ملی":""} · برای تغییر لمس کن</small></span><b aria-hidden="true">✎</b>`;}
+function teamCardMarkup(index){const name=teamPool()[teamIndices[index]];return `${teamIconMarkup(name,34)}<span class="team-select-copy"><strong>${name}</strong><small>${tournamentKind==="national"?"تیم ملی":""} · برای تغییر لمس کن</small></span><b aria-hidden="true">✎</b>`;}
 const CUP_SAVE_KEY="se-toop-cup-progress-v1";
 function saveTournamentProgress(){
   if(!tournamentMode||!tournamentRemaining.length)return;
@@ -1265,7 +1314,7 @@ function openTeamPicker(slot){
   document.getElementById("team-dialog-title").textContent=`تیم بازیکن ${fa(slot+1)} را انتخاب کن`;
   document.getElementById("team-dialog-copy").textContent=tournamentKind==="national"?"نشان تیم ملی دلخواهت را انتخاب کن.":"نشان باشگاه دلخواهت را انتخاب کن.";
   const grid=document.getElementById("team-picker-grid");
-  grid.innerHTML=teamPool().map((name,index)=>`<button type="button" class="team-picker-option${index===teamIndices[slot]?" selected":""}" data-team-index="${index}">${teamCrestSvg(name,34)}<span class="team-picker-copy"><strong>${name}</strong><small>${teamLeagueForName(name)}</small></span></button>`).join("");
+  grid.innerHTML=teamPool().map((name,index)=>`<button type="button" class="team-picker-option${index===teamIndices[slot]?" selected":""}" data-team-index="${index}">${teamIconMarkup(name,34)}<span class="team-picker-copy"><strong>${name}</strong><small>${teamLeagueForName(name)}</small></span></button>`).join("");
   grid.querySelectorAll("[data-team-index]").forEach(button=>button.addEventListener("click",()=>{
     const chosen=Number(button.dataset.teamIndex);
     if(tournamentHumanPlayers>1&&chosen===teamIndices[1-slot])return;

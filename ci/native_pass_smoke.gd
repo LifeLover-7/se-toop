@@ -25,6 +25,18 @@ func _run() -> void:
 	game._refresh_tournament_bracket()
 	if not game.bracket_label.text.contains("Team A"):
 		setup_failures.append("Visual tournament bracket did not render its round log")
+	game.tournament_kind = 1
+	var club_roster: Array = game._tournament_team_pool()
+	if club_roster.size() < 30 or club_roster.has("الهلال") or not club_roster.has("النصر") or not club_roster.has("اینتر میامی"):
+		setup_failures.append("Expanded club roster or requested club choices are incorrect")
+	game.tournament_kind = 0
+	var national_roster: Array = game._tournament_team_pool()
+	if national_roster.size() < 50 or national_roster.has("اسرائیل"):
+		setup_failures.append("Expanded national roster or exclusion is incorrect")
+	if game._team_color_for_name("پرسپولیس") != Color("#d62e3d"):
+		setup_failures.append("Persepolis badge color must stay red")
+	if game._team_secondary_color("بارسلونا") != Color("#153c75"):
+		setup_failures.append("Barcelona crest must preserve its blue accent")
 	game.tutorial_step = 0
 	game._refresh_tutorial_step()
 	if not game.tutorial_title.text.contains("۱/۴"):
