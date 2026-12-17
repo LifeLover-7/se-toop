@@ -29,6 +29,10 @@ func _run() -> void:
 	game._refresh_tutorial_step()
 	if not game.tutorial_title.text.contains("۱/۴"):
 		setup_failures.append("Interactive tutorial stepper did not initialize")
+	var gentle_flick_power: float = game._professional_shot_power(false, 0.0, 450.0)
+	var fast_flick_power: float = game._professional_shot_power(false, 0.0, 1450.0)
+	if fast_flick_power <= gentle_flick_power or gentle_flick_power <= 220.0:
+		setup_failures.append("Professional flick speed is not mapped to distinct shot power")
 	if not setup_failures.is_empty():
 		for failure_message in setup_failures:
 			push_error(failure_message)

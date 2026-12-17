@@ -2603,11 +2603,15 @@ func _sample_professional_input(pos: Vector2, event: InputEvent) -> void:
 	pro_last_sample_time_usec = now_usec
 
 func _professional_shot_power(has_pressure: bool, pressure: float, peak_speed: float) -> float:
-	var intensity := clampf(peak_speed / 1500.0, 0.0, 1.0)
+	# Measure finger flick speed in design pixels/second. A small dead zone avoids
+	# weak accidental drags; the eased curve still distinguishes gentle, medium,
+	# and fast flicks before reaching the full-power ceiling.
+	var speed_intensity := clampf((peak_speed - 160.0) / 1450.0, 0.0, 1.0)
+	var intensity := pow(speed_intensity, 0.78)
 	if has_pressure:
-		intensity = clampf((pressure - 0.04) / 0.96, 0.0, 1.0)
-	return lerpf(220.0, MAX_DRAG_DIST * IMPULSE_MULTIPLIER,
-		pow(intensity, 1.15))
+		var pressure_intensity := clampf((pressure - 0.04) / 0.96, 0.0, 1.0)
+		intensity = maxf(intensity, pressure_intensity * 0.65)
+	return lerpf(220.0, MAX_DRAG_DIST * IMPULSE_MULTIPLIER, intensity)
 
 func _professional_shot_impulse(swipe: Vector2, has_pressure: bool = false,
 		pressure: float = 0.0, peak_speed: float = 0.0) -> Vector2:
