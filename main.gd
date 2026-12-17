@@ -45,11 +45,21 @@ const NATIONAL_FLAG_EMOJI := {
 }
 const CLUB_TEAMS := [
 	"پرسپولیس", "استقلال", "تراکتور", "سپاهان",
-	"آرسنال", "چلسی", "لیورپول", "منچسترسیتی", "منچستریونایتد", "تاتنهام", "نیوکاسل یونایتد",
-	"بارسلونا", "رئال مادرید", "اتلتیکو مادرید", "سویا", "یوونتوس", "اینترمیلان", "آث میلان", "ناپولی", "آ اس رم",
+	"آرسنال", "چلسی", "لیورپول", "منچسترسیتی", "منچستریونایتد", "تاتنهام",
+	"بارسلونا", "رئال مادرید", "اتلتیکو مادرید", "یوونتوس", "اینترمیلان", "آث میلان", "ناپولی", "آ اس رم",
 	"بایرن مونیخ", "بروسیا دورتموند", "بایر لورکوزن", "لایپزیگ", "پاری‌سن‌ژرمن", "مارسی", "لیون", "آژاکس", "پی‌اس‌وی آیندهوون",
 	"بنفیکا", "پورتو", "اسپورتینگ", "گالاتاسرای", "فنرباغچه", "سلتیک", "النصر", "اینتر میامی"
 ]
+const CLUB_LOGO_ASSETS := {
+	"آرسنال": "arsenal.png", "چلسی": "chelsea.png", "لیورپول": "liverpool.png", "منچسترسیتی": "manchester-city.png", "منچستریونایتد": "manchester-united.png", "تاتنهام": "tottenham.png",
+	"بارسلونا": "barcelona.png", "رئال مادرید": "real-madrid.png", "اتلتیکو مادرید": "atletico-madrid.png",
+	"یوونتوس": "juventus.png", "اینترمیلان": "inter.png", "آث میلان": "milan.png", "ناپولی": "napoli.png", "آ اس رم": "roma.png",
+	"بایرن مونیخ": "bayern-munich.png", "بروسیا دورتموند": "borussia-dortmund.png", "بایر لورکوزن": "bayer-leverkusen.png", "لایپزیگ": "rb-leipzig.png",
+	"پاری‌سن‌ژرمن": "paris-saint-germain.png", "مارسی": "marseille.png", "لیون": "lyon.png", "آژاکس": "ajax.png", "پی‌اس‌وی آیندهوون": "psv.png",
+	"بنفیکا": "benfica.png", "پورتو": "porto.png", "اسپورتینگ": "sporting-cp.png", "گالاتاسرای": "galatasaray.png", "فنرباغچه": "fenerbahce.png",
+	"سلتیک": "celtic.png", "النصر": "al-nassr.png", "اینتر میامی": "inter-miami.png"
+}
+
 const MIX_RATE := 22050.0
 ## اندازهٔ طراحی صحنه (مستقل از اندازهٔ پنجره)
 const DESIGN_SIZE := Vector2(1080, 1920)
@@ -73,6 +83,7 @@ var ball_visuals: Array[Node2D] = []
 var ball_crease_lines: Array[Line2D] = []
 var ball_team_marks: Array[Label] = []
 var ball_team_crests: Array[Polygon2D] = []
+var ball_team_logo_sprites: Array[Sprite2D] = []
 var ball_crest_accents: Array[Polygon2D] = []
 var active_ball: RigidBody2D = null
 var other_balls: Array[RigidBody2D] = []
@@ -1821,6 +1832,10 @@ func _player_team_color(player_idx: int) -> Color:
 		return Color("#3799d0") if player_idx == 1 else Color("#d95560")
 	return _team_color_for_name(_player_display_name(player_idx))
 
+func _club_logo_asset_path(team_name: String) -> String:
+	var filename: String = str(CLUB_LOGO_ASSETS.get(team_name, ""))
+	return "res://preview/assets/club-crests/%s" % filename if filename != "" else ""
+
 func _team_display_mark(team_name: String) -> String:
 	if tournament_kind == 0:
 		return str(NATIONAL_FLAG_EMOJI.get(team_name, team_name.substr(0, 1)))
@@ -1868,6 +1883,12 @@ func _refresh_tournament_menu() -> void:
 	for i in range(team_buttons.size()):
 		var team_name: String = teams[tournament_team_indices[i]]
 		team_buttons[i].text = "%s · %s" % [_team_display_mark(team_name), team_name]
+		var logo_path := _club_logo_asset_path(team_name)
+		if logo_path.is_empty():
+			team_buttons[i].icon = null
+		else:
+			team_buttons[i].icon = load(logo_path) as Texture2D
+		team_buttons[i].icon_max_width = 30
 		team_buttons[i].visible = selected_menu_page == 1 and i < tournament_human_players
 	tournament_start_button.text = ("▶ ادامهٔ جام ذخیره‌شده · " if tournament_saved_available else "🏆 جام حذفی · ") + "%s تیم · %s بازیکن · بهترین از ۳" % [_fa(tournament_size), _fa(tournament_human_players)]
 	_refresh_progress_ui()
@@ -2590,6 +2611,12 @@ func _spawn_balls() -> void:
 		accent.color = Color.WHITE
 		visual_root.add_child(accent)
 		ball_crest_accents.append(accent)
+		var crest_logo := Sprite2D.new()
+		crest_logo.name = "ClubCrestLogo"
+		crest_logo.scale = Vector2(0.18, 0.18)
+		crest_logo.visible = false
+		visual_root.add_child(crest_logo)
+		ball_team_logo_sprites.append(crest_logo)
 		var team_mark := Label.new()
 		team_mark.text = "۱"
 		team_mark.position = Vector2(-13, -16)
@@ -2628,9 +2655,21 @@ func _start_turn(player_idx: int) -> void:
 	goal_pending = false
 	current_player = player_idx
 	for i in range(ball_crease_lines.size()):
+		var team_name := _player_display_name(current_player)
+		var logo_path := _club_logo_asset_path(team_name) if tournament_mode and tournament_kind == 1 else ""
+		var crest_texture: Texture2D
+		if not logo_path.is_empty():
+			crest_texture = load(logo_path) as Texture2D
+		var show_club_logo := crest_texture != null
+		var show_national_emoji := tournament_mode and tournament_kind == 0
+		ball_team_logo_sprites[i].texture = crest_texture
+		ball_team_logo_sprites[i].visible = show_club_logo
+		ball_team_crests[i].visible = not (show_club_logo or show_national_emoji)
+		ball_crest_accents[i].visible = not (show_club_logo or show_national_emoji)
+		ball_team_marks[i].visible = not show_club_logo
 		ball_crease_lines[i].default_color = _player_team_color(current_player).lightened(0.10)
 		ball_team_crests[i].color = _player_team_color(current_player)
-		ball_crest_accents[i].color = _team_secondary_color(_player_display_name(current_player))
+		ball_crest_accents[i].color = _team_secondary_color(team_name)
 		ball_team_marks[i].text = _player_mark_text(current_player)
 		ball_team_marks[i].add_theme_color_override("font_color", _team_mark_color(current_player))
 	_refresh_goal_net()

@@ -45,6 +45,8 @@ func _run() -> void:
 		setup_failures.append("Native cup roster must expose team slots for four human participants")
 	if game._team_display_mark("ایران") != "🇮🇷":
 		setup_failures.append("National-team badges should use the ready-made flag emoji")
+	if not game._club_logo_asset_path("آرسنال").ends_with("arsenal.png"):
+		setup_failures.append("Selected club crests should load the supplied Arsenal PNG")
 	if game._team_color_for_name("پرسپولیس") != Color("#d62e3d"):
 		setup_failures.append("Persepolis badge color must stay red")
 	if game._team_secondary_color("بارسلونا") != Color("#153c75"):
