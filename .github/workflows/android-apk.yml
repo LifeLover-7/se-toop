@@ -47,10 +47,13 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
 
-      - name: Run native Godot gameplay smoke tests
+      - name: Import Godot resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Run native scene boot smoke test
         run: |
           set +e
-          timeout 120s godot --headless --path . --script ci/native_pass_smoke.gd 2>&1 | tee /tmp/godot-smoke.log
+          timeout 60s godot --headless --path . --script ci/native_boot_smoke.gd 2>&1 | tee /tmp/godot-smoke.log
           result=${PIPESTATUS[0]}
           set -e
           if [ "$result" -ne 0 ]; then
