@@ -137,10 +137,6 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Install Godot Android Gradle build template
-        if: steps.signing.outputs.configured == 'true'
-        run: timeout 300s godot --headless --path . --install-android-build-template
-
       - name: Export Google Play AAB
         if: steps.signing.outputs.configured == 'true'
         env:
@@ -149,7 +145,8 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/se-toop-release.p12"
           export GODOT_ANDROID_KEYSTORE_RELEASE_USER="se-toop-release"
           export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
-          timeout 1800s godot --headless --verbose --path . --export-release \
+          timeout 1800s godot --headless --verbose --path . \
+            --install-android-build-template --export-release \
             "Android Release AAB" artifacts/SeToop-Android-release.aab
           test -s artifacts/SeToop-Android-release.aab
           jarsigner -verify artifacts/SeToop-Android-release.aab >/dev/null

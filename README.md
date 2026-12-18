@@ -58,7 +58,7 @@ cd preview && python3 -m http.server 8080 --bind 0.0.0.0
 
 ## بیلد اندروید استاندارد
 
-workflow با هر push به شاخهٔ فعال اجرا می‌شود. artifact `SeToop-Android-debug` فقط برای تست است. پس از تنظیم دو secret مخزن با نام‌های `ANDROID_KEYSTORE_BASE64` و `ANDROID_KEYSTORE_PASSWORD`، بیلد Release امضاشدهٔ native نیز تولید می‌شود؛ artifact `SeToop-Android-release` شامل APK نصب مستقیم و AAB برای Google Play است. خروجی فقط `arm64-v8a` دارد و فایل‌های WebView/پیش‌نمایش غیرضروری را بسته‌بندی نمی‌کند. `versionCode` در هر اجرای workflow افزایش می‌یابد و امضای ثابت امکان نصب به‌روزرسانی روی نسخهٔ Release قبلی را می‌دهد.
+workflow با هر push به شاخهٔ فعال اجرا می‌شود. artifact `SeToop-Android-debug` فقط برای تست است. پس از تنظیم دو secret مخزن با نام‌های `ANDROID_KEYSTORE_BASE64` و `ANDROID_KEYSTORE_PASSWORD`، بیلد Release امضاشدهٔ native نیز تولید می‌شود؛ artifact `SeToop-Android-release-APK` برای نصب مستقیم و `SeToop-Android-release-AAB` برای Google Play است. خروجی فقط `arm64-v8a` دارد و فایل‌های WebView/پیش‌نمایش غیرضروری را بسته‌بندی نمی‌کند. `versionCode` در هر اجرای workflow افزایش می‌یابد و امضای ثابت امکان نصب به‌روزرسانی روی نسخهٔ Release قبلی را می‌دهد.
 
 کلید امضا را در GitHub Actions Secrets نگه دارید، نه در Git. نسخهٔ پشتیبان امن از keystore و رمز آن را حفظ کنید؛ از دست رفتن کلید مانع به‌روزرسانی نصب‌های فعلی می‌شود. APK debug امضای متفاوتی دارد؛ برای نصب اولین Release باید نسخهٔ debug قبلی را حذف کرد.
 
