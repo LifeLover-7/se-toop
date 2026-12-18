@@ -10,3 +10,5 @@ android-webview/**/build/
 /ANDROID_KEYSTORE_PASSWORD.txt
 /signing-setup/
 /android/build/
+/.cache/
+/godot-source/

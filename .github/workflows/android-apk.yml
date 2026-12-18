@@ -112,8 +112,16 @@ jobs:
           keytool -list -storetype PKCS12 -keystore "$key_path" \
             -alias se-toop-release -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
 
-      - name: Check out matching Godot source
+      - name: Cache size-optimized Android engine templates
         if: steps.signing.outputs.configured == 'true'
+        id: template-cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/android-templates
+          key: godot-4.7.2-arm64-2d-size-v1
+
+      - name: Check out matching Godot source
+        if: steps.signing.outputs.configured == 'true' && steps.template-cache.outputs.cache-hit != 'true'
         uses: actions/checkout@v5
         with:
           repository: godotengine/godot
@@ -123,7 +131,7 @@ jobs:
           persist-credentials: false
 
       - name: Compile a 2D-only size-optimized Android template
-        if: steps.signing.outputs.configured == 'true'
+        if: steps.signing.outputs.configured == 'true' && steps.template-cache.outputs.cache-hit != 'true'
         run: |
           python3 -m venv "$RUNNER_TEMP/scons-env"
           "$RUNNER_TEMP/scons-env/bin/pip" install --disable-pip-version-check scons
@@ -139,20 +147,32 @@ jobs:
             disable_advanced_gui=yes optimize=size_extra
           test -s bin/android_release.apk
           test -s bin/android_source.zip
+          mkdir -p ../.cache/android-templates
+          cp bin/android_release.apk ../.cache/android-templates/
+          cp bin/android_source.zip ../.cache/android-templates/
 
       - name: Configure custom template paths
         if: steps.signing.outputs.configured == 'true'
         run: |
+          test -s .cache/android-templates/android_release.apk
+          test -s .cache/android-templates/android_source.zip
           python3 - <<'PY'
           from pathlib import Path
           presets = Path("export_presets.cfg")
           text = presets.read_text(encoding="utf-8")
-          custom_apk = str(Path("godot-source/bin/android_release.apk").resolve())
-          text = text.replace('custom_template/release=""', f'custom_template/release="{custom_apk}"')
+          custom_apk = str(Path(".cache/android-templates/android_release.apk").resolve())
+          apk_start = text.index("[preset.1.options]")
+          aab_start = text.index("[preset.2]")
+          apk_section = text[apk_start:aab_start].replace(
+              'custom_template/release=""',
+              f'custom_template/release="{custom_apk}"',
+              1,
+          )
+          text = text[:apk_start] + apk_section + text[aab_start:]
           presets.write_text(text, encoding="utf-8")
           PY
           mkdir -p android/build
-          unzip -q godot-source/bin/android_source.zip -d android/build
+          unzip -q .cache/android-templates/android_source.zip -d android/build
           test -f android/build/build.gradle
 
       - name: Export signed, arm64 release APK
@@ -188,8 +208,15 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/se-toop-release.p12"
           export GODOT_ANDROID_KEYSTORE_RELEASE_USER="se-toop-release"
           export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          set +e
           timeout 1800s godot --headless --verbose --path . --export-release \
-            "Android Release AAB" artifacts/SeToop-Android-release.aab
+            "Android Release AAB" artifacts/SeToop-Android-release.aab 2>&1 | tee /tmp/aab-export.log
+          result=${PIPESTATUS[0]}
+          set -e
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 80 /tmp/aab-export.log)
+            exit "$result"
+          fi
           test -s artifacts/SeToop-Android-release.aab
           jarsigner -verify artifacts/SeToop-Android-release.aab >/dev/null
           ls -lh artifacts/SeToop-Android-release.aab
