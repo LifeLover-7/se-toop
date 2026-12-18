@@ -68,34 +68,54 @@ const NATIONAL_LOGO_ASSETS := {
 	"قطر": "qatar.png",
 	"عراق": "iraq.png",
 	"ازبکستان": "uzbekistan.png",
+	"چین": "china.png",
+	"اندونزی": "indonesia.png",
+	"تایلند": "thailand.png",
+	"ویتنام": "vietnam.png",
 	"فرانسه": "france.png",
 	"اسپانیا": "spain.png",
 	"آلمان": "germany.png",
 	"انگلیس": "england.png",
+	"پرتغال": "portugal.png",
 	"هلند": "dutch.png",
+	"ایتالیا": "italy.png",
 	"بلژیک": "belgium.png",
 	"کرواسی": "croatia.png",
+	"دانمارک": "denmark.png",
 	"سوئیس": "switzerland.png",
+	"اتریش": "austria.png",
+	"لهستان": "poland.png",
 	"ترکیه": "turkey.png",
+	"اوکراین": "ukraine.png",
 	"سوئد": "sweden.png",
 	"نروژ": "norway.png",
 	"اسکاتلند": "scotland.png",
+	"ولز": "wales.png",
+	"صربستان": "serbia.png",
+	"چک": "czech-republic.png",
+	"یونان": "greece.png",
 	"برزیل": "brazil.png",
 	"آرژانتین": "argentina.png",
 	"اروگوئه": "uruguay.png",
 	"کلمبیا": "colombia.png",
+	"شیلی": "chile.png",
 	"اکوادور": "ecuador.png",
+	"پرو": "peru.png",
 	"پاراگوئه": "paraguay.png",
 	"مراکش": "morocco.png",
 	"سنگال": "senegal.png",
 	"مصر": "egypt.png",
+	"نیجریه": "nigeria.png",
 	"غنا": "ghana.png",
 	"الجزایر": "algeria.png",
 	"تونس": "tunisia.png",
+	"ساحل عاج": "cote-d-ivoire.png",
+	"کامرون": "cameroon.png",
 	"آفریقای جنوبی": "south-africa.png",
 	"آمریکا": "usa.png",
 	"مکزیک": "mexico.png",
-	"کانادا": "canada.png"
+	"کانادا": "canada.png",
+	"کاستاریکا": "costa-rica.png",
 }
 
 const MIX_RATE := 22050.0
@@ -1927,12 +1947,12 @@ func _refresh_tournament_menu() -> void:
 	var team_buttons: Array[Button] = [tournament_team1_button, tournament_team2_button, tournament_team3_button, tournament_team4_button]
 	for i in range(team_buttons.size()):
 		var team_name: String = teams[tournament_team_indices[i]]
-		team_buttons[i].text = "%s · %s" % [_team_display_mark(team_name), team_name]
 		var logo_path := _team_logo_asset_path(team_name)
-		if logo_path.is_empty():
-			team_buttons[i].icon = null
-		else:
-			team_buttons[i].icon = load(logo_path) as Texture2D
+		var logo_texture: Texture2D
+		if not logo_path.is_empty():
+			logo_texture = load(logo_path) as Texture2D
+		team_buttons[i].icon = logo_texture
+		team_buttons[i].text = team_name if logo_texture != null else "%s · %s" % [_team_display_mark(team_name), team_name]
 		team_buttons[i].icon_max_width = 30
 		team_buttons[i].visible = selected_menu_page == 1 and i < tournament_human_players
 	tournament_start_button.text = ("▶ ادامهٔ جام ذخیره‌شده · " if tournament_saved_available else "🏆 جام حذفی · ") + "%s تیم · %s بازیکن · بهترین از ۳" % [_fa(tournament_size), _fa(tournament_human_players)]

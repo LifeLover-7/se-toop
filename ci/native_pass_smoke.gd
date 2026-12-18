@@ -49,6 +49,8 @@ func _run() -> void:
 		setup_failures.append("Selected club crests should load the supplied Arsenal PNG")
 	if not game._national_logo_asset_path("ایران").ends_with("iran.png"):
 		setup_failures.append("Selected national teams should load the supplied Iran crest PNG")
+	if not game._national_logo_asset_path("کامرون").ends_with("cameroon.png"):
+		setup_failures.append("Provided Cameroon crest should be available in national-team selection")
 	if game._team_color_for_name("پرسپولیس") != Color("#d62e3d"):
 		setup_failures.append("Persepolis badge color must stay red")
 	if game._team_secondary_color("بارسلونا") != Color("#153c75"):
