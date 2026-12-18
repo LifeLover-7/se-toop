@@ -181,7 +181,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .professional-button small{color:#d1f6f7!important}
   .cup-cta{display:flex;box-sizing:border-box;align-items:center;gap:10px;width:min(100%,430px);min-height:56px;margin:0 auto 9px;padding:8px 14px;border:1px solid rgba(255,226,167,.68);border-radius:16px;color:#2b1d0d;background:linear-gradient(125deg,#533719,#bd843b 52%,#e4b967);box-shadow:0 8px 22px rgba(180,117,40,.2);text-align:right}
   .cup-cta>span{font-size:1.2rem}.cup-cta>strong{font-size:.94rem}.cup-cta>strong small{margin:0;color:#493319;font-size:.68rem}.cup-cta>b{margin-inline-start:auto;font-size:1.2rem}
-  .secondary-mode-grid{display:grid;box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:8px;width:min(100%,430px);margin:0 auto}
+  .secondary-mode-grid{display:grid;box-sizing:border-box;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:9px;width:min(100%,430px);margin:0 auto}
   .secondary-mode-grid .daily-tile{grid-column:auto;align-items:center;min-height:83px}
   .secondary-mode-grid>.mode-tile{height:83px;min-height:83px;box-sizing:border-box;align-self:stretch}
   .back-to-play{align-self:flex-start;padding:7px 12px;min-height:36px;background:rgba(8,14,18,.7);border-color:rgba(255,255,255,.12);color:#e7c47b;box-shadow:none}
@@ -200,7 +200,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .team-crest{display:block;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
   .team-flag-emoji{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;font-family:"Noto Color Emoji",system-ui,sans-serif;font-size:1.55rem;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
   .club-crest{display:block;object-fit:contain;border-radius:3px}
-  .team-select-card>.club-crest{flex-basis:38px;width:38px;height:38px}
+  .team-select-card>.club-crest,.team-select-card>.national-crest{flex-basis:38px;width:38px;height:38px;object-fit:contain}
   .team-picker-option>.club-crest{flex:0 0 34px;width:34px;height:34px}
   .team-select-card>.team-crest{width:35px;height:41px}.team-select-card>.team-crest.club-crest{flex-basis:38px;width:38px;height:38px;object-fit:contain}.team-select-card>.team-crest.national-flag{width:42px;height:25px}.team-select-card>.team-flag-emoji{flex-basis:38px;width:38px;height:38px}
   .team-picker-grid{max-height:64dvh;overflow-y:auto;overscroll-behavior:contain;padding:3px}
@@ -218,9 +218,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   .dialog-stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(5,10,14,.45);font-size:.75rem;color:#d8cfbd}
   .dialog-stepper>div{display:flex;align-items:center;gap:8px}.dialog-stepper button{width:34px;min-height:34px;padding:0;background:#28333b;color:#fff0d4;box-shadow:none}.dialog-stepper strong{min-width:25px;color:#ffe0a1;font-size:1rem}
   .dialog-choice-label{margin:8px 0 5px;text-align:right;font-size:.72rem;color:#b8c2c0}.dialog-opponent{width:100%;margin-bottom:12px}.dialog-opponent button{font-size:.84rem;min-height:48px}.dialog-opponent #ai-difficulty{flex:1.1}.dialog-actions{display:flex;gap:9px}.dialog-actions button{flex:1;min-height:44px;font-size:.8rem}.dialog-actions #mode-start{font-weight:900}
-  .team-dialog-card{width:min(480px,100%)}.team-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.team-picker-option{display:flex;align-items:center;gap:8px;min-height:56px;padding:7px 9px;text-align:right;background:linear-gradient(145deg,#202d33,#11191e);color:#eee4d1;box-shadow:none}.team-picker-option .team-badge{flex-basis:34px;width:34px;height:34px}.team-picker-option .team-crest{width:34px;height:40px}.team-picker-option .team-crest.club-crest{flex-basis:34px;width:34px;height:34px;object-fit:contain}.team-picker-option .team-crest.national-flag{width:38px;height:23px}.team-picker-option .team-flag-emoji{flex-basis:34px;width:34px;height:34px;font-size:1.35rem}.team-picker-option strong{font-size:.73rem}.team-picker-option.selected{border-color:#e2bd70;background:linear-gradient(145deg,#3f351f,#1f211e)}
+  .team-dialog-card{width:min(480px,100%)}.team-picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.team-picker-option{display:flex;align-items:center;gap:8px;min-height:56px;padding:7px 9px;text-align:right;background:linear-gradient(145deg,#202d33,#11191e);color:#eee4d1;box-shadow:none}.team-picker-option .team-badge{flex-basis:34px;width:34px;height:34px}.team-picker-option .team-crest{width:34px;height:40px}.team-picker-option .team-crest.club-crest,.team-picker-option .team-crest.national-crest{flex-basis:34px;width:34px;height:34px;object-fit:contain}.team-picker-option .team-crest.national-flag{width:38px;height:23px}.team-picker-option .team-flag-emoji{flex-basis:34px;width:34px;height:34px;font-size:1.35rem}.team-picker-option strong{font-size:.73rem}.team-picker-option.selected{border-color:#e2bd70;background:linear-gradient(145deg,#3f351f,#1f211e)}
   @media(max-height:760px){#menu .card{padding-top:12px;padding-bottom:12px}.menu-tabs{margin-bottom:8px}.mode-tile{min-height:64px}.cup-cta{min-height:48px}}
-  @media(max-width:360px){.cup-player-row{flex-wrap:wrap}.cup-player-row>span{width:100%}.team-picker-grid{gap:6px}.team-picker-option{padding:6px}.secondary-mode-grid{gap:6px}}
+  @media(max-width:360px){.cup-player-row{flex-wrap:wrap}.cup-player-row>span{width:100%}.team-picker-grid{gap:6px}.team-picker-option{padding:6px}.primary-mode-grid,.secondary-mode-grid{gap:6px}}
   .achievement-heading{display:flex;justify-content:space-between;align-items:center;width:min(100%,430px);margin:12px auto 8px;color:#ffe0a1;text-align:right}
   .achievement-heading strong{font-size:.9rem}.achievement-heading span{color:#93a4a5;font-size:.67rem}
   #page-progress>#achievement-list{width:min(100%,430px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;box-sizing:border-box}
@@ -1104,9 +1104,10 @@ function nationalFlagEmoji(team){
   const code=NATIONAL_FLAG_CODES[team];return code?String.fromCodePoint(...[...code].map(char=>0x1f1e6+char.charCodeAt(0)-65)):"🏳️";
 }
 function teamIconMarkup(team,size=34){
-  if(isNationalTeam(team))return `<span class="team-flag-emoji" role="img" aria-label="پرچم ${team}">${nationalFlagEmoji(team)}</span>`;
-  const logo=CLUB_LOGO_ASSETS[team];
-  return logo?`<img class="team-crest club-crest" src="assets/club-crests/${logo}" alt="نشان ${team}" width="${size}" height="${size}" loading="lazy">`:teamCrestSvg(team,size);
+  const national=isNationalTeam(team),asset=national?NATIONAL_LOGO_ASSETS[team]:CLUB_LOGO_ASSETS[team];
+  if(asset){const folder=national?"national-crests":"club-crests";return `<img class="team-crest ${national?"national-crest":"club-crest"}" src="assets/${folder}/${asset}" alt="نشان ${team}" width="${size}" height="${size}" loading="lazy">`;}
+  if(national)return `<span class="team-flag-emoji" role="img" aria-label="پرچم ${team}">${nationalFlagEmoji(team)}</span>`;
+  return teamCrestSvg(team,size);
 }
 const CLUB_LOGO_ASSETS={
 	"آرسنال": "arsenal.png", "چلسی": "chelsea.png", "لیورپول": "liverpool.png", "منچسترسیتی": "manchester-city.png", "منچستریونایتد": "manchester-united.png", "تاتنهام": "tottenham.png",
@@ -1116,6 +1117,44 @@ const CLUB_LOGO_ASSETS={
 	"پاری‌سن‌ژرمن": "paris-saint-germain.png", "مارسی": "marseille.png", "لیون": "lyon.png", "آژاکس": "ajax.png", "پی‌اس‌وی آیندهوون": "psv.png",
 	"بنفیکا": "benfica.png", "پورتو": "porto.png", "اسپورتینگ": "sporting-cp.png", "گالاتاسرای": "galatasaray.png", "فنرباغچه": "fenerbahce.png",
 	"سلتیک": "celtic.png", "النصر": "al-nassr.png", "اینتر میامی": "inter-miami.png"
+};
+const NATIONAL_LOGO_ASSETS={
+	"ایران": "iran.png",
+	"ژاپن": "japan.png",
+	"کرهٔ جنوبی": "south-korea.png",
+	"استرالیا": "australia.png",
+	"عربستان": "saudi-arabia.png",
+	"قطر": "qatar.png",
+	"عراق": "iraq.png",
+	"ازبکستان": "uzbekistan.png",
+	"فرانسه": "france.png",
+	"اسپانیا": "spain.png",
+	"آلمان": "germany.png",
+	"انگلیس": "england.png",
+	"هلند": "dutch.png",
+	"بلژیک": "belgium.png",
+	"کرواسی": "croatia.png",
+	"سوئیس": "switzerland.png",
+	"ترکیه": "turkey.png",
+	"سوئد": "sweden.png",
+	"نروژ": "norway.png",
+	"اسکاتلند": "scotland.png",
+	"برزیل": "brazil.png",
+	"آرژانتین": "argentina.png",
+	"اروگوئه": "uruguay.png",
+	"کلمبیا": "colombia.png",
+	"اکوادور": "ecuador.png",
+	"پاراگوئه": "paraguay.png",
+	"مراکش": "morocco.png",
+	"سنگال": "senegal.png",
+	"مصر": "egypt.png",
+	"غنا": "ghana.png",
+	"الجزایر": "algeria.png",
+	"تونس": "tunisia.png",
+	"آفریقای جنوبی": "south-africa.png",
+	"آمریکا": "usa.png",
+	"مکزیک": "mexico.png",
+	"کانادا": "canada.png"
 };
 const CLUB_CRESt_MOTIFS={"پرسپولیس":"tower","استقلال":"star","تراکتور":"cannon","سپاهان":"sun"};
 const CLUB_ROUND_BADGES=new Set(["استقلال"]);
@@ -1140,10 +1179,11 @@ function teamCrestSvg(team,size=36){
 }
 const TEAM_CREST_IMAGE_CACHE=new Map();
 function drawTeamCrestCanvas(team,size=22){
-  if(isNationalTeam(team)){ctx.save();ctx.font=`${Math.round(size*.95)}px "Noto Color Emoji",system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(nationalFlagEmoji(team),0,1);ctx.restore();return;}
+  const national=isNationalTeam(team),asset=national?NATIONAL_LOGO_ASSETS[team]:CLUB_LOGO_ASSETS[team];
   let crestImage=TEAM_CREST_IMAGE_CACHE.get(team);
-  if(!crestImage){crestImage=new Image();TEAM_CREST_IMAGE_CACHE.set(team,crestImage);crestImage.onload=()=>TEAM_CREST_IMAGE_CACHE.set(team,crestImage);const asset=CLUB_LOGO_ASSETS[team];crestImage.src=asset?`assets/club-crests/${asset}`:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(teamCrestSvg(team,48));}
-  if(crestImage.complete&&crestImage.naturalWidth){if(CLUB_LOGO_ASSETS[team])ctx.drawImage(crestImage,-size/2,-size/2,size,size);else ctx.drawImage(crestImage,-size/2,0,size,size*1.16);return;}
+  if(!crestImage){crestImage=new Image();TEAM_CREST_IMAGE_CACHE.set(team,crestImage);crestImage.onload=()=>TEAM_CREST_IMAGE_CACHE.set(team,crestImage);crestImage.src=asset?`assets/${national?"national-crests":"club-crests"}/${asset}`:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(teamCrestSvg(team,48));}
+  if(crestImage.complete&&crestImage.naturalWidth){if(asset)ctx.drawImage(crestImage,-size/2,-size/2,size,size);else ctx.drawImage(crestImage,-size/2,0,size,size*1.16);return;}
+  if(national){ctx.save();ctx.font=`${Math.round(size*.95)}px "Noto Color Emoji",system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(nationalFlagEmoji(team),0,1);ctx.restore();return;}
   const [a,b,c,mark]=teamBrand(team);ctx.save();ctx.scale(size/48,size/56);
   ctx.beginPath();ctx.moveTo(7,4);ctx.lineTo(41,4);ctx.lineTo(45,16);ctx.lineTo(40,38);ctx.lineTo(24,52);ctx.lineTo(8,38);ctx.lineTo(3,16);ctx.closePath();ctx.fillStyle=a;ctx.fill();
   ctx.beginPath();ctx.moveTo(17,12);ctx.lineTo(31,12);ctx.lineTo(31,38);ctx.lineTo(24,45);ctx.lineTo(17,38);ctx.closePath();ctx.fillStyle=b;ctx.fill();

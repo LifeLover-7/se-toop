@@ -59,6 +59,44 @@ const CLUB_LOGO_ASSETS := {
 	"بنفیکا": "benfica.png", "پورتو": "porto.png", "اسپورتینگ": "sporting-cp.png", "گالاتاسرای": "galatasaray.png", "فنرباغچه": "fenerbahce.png",
 	"سلتیک": "celtic.png", "النصر": "al-nassr.png", "اینتر میامی": "inter-miami.png"
 }
+const NATIONAL_LOGO_ASSETS := {
+	"ایران": "iran.png",
+	"ژاپن": "japan.png",
+	"کرهٔ جنوبی": "south-korea.png",
+	"استرالیا": "australia.png",
+	"عربستان": "saudi-arabia.png",
+	"قطر": "qatar.png",
+	"عراق": "iraq.png",
+	"ازبکستان": "uzbekistan.png",
+	"فرانسه": "france.png",
+	"اسپانیا": "spain.png",
+	"آلمان": "germany.png",
+	"انگلیس": "england.png",
+	"هلند": "dutch.png",
+	"بلژیک": "belgium.png",
+	"کرواسی": "croatia.png",
+	"سوئیس": "switzerland.png",
+	"ترکیه": "turkey.png",
+	"سوئد": "sweden.png",
+	"نروژ": "norway.png",
+	"اسکاتلند": "scotland.png",
+	"برزیل": "brazil.png",
+	"آرژانتین": "argentina.png",
+	"اروگوئه": "uruguay.png",
+	"کلمبیا": "colombia.png",
+	"اکوادور": "ecuador.png",
+	"پاراگوئه": "paraguay.png",
+	"مراکش": "morocco.png",
+	"سنگال": "senegal.png",
+	"مصر": "egypt.png",
+	"غنا": "ghana.png",
+	"الجزایر": "algeria.png",
+	"تونس": "tunisia.png",
+	"آفریقای جنوبی": "south-africa.png",
+	"آمریکا": "usa.png",
+	"مکزیک": "mexico.png",
+	"کانادا": "canada.png"
+}
 
 const MIX_RATE := 22050.0
 ## اندازهٔ طراحی صحنه (مستقل از اندازهٔ پنجره)
@@ -1836,6 +1874,13 @@ func _club_logo_asset_path(team_name: String) -> String:
 	var filename: String = str(CLUB_LOGO_ASSETS.get(team_name, ""))
 	return "res://preview/assets/club-crests/%s" % filename if filename != "" else ""
 
+func _national_logo_asset_path(team_name: String) -> String:
+	var filename: String = str(NATIONAL_LOGO_ASSETS.get(team_name, ""))
+	return "res://preview/assets/national-crests/%s" % filename if filename != "" else ""
+
+func _team_logo_asset_path(team_name: String) -> String:
+	return _national_logo_asset_path(team_name) if tournament_kind == 0 else _club_logo_asset_path(team_name)
+
 func _team_display_mark(team_name: String) -> String:
 	if tournament_kind == 0:
 		return str(NATIONAL_FLAG_EMOJI.get(team_name, team_name.substr(0, 1)))
@@ -1883,7 +1928,7 @@ func _refresh_tournament_menu() -> void:
 	for i in range(team_buttons.size()):
 		var team_name: String = teams[tournament_team_indices[i]]
 		team_buttons[i].text = "%s · %s" % [_team_display_mark(team_name), team_name]
-		var logo_path := _club_logo_asset_path(team_name)
+		var logo_path := _team_logo_asset_path(team_name)
 		if logo_path.is_empty():
 			team_buttons[i].icon = null
 		else:
@@ -2656,17 +2701,17 @@ func _start_turn(player_idx: int) -> void:
 	current_player = player_idx
 	for i in range(ball_crease_lines.size()):
 		var team_name := _player_display_name(current_player)
-		var logo_path := _club_logo_asset_path(team_name) if tournament_mode and tournament_kind == 1 else ""
+		var logo_path := _team_logo_asset_path(team_name) if tournament_mode else ""
 		var crest_texture: Texture2D
 		if not logo_path.is_empty():
 			crest_texture = load(logo_path) as Texture2D
-		var show_club_logo := crest_texture != null
-		var show_national_emoji := tournament_mode and tournament_kind == 0
+		var show_team_logo := crest_texture != null
+		var show_national_emoji := tournament_mode and tournament_kind == 0 and not show_team_logo
 		ball_team_logo_sprites[i].texture = crest_texture
-		ball_team_logo_sprites[i].visible = show_club_logo
-		ball_team_crests[i].visible = not (show_club_logo or show_national_emoji)
-		ball_crest_accents[i].visible = not (show_club_logo or show_national_emoji)
-		ball_team_marks[i].visible = not show_club_logo
+		ball_team_logo_sprites[i].visible = show_team_logo
+		ball_team_crests[i].visible = not (show_team_logo or show_national_emoji)
+		ball_crest_accents[i].visible = not (show_team_logo or show_national_emoji)
+		ball_team_marks[i].visible = not show_team_logo
 		ball_crease_lines[i].default_color = _player_team_color(current_player).lightened(0.10)
 		ball_team_crests[i].color = _player_team_color(current_player)
 		ball_crest_accents[i].color = _team_secondary_color(team_name)
