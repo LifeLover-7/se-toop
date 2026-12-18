@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  android-apk:
-    name: Build native Android APK and AAB
+  android-release:
+    name: Build optimized native Android APK and AAB
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -74,28 +74,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
-      - name: Prepare export presets and version
-        run: |
-          mkdir -p artifacts
-          cp ci/export_presets.android.cfg export_presets.cfg
-          release_code=$((1000 + GITHUB_RUN_NUMBER))
-          sed -i "s/^version\/code=3$/version\/code=$release_code/" export_presets.cfg
-          sed -i "s/^version\/name=\"1.2.0\"$/version\/name=\"1.2.$GITHUB_RUN_NUMBER\"/" export_presets.cfg
-
-      - name: Export native Android debug APK for testing
-        run: |
-          godot --headless --path . --export-debug "Android APK" artifacts/SeToop-Android-debug.apk
-          test -s artifacts/SeToop-Android-debug.apk
-          ls -lh artifacts/SeToop-Android-debug.apk
-
-      - name: Upload debug APK for testing
-        uses: actions/upload-artifact@v4
-        with:
-          name: SeToop-Android-debug
-          path: artifacts/SeToop-Android-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Check release signing secrets
         id: signing
         env:
@@ -106,8 +84,21 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Release signing is not configured. Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD in repository Actions secrets to produce installable, updateable release builds. The debug test APK is available above."
+            echo "::warning::No release was exported. Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD as repository Actions secrets, then run this workflow again."
+            {
+              echo "## Android Release"
+              echo "Release export skipped: configure the two repository Actions secrets, then re-run this workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Prepare export presets and monotonic version
+        if: steps.signing.outputs.configured == 'true'
+        run: |
+          mkdir -p artifacts
+          cp ci/export_presets.android.cfg export_presets.cfg
+          release_code=$((1000 + GITHUB_RUN_NUMBER))
+          sed -i "s/^version\/code=3$/version\/code=$release_code/" export_presets.cfg
+          sed -i "s/^version\/name=\"1.2.0\"$/version\/name=\"1.2.$GITHUB_RUN_NUMBER\"/" export_presets.cfg
 
       - name: Decode and validate persistent release key
         if: steps.signing.outputs.configured == 'true'
@@ -132,7 +123,8 @@ jobs:
           godot --headless --verbose --path . --export-release \
             "Android Release APK" artifacts/SeToop-Android-release-arm64.apk
           test -s artifacts/SeToop-Android-release-arm64.apk
-          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify \
+          sdk_path="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          "$sdk_path/build-tools/36.0.0/apksigner" verify \
             artifacts/SeToop-Android-release-arm64.apk
           godot --headless --path . --install-android-build-template
           godot --headless --verbose --path . --export-release \
@@ -151,12 +143,3 @@ jobs:
             artifacts/SeToop-Android-release.aab
           if-no-files-found: error
           retention-days: 90
-
-      - name: Upload export log for diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Android-export-log
-          path: /tmp/godot-export.log
-          if-no-files-found: warn
-          retention-days: 3
