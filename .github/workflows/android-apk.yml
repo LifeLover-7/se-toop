@@ -161,14 +161,17 @@ jobs:
           presets = Path("export_presets.cfg")
           text = presets.read_text(encoding="utf-8")
           custom_apk = str(Path(".cache/android-templates/android_release.apk").resolve())
-          apk_start = text.index("[preset.1.options]")
-          aab_start = text.index("[preset.2]")
-          apk_section = text[apk_start:aab_start].replace(
-              'custom_template/release=""',
-              f'custom_template/release="{custom_apk}"',
-              1,
-          )
-          text = text[:apk_start] + apk_section + text[aab_start:]
+          for section_name in ("[preset.1.options]", "[preset.2.options]"):
+              section_start = text.index(section_name)
+              next_section = text.find("\n[preset.", section_start + len(section_name))
+              if next_section == -1:
+                  next_section = len(text)
+              section = text[section_start:next_section].replace(
+                  'custom_template/release=""',
+                  f'custom_template/release="{custom_apk}"',
+                  1,
+              )
+              text = text[:section_start] + section + text[next_section:]
           presets.write_text(text, encoding="utf-8")
           PY
           mkdir -p android/build
@@ -229,3 +232,12 @@ jobs:
           path: artifacts/SeToop-Android-release.aab
           if-no-files-found: error
           retention-days: 90
+
+      - name: Upload AAB export diagnostics
+        if: always() && steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeToop-AAB-export-diagnostics
+          path: /tmp/aab-export.log
+          if-no-files-found: ignore
+          retention-days: 7
