@@ -217,7 +217,14 @@ jobs:
           result=${PIPESTATUS[0]}
           set -e
           if [ "$result" -ne 0 ]; then
-            while IFS= read -r line; do echo "::error::$line"; done < <(tail -n 80 /tmp/aab-export.log)
+            {
+              echo '### AAB export failure details'
+              echo '```text'
+              tail -n 100 /tmp/aab-export.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            details=$(tail -n 100 /tmp/aab-export.log | tr '\n' ' ' | cut -c1-6000)
+            echo "::error title=AAB export failed::$details"
             exit "$result"
           fi
           test -s artifacts/SeToop-Android-release.aab
