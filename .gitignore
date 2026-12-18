@@ -6,3 +6,5 @@ artifacts/
 .gradle/
 android-webview/.gradle/
 android-webview/**/build/
+/ANDROID_KEYSTORE_BASE64.txt
+/ANDROID_KEYSTORE_PASSWORD.txt
