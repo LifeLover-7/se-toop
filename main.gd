@@ -45,13 +45,17 @@ const NATIONAL_FLAG_EMOJI := {
 }
 const CLUB_TEAMS := [
 	"استقلال", "پرسپولیس", "تراکتور", "سپاهان",
-	"آرسنال", "چلسی", "لیورپول", "منچسترسیتی", "منچستریونایتد", "تاتنهام",
-	"بارسلونا", "رئال مادرید", "اتلتیکو مادرید", "یوونتوس", "اینترمیلان", "آث میلان", "ناپولی", "آ اس رم",
-	"بایرن مونیخ", "بروسیا دورتموند", "بایر لورکوزن", "لایپزیگ", "پاری‌سن‌ژرمن", "مارسی", "لیون", "آژاکس", "پی‌اس‌وی آیندهوون",
+	"آرسنال", "چلسی", "لیورپول", "منچسترسیتی", "منچستریونایتد", "تاتنهام", "نیوکاسل یونایتد", "استون ویلا", "اورتون",
+	"بارسلونا", "رئال مادرید", "اتلتیکو مادرید", "سویا", "رئال سوسیداد", "اتلتیک بیلبائو", "رئال بتیس", "والنسیا",
+	"یوونتوس", "اینترمیلان", "آث میلان", "ناپولی", "آ اس رم", "آتالانتا", "لاتزیو",
+	"بایرن مونیخ", "بروسیا دورتموند", "بایر لورکوزن", "لایپزیگ", "پاری‌سن‌ژرمن", "مارسی", "لیون", "موناکو", "لیل", "آژاکس", "پی‌اس‌وی آیندهوون", "فاینورد",
 	"بنفیکا", "پورتو", "اسپورتینگ", "گالاتاسرای", "فنرباغچه", "سلتیک", "النصر", "اینتر میامی"
 ]
 const CLUB_LOGO_ASSETS := {
 	"پرسپولیس": "persepolis.png", "استقلال": "esteghlal.png", "تراکتور": "tractor.png", "سپاهان": "sepahan.png",
+	"نیوکاسل یونایتد": "newcastle.png", "استون ویلا": "aston-villa.png", "اورتون": "everton.png",
+	"سویا": "sevilla.png", "رئال سوسیداد": "real-sociedad.png", "اتلتیک بیلبائو": "athletic-club.png", "رئال بتیس": "real-betis.png", "والنسیا": "valencia.png",
+	"آتالانتا": "atalanta.png", "لاتزیو": "lazio.png", "فاینورد": "feyenoord.png", "موناکو": "monaco.png", "لیل": "lille.png",
 	"آرسنال": "arsenal.png", "چلسی": "chelsea.png", "لیورپول": "liverpool.png", "منچسترسیتی": "manchester-city.png", "منچستریونایتد": "manchester-united.png", "تاتنهام": "tottenham.png",
 	"بارسلونا": "barcelona.png", "رئال مادرید": "real-madrid.png", "اتلتیکو مادرید": "atletico-madrid.png",
 	"یوونتوس": "juventus.png", "اینترمیلان": "inter.png", "آث میلان": "milan.png", "ناپولی": "napoli.png", "آ اس رم": "roma.png",
@@ -1693,11 +1697,9 @@ func _load_winning_score() -> void:
 				tournament_team_indices.append(clampi(int(saved_teams[i]) if i < saved_teams.size() else i, 0, _tournament_team_pool().size() - 1))
 		var saved_human_count: int = int(settings.get_value("game", "tournament_human_players", 1))
 		tournament_human_players = clampi(saved_human_count, 1, 4)
-		tournament_size = clampi(settings.get_value("game", "tournament_size", 4), 2, 8)
+		tournament_size = clampi(settings.get_value("game", "tournament_size", 4), 4, 48)
 		tournament_saved_available = bool(settings.get_value("cup", "active", false))
 		_load_saved_tournament_progress()
-		if not [2, 4, 8].has(tournament_size):
-			tournament_size = 4
 		selected_net_style = clampi(settings.get_value("game", "net_style", 0), 0, 4)
 		music_style = clampi(settings.get_value("game", "music_style", 0), 0, 2)
 		vs_ai = settings.get_value("game", "vs_ai", false)
@@ -1723,7 +1725,7 @@ func _load_saved_tournament_progress() -> bool:
 		tournament_saved_available = false
 		return false
 	tournament_kind = clampi(settings.get_value("cup", "kind", tournament_kind), 0, 1)
-	tournament_size = clampi(settings.get_value("cup", "size", tournament_size), 2, 8)
+	tournament_size = clampi(settings.get_value("cup", "size", tournament_size), 4, 48)
 	tournament_round = maxi(1, int(settings.get_value("cup", "round", 1)))
 	tournament_match = maxi(1, int(settings.get_value("cup", "match", 1)))
 	tournament_human_players = clampi(int(settings.get_value("cup", "human_players", tournament_human_players)), 1, 4)
@@ -1846,6 +1848,9 @@ func _player_display_name(player_idx: int) -> String:
 func _team_color_for_name(team_name: String) -> Color:
 	var club_palette := {
 		"پرسپولیس": "#d62e3d", "استقلال": "#1478c9", "تراکتور": "#d32332", "سپاهان": "#d6ae20",
+		"استون ویلا": "#74263a", "اورتون": "#174c9c", "سویا": "#d72c3d", "رئال سوسیداد": "#1c5ba7",
+		"اتلتیک بیلبائو": "#d5273d", "رئال بتیس": "#16834d", "والنسیا": "#f6f3e9", "آتالانتا": "#153b72",
+		"لاتزیو": "#75c8e7", "فاینورد": "#d62d3e", "موناکو": "#d92a3b", "لیل": "#d52e3f",
 		"آرسنال": "#d7193f", "چلسی": "#1259a8", "لیورپول": "#c82335", "منچسترسیتی": "#71c6e8",
 		"منچستریونایتد": "#d52537", "تاتنهام": "#17284c", "نیوکاسل یونایتد": "#20262d",
 		"بارسلونا": "#a31848", "رئال مادرید": "#315a9a", "اتلتیکو مادرید": "#c82d41", "سویا": "#d72c3d",
@@ -1940,6 +1945,7 @@ func _refresh_tournament_menu() -> void:
 		used_indices.append(tournament_team_indices[i])
 	if tournament_size < tournament_human_players:
 		tournament_size = 4
+	tournament_size = clampi(tournament_size, 4, 48)
 	tournament_size_button.text = "تعداد تیم‌ها: %s" % _fa(tournament_size)
 	tournament_human_count_button.text = "شرکت‌کنندگان انسانی: %s · لمس برای تغییر" % _fa(tournament_human_players)
 	vs_ai_button.text = "🤖 مقابل هوش مصنوعی" if vs_ai else "👤 دو نفره"
@@ -1999,9 +2005,12 @@ func _cycle_ai_difficulty() -> void:
 	_refresh_tournament_menu()
 
 func _cycle_tournament_size() -> void:
-	tournament_size = 4 if tournament_size == 2 else 8 if tournament_size == 4 else 2
+	tournament_size = 4 if tournament_size >= 48 else mini(48, tournament_size + 4)
 	_refresh_tournament_menu()
 	_save_winning_score()
+
+func _tournament_total_rounds() -> int:
+	return maxi(1, ceili(log(float(clampi(tournament_size, 4, 48))) / log(2.0)))
 
 func _cycle_net_style() -> void:
 	selected_net_style = (selected_net_style + 1) % 5
@@ -2305,7 +2314,7 @@ func _refresh_tournament_bracket() -> void:
 		return
 	var rows: Array[String] = []
 	if not tournament_entrants.is_empty():
-		rows.append("🏆 دور %s از %s" % [_fa(tournament_round), _fa(roundi(log(float(tournament_size)) / log(2.0)))])
+		rows.append("🏆 دور %s از %s" % [_fa(tournament_round), _fa(_tournament_total_rounds())])
 		for i in range(0, tournament_entrants.size(), 2):
 			var team_a := tournament_entrants[i]
 			var team_b := tournament_entrants[i + 1] if i + 1 < tournament_entrants.size() else "استراحت"
@@ -3454,7 +3463,7 @@ func _update_hud() -> void:
 			"حالا از شکاف رد شو و توپ را بالاتر از خط هجوم متوقف کن.",
 			"دروازه باز است؛ از شکاف عبور کن و به هدف شوت بزن."]
 		status_label.text = "تمرین %s/۳ · %s" % [_fa(practice_step + 1), practice_prompts[practice_step]]
-	var total_tournament_rounds := 1 if tournament_size == 2 else 2 if tournament_size == 4 else 3
+	var total_tournament_rounds := _tournament_total_rounds()
 	var cup_score := " · جام %s/%s" % [_fa(tournament_round), _fa(total_tournament_rounds)] if tournament_mode else ""
 	turn_info_label.text = "نوبت %s · حرکت %s/%s%s" % [
 		_player_display_name(current_player), _fa(moves_left), _fa(moves_per_turn), cup_score

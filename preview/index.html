@@ -476,7 +476,7 @@ const SURFACES=[
 ];
 const TEAM_POOLS={
   national:["ایران","ژاپن","کرهٔ جنوبی","استرالیا","عربستان","قطر","عراق","امارات","ازبکستان","چین","اندونزی","تایلند","ویتنام","فرانسه","اسپانیا","آلمان","انگلیس","پرتغال","هلند","ایتالیا","بلژیک","کرواسی","دانمارک","سوئیس","اتریش","لهستان","ترکیه","اوکراین","سوئد","نروژ","اسکاتلند","ولز","صربستان","چک","یونان","برزیل","آرژانتین","اروگوئه","کلمبیا","شیلی","اکوادور","پرو","پاراگوئه","مراکش","سنگال","مصر","نیجریه","غنا","الجزایر","تونس","ساحل عاج","کامرون","آفریقای جنوبی","آمریکا","مکزیک","کانادا","کاستاریکا"],
-  club:["استقلال","پرسپولیس","تراکتور","سپاهان","آرسنال","چلسی","لیورپول","منچسترسیتی","منچستریونایتد","تاتنهام","بارسلونا","رئال مادرید","اتلتیکو مادرید","یوونتوس","اینترمیلان","آث میلان","ناپولی","آ اس رم","بایرن مونیخ","بروسیا دورتموند","بایر لورکوزن","لایپزیگ","پاری‌سن‌ژرمن","مارسی","لیون","آژاکس","پی‌اس‌وی آیندهوون","بنفیکا","پورتو","اسپورتینگ","گالاتاسرای","فنرباغچه","سلتیک","النصر","اینتر میامی"]
+  club:["استقلال","پرسپولیس","تراکتور","سپاهان","آرسنال","چلسی","لیورپول","منچسترسیتی","منچستریونایتد","تاتنهام","نیوکاسل یونایتد","استون ویلا","اورتون","بارسلونا","رئال مادرید","اتلتیکو مادرید","سویا","رئال سوسیداد","اتلتیک بیلبائو","رئال بتیس","والنسیا","یوونتوس","اینترمیلان","آث میلان","ناپولی","آ اس رم","آتالانتا","لاتزیو","بایرن مونیخ","بروسیا دورتموند","بایر لورکوزن","لایپزیگ","پاری‌سن‌ژرمن","مارسی","لیون","موناکو","لیل","آژاکس","پی‌اس‌وی آیندهوون","فاینورد","بنفیکا","پورتو","اسپورتینگ","گالاتاسرای","فنرباغچه","سلتیک","النصر","اینتر میامی"]
 };
 let selectedSurface="table", tournamentKind="national", teamIndices=[0,1,2,3];
 let configuredAIDifficulty=2;
@@ -745,7 +745,7 @@ function queueAITurn(){
 }
 function updateHud(){
   if(practiceMode)statusText=["تمرین ۱/۳ · توپ میانی را از شکاف پایینی عبور بده.","تمرین ۲/۳ · از شکاف عبور کن و توپ را بالاتر از خط هجوم نگه دار.","تمرین ۳/۳ · دروازه باز است؛ از شکاف عبور کن و گل بزن."][practiceStep];
-  const cupText=tournamentMode?" · جام "+fa(tournamentRound)+"/"+fa(Math.log2(tournamentSize)):"";
+  const cupText=tournamentMode?" · جام "+fa(tournamentRound)+"/"+fa(Math.ceil(Math.log2(tournamentSize))):"";
   turnText = "نوبت "+playerName(player)+" · حرکت "+fa(movesLeft)+"/"+fa(movesPerTurn)+cupText;
   if(!statusText)statusText="هدف "+fa(dailyMode?1:winningScore)+" · مسیر "+(gateOpen?"آزاد":"بسته");
 }
@@ -976,11 +976,12 @@ function advanceTournamentBracket(){
   }
 }
 function beginTournament(replay=false){
+  tournamentSize=Math.max(4,Math.min(48,Math.trunc(Number(tournamentSize)||4)));
   dailyMode=false;tournamentMode=true;professionalMode=false;
   menuEl.classList.add("hidden");modeDialog.classList.add("hidden");winnerScreenEl.classList.add("hidden");
   if(cupSurfaceSaved===null)cupSurfaceSaved=selectedSurface;
   tournamentHumanPlayers=Math.max(1,Math.min(4,tournamentHumanPlayers));
-  if(tournamentHumanPlayers>tournamentSize)tournamentSize=tournamentHumanPlayers<=4?4:8;
+  if(tournamentHumanPlayers>tournamentSize)tournamentSize=4;
   tournamentRound=1;tournamentPairIndex=0;tournamentRoundWinners=[];tournamentCurrentTeams=[];tournamentWins=[0,0];tournamentMatch=1;tournamentChampion="";
   tournamentLog=[`شروع جام ${fa(tournamentSize)} تیمی · ${fa(tournamentHumanPlayers)} بازیکن انسانی`];
   const pool=[...teamPool()];tournamentHumanTeams=Array.from({length:tournamentHumanPlayers},(_,i)=>pool[teamIndices[i]]);
@@ -1106,6 +1107,14 @@ const TEAM_BRANDING={
  "پرسپولیس":["#d62e3d","#f6eee5","#9d2030","PFC"],"استقلال":["#1478c9","#f5f8fc","#112f68","EST"],"تراکتور":["#d32332","#f4f3ef","#8b1826","TR"],"سپاهان":["#e0b521","#202a35","#fff2ae","SEP"],
  "آرسنال":["#d7193f","#f5f2e8","#163d73","ARS"],"چلسی":["#1259a8","#f5f5f1","#d3b25d","CHE"],"لیورپول":["#c82335","#f5eee5","#d8ae50","LIV"],"منچسترسیتی":["#71c6e8","#f6f4ef","#172b4d","MCI"],"منچستریونایتد":["#d52537","#f5eee7","#c9a04b","MUN"],"تاتنهام":["#17284c","#f6f5f0","#5e9bd0","TOT"],"نیوکاسل یونایتد":["#20262d","#f4f3ed","#3a414a","NEW"],"بارسلونا":["#a31848","#153c75","#edc142","FCB"],"رئال مادرید":["#f8f6ed","#28569b","#d6b452","RMA"],"اتلتیکو مادرید":["#c82d41","#f5f4ed","#244c91","ATM"],"سویا":["#d72c3d","#f6f1e8","#1b365b","SEV"],"یوونتوس":["#202126","#f7f6f0","#c9b77b","JUV"],"اینترمیلان":["#1455a0","#202431","#f1f3f1","INT"],"آث میلان":["#c92c3c","#202126","#f3eee6","ACM"],"ناپولی":["#58b8dc","#f7f6ef","#1b5a9e","NAP"],"آ اس رم":["#8c2439","#e4a938","#f2e8d1","ROM"],"بایرن مونیخ":["#cc2539","#f6f3ef","#2864a0","FCB"],"بروسیا دورتموند":["#e7c622","#24272c","#f5efcf","BVB"],"بایر لورکوزن":["#bc2333","#20242a","#f0d257","B04"],"لایپزیگ":["#d62139","#f6f3ee","#243e74","RBL"],"پاری‌سن‌ژرمن":["#193368","#e94355","#f4f1e8","PSG"],"مارسی":["#58b6dc","#f7f6f0","#1e5489","OM"],"لیون":["#182d65","#f6f4ee","#d92a3d","OL"],"آژاکس":["#f5f3ec","#cf2839","#1c345e","AJA"],"پی‌اس‌وی آیندهوون":["#c92b3d","#f5f2ea","#172e52","PSV"],"بنفیکا":["#ca2739","#f7f0e4","#d4b85b","SLB"],"پورتو":["#f4f3ec","#1763ad","#cf3441","FCP"],"اسپورتینگ":["#16834d","#f5f4ee","#177445","SCP"],"گالاتاسرای":["#db9b22","#c92a39","#f4eee4","GS"],"فنرباغچه":["#e6ce2a","#1e56a5","#f4efcf","FB"],"سلتیک":["#168553","#f6f4ec","#182c4c","CEL"],"النصر":["#e3c431","#194a91","#f5efcf","NSR"],"اینتر میامی":["#e77a9c","#24232b","#f7e7ec","IM"],
 };
+Object.assign(TEAM_BRANDING,{
+ "استون ویلا":["#74263a","#a8c6e2","#a48b63","AVL"],"اورتون":["#174c9c","#f3f4f1","#d0b86e","EVE"],
+ "سویا":["#d72c3d","#f6f1e8","#1b365b","SEV"],"رئال سوسیداد":["#1c5ba7","#f6f5ef","#262b32","RSO"],
+ "اتلتیک بیلبائو":["#d5273d","#f6f3ed","#20252c","ATH"],"رئال بتیس":["#16834d","#f7f5ed","#d7bd69","BET"],
+ "والنسیا":["#f6f3e9","#252b33","#d58b33","VAL"],"آتالانتا":["#153b72","#20252b","#f2f2ed","ATA"],
+ "لاتزیو":["#75c8e7","#f7f6ef","#1e4474","LAZ"],"فاینورد":["#d62d3e","#f7f4ec","#20242a","FEY"],
+ "موناکو":["#d92a3b","#f7f3e9","#c8a45b","ASM"],"لیل":["#d52e3f","#18315e","#f3eee5","LOSC"]
+});
 function teamBrand(team){return TEAM_BRANDING[team]||["#526b7a","#f4eee2","#d8b466",(team||"?").trim().slice(0,2)];}
 function crestInk(color){const n=parseInt(color.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return (.2126*r+.7152*g+.0722*b)>165?"#17222c":"#fff";}
 function isNationalTeam(team){return TEAM_POOLS.national.includes(team);}
@@ -1124,6 +1133,9 @@ function teamIconMarkup(team,size=34){
 }
 const CLUB_LOGO_ASSETS={
 	"پرسپولیس": "persepolis.png", "استقلال": "esteghlal.png", "تراکتور": "tractor.png", "سپاهان": "sepahan.png",
+	"نیوکاسل یونایتد": "newcastle.png", "استون ویلا": "aston-villa.png", "اورتون": "everton.png",
+	"سویا": "sevilla.png", "رئال سوسیداد": "real-sociedad.png", "اتلتیک بیلبائو": "athletic-club.png", "رئال بتیس": "real-betis.png", "والنسیا": "valencia.png",
+	"آتالانتا": "atalanta.png", "لاتزیو": "lazio.png", "فاینورد": "feyenoord.png", "موناکو": "monaco.png", "لیل": "lille.png",
 	"آرسنال": "arsenal.png", "چلسی": "chelsea.png", "لیورپول": "liverpool.png", "منچسترسیتی": "manchester-city.png", "منچستریونایتد": "manchester-united.png", "تاتنهام": "tottenham.png",
 	"بارسلونا": "barcelona.png", "رئال مادرید": "real-madrid.png", "اتلتیکو مادرید": "atletico-madrid.png",
 	"یوونتوس": "juventus.png", "اینترمیلان": "inter.png", "آث میلان": "milan.png", "ناپولی": "napoli.png", "آ اس رم": "roma.png",
@@ -1231,7 +1243,7 @@ function playerColor(index){
 }
 function playerMark(index){return (colorblind?(index===1?"▲":"■"):"")+ (playerName(index).trim().charAt(0)||String(index));}
 function teamMark(team){return teamBrand(team)[3];}
-function teamLeagueForName(name){if(["پرسپولیس","استقلال","تراکتور","سپاهان"].includes(name))return "لیگ ایران";if(["النصر"].includes(name))return "لیگ عربستان";if(name==="اینتر میامی")return "آمریکا · تیم مسی";if(["آرسنال","چلسی","لیورپول","منچسترسیتی","منچستریونایتد","تاتنهام","نیوکاسل یونایتد"].includes(name))return "لیگ برتر انگلیس";if(["بارسلونا","رئال مادرید","اتلتیکو مادرید","سویا"].includes(name))return "لالیگا";if(["یوونتوس","اینترمیلان","آث میلان","ناپولی","آ اس رم"].includes(name))return "سری آ ایتالیا";if(["بایرن مونیخ","بروسیا دورتموند","بایر لورکوزن","لایپزیگ"].includes(name))return "بوندس‌لیگا";if(["پاری‌سن‌ژرمن","مارسی","لیون"].includes(name))return "لیگ فرانسه";if(["آژاکس","پی‌اس‌وی آیندهوون"].includes(name))return "اردیویسه";if(["بنفیکا","پورتو","اسپورتینگ"].includes(name))return "لیگ پرتغال";if(["گالاتاسرای","فنرباغچه"].includes(name))return "سوپرلیگ ترکیه";if(name==="سلتیک")return "لیگ اسکاتلند";return "تیم ملی";}
+function teamLeagueForName(name){if(["پرسپولیس","استقلال","تراکتور","سپاهان"].includes(name))return "لیگ ایران";if(["النصر"].includes(name))return "لیگ عربستان";if(name==="اینتر میامی")return "آمریکا · تیم مسی";if(["آرسنال","چلسی","لیورپول","منچسترسیتی","منچستریونایتد","تاتنهام","نیوکاسل یونایتد","استون ویلا","اورتون"].includes(name))return "لیگ برتر انگلیس";if(["بارسلونا","رئال مادرید","اتلتیکو مادرید","سویا","رئال سوسیداد","اتلتیک بیلبائو","رئال بتیس","والنسیا"].includes(name))return "لالیگا";if(["یوونتوس","اینترمیلان","آث میلان","ناپولی","آ اس رم","آتالانتا","لاتزیو"].includes(name))return "سری آ ایتالیا";if(["بایرن مونیخ","بروسیا دورتموند","بایر لورکوزن","لایپزیگ"].includes(name))return "بوندس‌لیگا";if(["پاری‌سن‌ژرمن","مارسی","لیون","موناکو","لیل"].includes(name))return "لیگ فرانسه";if(["آژاکس","پی‌اس‌وی آیندهوون","فاینورد"].includes(name))return "اردیویسه";if(["بنفیکا","پورتو","اسپورتینگ"].includes(name))return "لیگ پرتغال";if(["گالاتاسرای","فنرباغچه"].includes(name))return "سوپرلیگ ترکیه";if(name==="سلتیک")return "لیگ اسکاتلند";return "تیم ملی";}
 function teamCardMarkup(index){const name=teamPool()[teamIndices[index]];return `${teamIconMarkup(name,34)}<span class="team-select-copy"><strong>${name}</strong><small>بازیکن ${fa(index+1)} · برای تغییر لمس کن</small></span><b aria-hidden="true">✎</b>`;}
 const CUP_SAVE_KEY="se-toop-cup-progress-v1";
 function saveTournamentProgress(){
@@ -1244,16 +1256,21 @@ function refreshCupBracket(){
   const saved=loadTournamentProgress();
   const entrants=tournamentEntrants.length?tournamentEntrants:(saved?.entrants||[]);
   const size=entrants.length||tournamentSize;
-  const rounds=Math.max(1,Math.round(Math.log2(size)));
+  const rounds=Math.max(1,Math.ceil(Math.log2(size)));
   const current=tournamentMode?tournamentRound:(saved?.round||1);
   let html=`<h3>براکت جام · ${fa(current)} از ${fa(rounds)} دور</h3>`;
   if(!entrants.length){
-    const slots=Array.from({length:size},(_,i)=>`تیم ${fa(i+1)}`);
+    let teamCount=size;
     for(let r=0;r<rounds;r++){
-      const matches=Math.max(1,slots.length>>r);
+      const matches=Math.ceil(teamCount/2);
       html+=`<div class="bracket-stage"><b>دور ${fa(r+1)}</b>`;
-      for(let m=0;m<matches;m+=2)html+=`<div class="bracket-match"><span class="bracket-team">${r===0?slots[m]:"برندهٔ بازی "+fa(m+1)}</span><span class="bracket-team">${r===0?(slots[m+1]||"استراحت"):"برندهٔ بازی "+fa(m+2)}</span></div>`;
-      html+="</div>";
+      for(let m=0;m<matches;m++){
+        const first=r===0?`تیم ${fa(m*2+1)}`:`برندهٔ بازی ${fa(m*2+1)}`;
+        const hasOpponent=m*2+1<teamCount;
+        const second=hasOpponent?(r===0?`تیم ${fa(m*2+2)}`:`برندهٔ بازی ${fa(m*2+2)}`):"استراحت · صعود";
+        html+=`<div class="bracket-match"><span class="bracket-team">${first}</span><span class="bracket-team">${second}</span></div>`;
+      }
+      html+="</div>";teamCount=matches;
     }
   }else{
     let teams=entrants.slice();
@@ -1273,7 +1290,7 @@ function refreshCupBracket(){
 }
 function resumeSavedCup(){
   const saved=loadTournamentProgress();if(!saved)return;
-  tournamentKind=saved.kind||"national";tournamentSize=saved.size||4;tournamentHumanPlayers=Math.max(1,Math.min(4,saved.humanPlayers||1));teamIndices=saved.teamIndices||[0,1,2,3];
+  tournamentKind=saved.kind||"national";tournamentSize=Math.max(4,Math.min(48,Number(saved.size)||4));tournamentHumanPlayers=Math.max(1,Math.min(4,saved.humanPlayers||1));teamIndices=saved.teamIndices||[0,1,2,3];
   while(teamIndices.length<4)teamIndices.push(teamIndices.length);
   tournamentEntrants=saved.entrants||[];tournamentRemaining=saved.remaining||[];tournamentRoundWinners=saved.roundWinners||[];tournamentPairIndex=saved.pairIndex||0;tournamentCurrentTeams=saved.currentTeams||[tournamentRemaining[0],saved.opponent||tournamentRemaining[1]].filter(Boolean);tournamentOpponent=saved.opponent||tournamentCurrentTeams[1]||tournamentRemaining[1]||"";
   tournamentHumanTeams=saved.humanTeams||Array.from({length:tournamentHumanPlayers},(_,i)=>teamPool()[teamIndices[i]]);tournamentRound=saved.round||1;tournamentMatch=saved.match||1;tournamentWins=saved.wins||[0,0];tournamentLog=saved.log||[];tournamentChampion=saved.champion||"";resumeCupScores=Array.isArray(saved.scores)?saved.scores:null;selectedSurface=saved.surface||selectedSurface;resumingCupMatch=true;
@@ -1284,10 +1301,11 @@ function resumeSavedCup(){
   if(resumeCupScores){scores=resumeCupScores.slice(0,2);updateHud();resumeCupScores=null;}
 }
 function refreshTournamentMenu(){
+  tournamentSize=Math.max(4,Math.min(48,Math.trunc(Number(tournamentSize)||4)));
   tournamentHumanPlayers=Math.max(1,Math.min(4,tournamentHumanPlayers));
   const pool=teamPool();while(teamIndices.length<4)teamIndices.push(teamIndices.length%pool.length);
   const used=new Set();for(let i=0;i<tournamentHumanPlayers;i++){teamIndices[i]=((teamIndices[i]%pool.length)+pool.length)%pool.length;if(used.has(teamIndices[i])){let next=(teamIndices[i]+1)%pool.length;while(used.has(next))next=(next+1)%pool.length;teamIndices[i]=next;}used.add(teamIndices[i]);}
-  if(tournamentSize<tournamentHumanPlayers)tournamentSize=tournamentHumanPlayers<=4?4:8;
+  if(tournamentSize<tournamentHumanPlayers)tournamentSize=4;
   document.querySelectorAll("[data-cup-kind]").forEach(button=>{button.classList.toggle("selected",button.dataset.cupKind===tournamentKind);button.setAttribute("aria-pressed",String(button.dataset.cupKind===tournamentKind));});
   const list=document.getElementById("cup-human-team-list");
   if(list){list.innerHTML=Array.from({length:tournamentHumanPlayers},(_,i)=>`<div class="cup-human-team-entry"><div class="cup-team-heading"><strong>تیم بازیکن ${fa(i+1)}</strong><small>برای تغییر نشان لمس کن</small></div><button type="button" class="team-select-card" data-human-team-slot="${i}">${teamCardMarkup(i)}</button></div>`).join("");list.querySelectorAll("[data-human-team-slot]").forEach(button=>button.addEventListener("click",()=>openTeamPicker(Number(button.dataset.humanTeamSlot))));}
@@ -1425,7 +1443,7 @@ function setMusic(style){
 }
 vsAiEl.addEventListener("click",()=>{vsAI=!vsAI;updateMoveCount();});
 aiDifficultyEl.addEventListener("click",()=>{aiDifficulty=aiDifficulty%3+1;updateMoveCount();});
-tournamentSizeEl.addEventListener("click",()=>{const next=tournamentSize===2?4:tournamentSize===4?8:2;tournamentSize=Math.max(next,tournamentHumanPlayers<=4&&next<tournamentHumanPlayers?4:next);refreshTournamentMenu();});
+tournamentSizeEl.addEventListener("click",()=>{tournamentSize=tournamentSize>=48?4:Math.min(48,tournamentSize+4);refreshTournamentMenu();});
 surfaceSelectEl.addEventListener("change",()=>{selectedSurface=surfaceSelectEl.value;try{localStorage.setItem("se-toop-surface",selectedSurface);}catch(e){}updateMoveCount();});
 netStyleEl.addEventListener("change",()=>{netStyle=netStyleEl.value;try{localStorage.setItem("se-toop-net",netStyle);}catch(e){}});
 ballStyleEl.addEventListener("change",()=>{ballStyle=ballStyleEl.value;try{localStorage.setItem("se-toop-ball-style",ballStyle);}catch(e){}});

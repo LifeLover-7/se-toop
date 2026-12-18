@@ -27,8 +27,10 @@ func _run() -> void:
 		setup_failures.append("Visual tournament bracket did not render its round log")
 	game.tournament_kind = 1
 	var club_roster: Array = game._tournament_team_pool()
-	if club_roster.size() < 30 or club_roster.has("الهلال") or not club_roster.has("النصر") or not club_roster.has("اینتر میامی"):
-		setup_failures.append("Expanded club roster or requested club choices are incorrect")
+	if club_roster.size() != 48 or club_roster.has("الهلال") or not club_roster.has("النصر") or not club_roster.has("اینتر میامی"):
+		setup_failures.append("Club roster must offer 48 distinct teams without adding excluded الهلال")
+	if club_roster[0] != "استقلال":
+		setup_failures.append("Esteghlal must be the first Iranian club available in the cup")
 	game.tournament_kind = 0
 	var national_roster: Array = game._tournament_team_pool()
 	if national_roster.size() < 50 or national_roster.has("اسرائیل"):
@@ -146,12 +148,27 @@ func _run() -> void:
 		failures.append("High-friction professional move cap is not four")
 	game.selected_surface = 3
 	game.tournament_size = 4
+	if game._tournament_total_rounds() != 2:
+		failures.append("A four-team cup must have two knockout rounds")
+	game.tournament_size = 48
+	if game._tournament_total_rounds() != 6:
+		failures.append("A 48-team cup must have six knockout rounds")
+	game.tournament_size = 4
+	for expected_size in range(8, 49, 4):
+		game._cycle_tournament_size()
+		if game.tournament_size != expected_size:
+			failures.append("Tournament size should cycle in steps of four up to 48 entrants")
 	game._cycle_tournament_size()
-	if game.tournament_size != 8:
-		failures.append("Tournament size did not scale to eight entrants")
-	game._cycle_tournament_size()
-	if game.tournament_size != 2:
-		failures.append("Tournament size did not wrap to two entrants")
+	if game.tournament_size != 4:
+		failures.append("Tournament size should wrap from 48 back to four entrants")
+	game.tournament_size = 49
+	game._refresh_tournament_menu()
+	if game.tournament_size != 48:
+		failures.append("Tournament size must be capped at 48 entrants")
+	game.tournament_size = 3
+	game._refresh_tournament_menu()
+	if game.tournament_size != 4:
+		failures.append("Tournament size must be at least four entrants")
 	game.tournament_size = 4
 	var pro_short_swipe: Vector2 = game._professional_shot_impulse(
 		Vector2(0, -40), false, 0.0, 0.0)
