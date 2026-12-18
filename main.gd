@@ -1863,7 +1863,7 @@ func _team_color_for_name(team_name: String) -> Color:
 		"لاتزیو": "#75c8e7", "فاینورد": "#d62d3e", "موناکو": "#d92a3b", "لیل": "#d52e3f",
 		"آرسنال": "#d7193f", "چلسی": "#1259a8", "لیورپول": "#c82335", "منچسترسیتی": "#71c6e8",
 		"منچستریونایتد": "#d52537", "تاتنهام": "#17284c", "نیوکاسل یونایتد": "#20262d",
-		"بارسلونا": "#a31848", "رئال مادرید": "#315a9a", "اتلتیکو مادرید": "#c82d41", "سویا": "#d72c3d",
+		"بارسلونا": "#a31848", "رئال مادرید": "#315a9a", "اتلتیکو مادرید": "#c82d41",
 		"یوونتوس": "#27282d", "اینترمیلان": "#1455a0", "آث میلان": "#c92c3c", "ناپولی": "#58b8dc", "آ اس رم": "#8c2439",
 		"بایرن مونیخ": "#cc2539", "بروسیا دورتموند": "#d4b91e", "بایر لورکوزن": "#bc2333", "لایپزیگ": "#d62139",
 		"پاری‌سن‌ژرمن": "#193368", "مارسی": "#58b6dc", "لیون": "#182d65", "آژاکس": "#d02a3b", "پی‌اس‌وی آیندهوون": "#c92b3d",
@@ -2061,7 +2061,7 @@ func _cycle_tournament_kind() -> void:
 
 func _cycle_tournament_team(player_idx: int) -> void:
 	var teams := _tournament_team_pool()
-	var candidate := tournament_team_indices[player_idx]
+	var candidate: int = int(tournament_team_indices[player_idx])
 	for _attempt in range(teams.size()):
 		candidate = (candidate + 1) % teams.size()
 		var duplicate := false
