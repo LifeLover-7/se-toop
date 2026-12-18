@@ -13,7 +13,7 @@ jobs:
   android-release:
     name: Build optimized native Android APK and AAB
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -27,7 +27,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;29.0.14206865'
 
       - name: Set up Godot 4.7.2 and Android export templates
         uses: chickensoft-games/setup-godot@v2
@@ -112,6 +112,49 @@ jobs:
           keytool -list -storetype PKCS12 -keystore "$key_path" \
             -alias se-toop-release -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
 
+      - name: Check out matching Godot source
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: godotengine/godot
+          ref: 4.7.2-stable
+          path: godot-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Compile a 2D-only size-optimized Android template
+        if: steps.signing.outputs.configured == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/scons-env"
+          "$RUNNER_TEMP/scons-env/bin/pip" install --disable-pip-version-check scons
+          export PATH="$RUNNER_TEMP/scons-env/bin:$PATH"
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          export ANDROID_HOME="$ANDROID_SDK_ROOT"
+          export ANDROID_NDK_ROOT="$ANDROID_SDK_ROOT/ndk/29.0.14206865"
+          export ANDROID_NDK_HOME="$ANDROID_NDK_ROOT"
+          test -d "$ANDROID_NDK_ROOT"
+          cd godot-source
+          scons -j2 platform=android target=template_release arch=arm64 \
+            generate_android_binaries=yes disable_3d=yes \
+            disable_advanced_gui=yes optimize=size_extra
+          test -s bin/android_release.apk
+          test -s bin/android_source.zip
+
+      - name: Configure custom template paths
+        if: steps.signing.outputs.configured == 'true'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          presets = Path("export_presets.cfg")
+          text = presets.read_text(encoding="utf-8")
+          custom_apk = str(Path("godot-source/bin/android_release.apk").resolve())
+          text = text.replace('custom_template/release=""', f'custom_template/release="{custom_apk}"')
+          presets.write_text(text, encoding="utf-8")
+          PY
+          mkdir -p android/build
+          unzip -q godot-source/bin/android_source.zip -d android/build
+          test -f android/build/build.gradle
+
       - name: Export signed, arm64 release APK
         if: steps.signing.outputs.configured == 'true'
         env:
@@ -145,8 +188,7 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/se-toop-release.p12"
           export GODOT_ANDROID_KEYSTORE_RELEASE_USER="se-toop-release"
           export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
-          timeout 1800s godot --headless --verbose --path . \
-            --install-android-build-template --export-release \
+          timeout 1800s godot --headless --verbose --path . --export-release \
             "Android Release AAB" artifacts/SeToop-Android-release.aab
           test -s artifacts/SeToop-Android-release.aab
           jarsigner -verify artifacts/SeToop-Android-release.aab >/dev/null
