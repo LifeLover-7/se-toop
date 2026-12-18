@@ -1,4 +1,4 @@
-name: Android test APK
+name: Android Release Builds
 
 on:
   push:
@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   android-apk:
-    name: Export native Godot APK
+    name: Build native Android APK and AAB
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -74,37 +74,83 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
-      - name: Export native Android debug APK
+      - name: Prepare export presets and version
         run: |
           mkdir -p artifacts
           cp ci/export_presets.android.cfg export_presets.cfg
-          run_godot() {
-            set +e
-            "$@" 2>&1 | tee /tmp/godot-export.log
-            result=${PIPESTATUS[0]}
-            set -e
-            if [ "$result" -ne 0 ]; then
-              echo "::error::Godot command failed (exit $result): $*"
-              encoded_log=$(gzip -c /tmp/godot-export.log | base64 -w0)
-              for ((offset=0; offset<${#encoded_log}; offset+=1800)); do
-                part=${encoded_log:offset:1800}
-                echo "::error::GODOT_LOG_PART_$((offset/1800))=$part"
-              done
-              exit "$result"
-            fi
-          }
-          run_godot godot --headless --verbose --path . --export-debug "Android APK" artifacts/SeToop-Android-debug.apk
-          test -s artifacts/SeToop-Android-debug.apk
-          file artifacts/SeToop-Android-debug.apk
+          release_code=$((1000 + GITHUB_RUN_NUMBER))
+          sed -i "s/^version\/code=3$/version\/code=$release_code/" export_presets.cfg
+          sed -i "s/^version\/name=\"1.2.0\"$/version\/name=\"1.2.$GITHUB_RUN_NUMBER\"/" export_presets.cfg
 
-      - name: Upload APK for testing
-        if: success()
+      - name: Export native Android debug APK for testing
+        run: |
+          godot --headless --path . --export-debug "Android APK" artifacts/SeToop-Android-debug.apk
+          test -s artifacts/SeToop-Android-debug.apk
+          ls -lh artifacts/SeToop-Android-debug.apk
+
+      - name: Upload debug APK for testing
         uses: actions/upload-artifact@v4
         with:
           name: SeToop-Android-debug
           path: artifacts/SeToop-Android-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Check release signing secrets
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Release signing is not configured. Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD in repository Actions secrets to produce installable, updateable release builds. The debug test APK is available above."
+          fi
+
+      - name: Decode and validate persistent release key
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          key_path="$RUNNER_TEMP/se-toop-release.p12"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key_path"
+          chmod 600 "$key_path"
+          keytool -list -storetype PKCS12 -keystore "$key_path" \
+            -alias se-toop-release -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
+
+      - name: Export signed, arm64 release APK and Google Play AAB
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/se-toop-release.p12"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="se-toop-release"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          godot --headless --verbose --path . --export-release \
+            "Android Release APK" artifacts/SeToop-Android-release-arm64.apk
+          test -s artifacts/SeToop-Android-release-arm64.apk
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify \
+            artifacts/SeToop-Android-release-arm64.apk
+          godot --headless --path . --install-android-build-template
+          godot --headless --verbose --path . --export-release \
+            "Android Release AAB" artifacts/SeToop-Android-release.aab
+          test -s artifacts/SeToop-Android-release.aab
+          jarsigner -verify artifacts/SeToop-Android-release.aab >/dev/null
+          ls -lh artifacts/SeToop-Android-release-arm64.apk artifacts/SeToop-Android-release.aab
+
+      - name: Upload signed Android release APK and AAB
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeToop-Android-release
+          path: |
+            artifacts/SeToop-Android-release-arm64.apk
+            artifacts/SeToop-Android-release.aab
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload export log for diagnostics
         if: always()

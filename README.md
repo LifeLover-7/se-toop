@@ -56,9 +56,11 @@ cd preview && python3 -m http.server 8080 --bind 0.0.0.0
 
 جزئیات و گزارش تعادل در [`preview/README.md`](preview/README.md).
 
-## بیلد اندروید برای تست
+## بیلد اندروید استاندارد
 
-این خروجی APK واقعیِ Godot است، نه صفحهٔ وب یا WebView. با هر push به شاخهٔ `arena/715dea8b-se-toop`، workflow ساخت اندروید اجرا می‌شود؛ پس از پایان، از **Actions → Android test APK**، artifact با نام `SeToop-Android-debug` را دانلود و روی گوشی نصب کنید. خروجی برای Androidهای arm64 و تست دستی است و با کلید debug امضا می‌شود؛ برای انتشار در فروشگاه باید بیلد release و امضای مخصوص ساخت.
+workflow با هر push به شاخهٔ فعال اجرا می‌شود. artifact `SeToop-Android-debug` فقط برای تست است. پس از تنظیم دو secret مخزن با نام‌های `ANDROID_KEYSTORE_BASE64` و `ANDROID_KEYSTORE_PASSWORD`، بیلد Release امضاشدهٔ native نیز تولید می‌شود؛ artifact `SeToop-Android-release` شامل APK نصب مستقیم و AAB برای Google Play است. خروجی فقط `arm64-v8a` دارد و فایل‌های WebView/پیش‌نمایش غیرضروری را بسته‌بندی نمی‌کند. `versionCode` در هر اجرای workflow افزایش می‌یابد و امضای ثابت امکان نصب به‌روزرسانی روی نسخهٔ Release قبلی را می‌دهد.
+
+کلید امضا را در GitHub Actions Secrets نگه دارید، نه در Git. نسخهٔ پشتیبان امن از keystore و رمز آن را حفظ کنید؛ از دست رفتن کلید مانع به‌روزرسانی نصب‌های فعلی می‌شود. APK debug امضای متفاوتی دارد؛ برای نصب اولین Release باید نسخهٔ debug قبلی را حذف کرد.
 
 ## تاریخچهٔ نسخه‌ها
 
