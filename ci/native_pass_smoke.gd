@@ -47,6 +47,9 @@ func _run() -> void:
 		setup_failures.append("National-team badges should use the ready-made flag emoji")
 	if not game._club_logo_asset_path("آرسنال").ends_with("arsenal.png"):
 		setup_failures.append("Selected club crests should load the supplied Arsenal PNG")
+	for iranian_club in ["پرسپولیس", "استقلال", "تراکتور", "سپاهان"]:
+		if game._club_logo_asset_path(iranian_club).is_empty():
+			setup_failures.append("Supplied Iranian club crests should be available for %s" % iranian_club)
 	if not game._national_logo_asset_path("ایران").ends_with("iran.png"):
 		setup_failures.append("Selected national teams should load the supplied Iran crest PNG")
 	if not game._national_logo_asset_path("کامرون").ends_with("cameroon.png"):

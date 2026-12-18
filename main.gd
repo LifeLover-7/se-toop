@@ -51,6 +51,7 @@ const CLUB_TEAMS := [
 	"بنفیکا", "پورتو", "اسپورتینگ", "گالاتاسرای", "فنرباغچه", "سلتیک", "النصر", "اینتر میامی"
 ]
 const CLUB_LOGO_ASSETS := {
+	"پرسپولیس": "persepolis.png", "استقلال": "esteghlal.png", "تراکتور": "tractor.png", "سپاهان": "sepahan.png",
 	"آرسنال": "arsenal.png", "چلسی": "chelsea.png", "لیورپول": "liverpool.png", "منچسترسیتی": "manchester-city.png", "منچستریونایتد": "manchester-united.png", "تاتنهام": "tottenham.png",
 	"بارسلونا": "barcelona.png", "رئال مادرید": "real-madrid.png", "اتلتیکو مادرید": "atletico-madrid.png",
 	"یوونتوس": "juventus.png", "اینترمیلان": "inter.png", "آث میلان": "milan.png", "ناپولی": "napoli.png", "آ اس رم": "roma.png",

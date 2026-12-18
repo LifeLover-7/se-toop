@@ -280,6 +280,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   #menu .primary-mode-grid,#menu .secondary-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,430px);margin-inline:auto;}
   #menu .primary-mode-grid>.mode-tile,#menu .secondary-mode-grid>.mode-tile{box-sizing:border-box;width:100%;height:83px;min-height:83px;max-width:none;margin:0!important;padding:8px 10px;align-self:stretch;justify-self:stretch;}
 
+  /* Keep the team-pick block centered within the right-to-left cup flex column. */
+  #page-cup>.cup-team-selection{box-sizing:border-box;width:min(100%,430px);max-width:100%;margin:0 auto!important;align-self:center;}
+  #cup-human-team-list,.cup-human-team-entry{box-sizing:border-box;width:100%;min-width:0;}
+  .team-select-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;}
+  .team-select-copy{flex:1 1 auto;min-width:0;}
+
 </style>
 </head>
 <body>
@@ -304,7 +310,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
       </button>
       <button id="open-cup" class="cup-cta" type="button"><span>🏆</span><strong>ورود به جام <small>(ملی یا باشگاهی)</small></strong><b>‹</b></button>
       <div class="secondary-mode-grid">
-        <button id="practice-game" class="mode-tile practice-tile" type="button"><span class="tile-icon">🎯</span><strong>تمرین مهارت</strong><small>پاس تا گل · مرحله‌ای</small></button>
+        <button id="practice-game" class="mode-tile practice-tile" type="button"><span class="tile-icon">🎯</span><strong>تمرین مهارت</strong></button>
         <button id="daily-challenge" class="mode-tile daily-tile" type="button">☀️ چالش روزانهٔ ثابت</button>
       </div>
     </div>
@@ -1114,6 +1120,7 @@ function teamIconMarkup(team,size=34){
   return teamCrestSvg(team,size);
 }
 const CLUB_LOGO_ASSETS={
+	"پرسپولیس": "persepolis.png", "استقلال": "esteghlal.png", "تراکتور": "tractor.png", "سپاهان": "sepahan.png",
 	"آرسنال": "arsenal.png", "چلسی": "chelsea.png", "لیورپول": "liverpool.png", "منچسترسیتی": "manchester-city.png", "منچستریونایتد": "manchester-united.png", "تاتنهام": "tottenham.png",
 	"بارسلونا": "barcelona.png", "رئال مادرید": "real-madrid.png", "اتلتیکو مادرید": "atletico-madrid.png",
 	"یوونتوس": "juventus.png", "اینترمیلان": "inter.png", "آث میلان": "milan.png", "ناپولی": "napoli.png", "آ اس رم": "roma.png",
