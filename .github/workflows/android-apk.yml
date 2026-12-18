@@ -175,7 +175,7 @@ jobs:
               if section_name == "[preset.2.options]":
                   section = section.replace(
                       "gradle_build/use_gradle_build=true",
-                      "gradle_build/use_gradle_build=true\\n"
+                      "gradle_build/use_gradle_build=true\n"
                       f'gradle_build/android_source_template="{custom_sources}"',
                       1,
                   )
@@ -190,7 +190,7 @@ jobs:
           from pathlib import Path
           source_zip = Path(".cache/android-templates/android_source.zip").resolve()
           identifier = f"{source_zip} [{md5(source_zip.read_bytes()).hexdigest()}]"
-          Path("android/.build_version").write_text(identifier + "\\n", encoding="utf-8")
+          Path("android/.build_version").write_text(identifier + "\n", encoding="utf-8")
           PY
           cat android/.build_version
 
