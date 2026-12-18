@@ -161,6 +161,7 @@ jobs:
           presets = Path("export_presets.cfg")
           text = presets.read_text(encoding="utf-8")
           custom_apk = str(Path(".cache/android-templates/android_release.apk").resolve())
+          custom_sources = str(Path(".cache/android-templates/android_source.zip").resolve())
           for section_name in ("[preset.1.options]", "[preset.2.options]"):
               section_start = text.index(section_name)
               next_section = text.find("\n[preset.", section_start + len(section_name))
@@ -171,12 +172,27 @@ jobs:
                   f'custom_template/release="{custom_apk}"',
                   1,
               )
+              if section_name == "[preset.2.options]":
+                  section = section.replace(
+                      "gradle_build/use_gradle_build=true",
+                      "gradle_build/use_gradle_build=true\\n"
+                      f'gradle_build/android_source_template="{custom_sources}"',
+                      1,
+                  )
               text = text[:section_start] + section + text[next_section:]
           presets.write_text(text, encoding="utf-8")
           PY
           mkdir -p android/build
           unzip -q .cache/android-templates/android_source.zip -d android/build
           test -f android/build/build.gradle
+          python3 - <<'PY'
+          from hashlib import md5
+          from pathlib import Path
+          source_zip = Path(".cache/android-templates/android_source.zip").resolve()
+          identifier = f"{source_zip} [{md5(source_zip.read_bytes()).hexdigest()}]"
+          Path("android/.build_version").write_text(identifier + "\\n", encoding="utf-8")
+          PY
+          cat android/.build_version
 
       - name: Export signed, arm64 release APK
         if: steps.signing.outputs.configured == 'true'
