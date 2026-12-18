@@ -112,7 +112,7 @@ jobs:
           keytool -list -storetype PKCS12 -keystore "$key_path" \
             -alias se-toop-release -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
 
-      - name: Export signed, arm64 release APK and Google Play AAB
+      - name: Export signed, arm64 release APK
         if: steps.signing.outputs.configured == 'true'
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -120,26 +120,46 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/se-toop-release.p12"
           export GODOT_ANDROID_KEYSTORE_RELEASE_USER="se-toop-release"
           export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
-          godot --headless --verbose --path . --export-release \
+          timeout 600s godot --headless --verbose --path . --export-release \
             "Android Release APK" artifacts/SeToop-Android-release-arm64.apk
           test -s artifacts/SeToop-Android-release-arm64.apk
           sdk_path="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           "$sdk_path/build-tools/36.0.0/apksigner" verify \
             artifacts/SeToop-Android-release-arm64.apk
-          godot --headless --path . --install-android-build-template
-          godot --headless --verbose --path . --export-release \
-            "Android Release AAB" artifacts/SeToop-Android-release.aab
-          test -s artifacts/SeToop-Android-release.aab
-          jarsigner -verify artifacts/SeToop-Android-release.aab >/dev/null
-          ls -lh artifacts/SeToop-Android-release-arm64.apk artifacts/SeToop-Android-release.aab
+          ls -lh artifacts/SeToop-Android-release-arm64.apk
 
-      - name: Upload signed Android release APK and AAB
+      - name: Upload signed Android release APK
         if: steps.signing.outputs.configured == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: SeToop-Android-release
-          path: |
-            artifacts/SeToop-Android-release-arm64.apk
-            artifacts/SeToop-Android-release.aab
+          name: SeToop-Android-release-APK
+          path: artifacts/SeToop-Android-release-arm64.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Install Godot Android Gradle build template
+        if: steps.signing.outputs.configured == 'true'
+        run: timeout 300s godot --headless --path . --install-android-build-template
+
+      - name: Export Google Play AAB
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/se-toop-release.p12"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="se-toop-release"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          timeout 1800s godot --headless --verbose --path . --export-release \
+            "Android Release AAB" artifacts/SeToop-Android-release.aab
+          test -s artifacts/SeToop-Android-release.aab
+          jarsigner -verify artifacts/SeToop-Android-release.aab >/dev/null
+          ls -lh artifacts/SeToop-Android-release.aab
+
+      - name: Upload Google Play AAB
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeToop-Android-release-AAB
+          path: artifacts/SeToop-Android-release.aab
           if-no-files-found: error
           retention-days: 90
