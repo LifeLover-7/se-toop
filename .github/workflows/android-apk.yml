@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android-release:
     name: Build optimized native Android APK and AAB
@@ -118,7 +122,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/android-templates
-          key: godot-4.7.2-arm64-2d-size-v1
+          key: godot-4.7.2-arm64-2d-size-v2
 
       - name: Check out matching Godot source
         if: steps.signing.outputs.configured == 'true' && steps.template-cache.outputs.cache-hit != 'true'
@@ -143,8 +147,7 @@ jobs:
           test -d "$ANDROID_NDK_ROOT"
           cd godot-source
           scons -j2 platform=android target=template_release arch=arm64 \
-            generate_android_binaries=yes disable_3d=yes \
-            disable_advanced_gui=yes optimize=size_extra
+            generate_android_binaries=yes disable_3d=yes optimize=size_extra
           test -s bin/android_release.apk
           test -s bin/android_source.zip
           mkdir -p ../.cache/android-templates
