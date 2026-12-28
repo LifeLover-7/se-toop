@@ -116,85 +116,18 @@ jobs:
           keytool -list -storetype PKCS12 -keystore "$key_path" \
             -alias se-toop-release -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
 
-      - name: Cache size-optimized Android engine templates
-        if: steps.signing.outputs.configured == 'true'
-        id: template-cache
-        uses: actions/cache@v4
-        with:
-          path: .cache/android-templates
-          key: godot-4.7.2-arm64-2d-size-v2
-
-      - name: Check out matching Godot source
-        if: steps.signing.outputs.configured == 'true' && steps.template-cache.outputs.cache-hit != 'true'
-        uses: actions/checkout@v5
-        with:
-          repository: godotengine/godot
-          ref: 4.7.2-stable
-          path: godot-source
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Compile a 2D-only size-optimized Android template
-        if: steps.signing.outputs.configured == 'true' && steps.template-cache.outputs.cache-hit != 'true'
-        run: |
-          python3 -m venv "$RUNNER_TEMP/scons-env"
-          "$RUNNER_TEMP/scons-env/bin/pip" install --disable-pip-version-check scons
-          export PATH="$RUNNER_TEMP/scons-env/bin:$PATH"
-          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          export ANDROID_HOME="$ANDROID_SDK_ROOT"
-          export ANDROID_NDK_ROOT="$ANDROID_SDK_ROOT/ndk/29.0.14206865"
-          export ANDROID_NDK_HOME="$ANDROID_NDK_ROOT"
-          test -d "$ANDROID_NDK_ROOT"
-          cd godot-source
-          scons -j2 platform=android target=template_release arch=arm64 \
-            generate_android_binaries=yes disable_3d=yes optimize=size_extra
-          test -s bin/android_release.apk
-          test -s bin/android_source.zip
-          mkdir -p ../.cache/android-templates
-          cp bin/android_release.apk ../.cache/android-templates/
-          cp bin/android_source.zip ../.cache/android-templates/
-
-      - name: Configure custom template paths
+      - name: Install official Godot Android Gradle template
         if: steps.signing.outputs.configured == 'true'
         run: |
-          test -s .cache/android-templates/android_release.apk
-          test -s .cache/android-templates/android_source.zip
-          python3 - <<'PY'
-          from pathlib import Path
-          presets = Path("export_presets.cfg")
-          text = presets.read_text(encoding="utf-8")
-          custom_apk = str(Path(".cache/android-templates/android_release.apk").resolve())
-          custom_sources = str(Path(".cache/android-templates/android_source.zip").resolve())
-          for section_name in ("[preset.1.options]", "[preset.2.options]"):
-              section_start = text.index(section_name)
-              next_section = text.find("\n[preset.", section_start + len(section_name))
-              if next_section == -1:
-                  next_section = len(text)
-              section = text[section_start:next_section].replace(
-                  'custom_template/release=""',
-                  f'custom_template/release="{custom_apk}"',
-                  1,
-              )
-              if section_name == "[preset.2.options]":
-                  section = section.replace(
-                      "gradle_build/use_gradle_build=true",
-                      "gradle_build/use_gradle_build=true\n"
-                      f'gradle_build/android_source_template="{custom_sources}"',
-                      1,
-                  )
-              text = text[:section_start] + section + text[next_section:]
-          presets.write_text(text, encoding="utf-8")
-          PY
+          templates_root="$HOME/.local/share/godot/export_templates"
+          source_zip=$(find "$templates_root" -path '*/4.7.2.stable/android_source.zip' -print -quit)
+          test -n "$source_zip"
+          test -s "$source_zip"
           mkdir -p android/build
-          unzip -q .cache/android-templates/android_source.zip -d android/build
+          unzip -oq "$source_zip" -d android/build
           test -f android/build/build.gradle
-          python3 - <<'PY'
-          from hashlib import md5
-          from pathlib import Path
-          source_zip = Path(".cache/android-templates/android_source.zip").resolve()
-          identifier = f"{source_zip} [{md5(source_zip.read_bytes()).hexdigest()}]"
-          Path("android/.build_version").write_text(identifier + "\n", encoding="utf-8")
-          PY
+          printf '%s\n' '4.7.2.stable' > android/.build_version
+          echo "Installed Android source template: $source_zip"
           cat android/.build_version
 
       - name: Export signed, arm64 release APK
