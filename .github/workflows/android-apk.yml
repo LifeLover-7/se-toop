@@ -1,0 +1,202 @@
+name: Android Release Builds
+
+on:
+  push:
+    branches:
+      - arena/715dea8b-se-toop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-release:
+    name: Build optimized native Android APK and AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;29.0.14206865'
+
+      - name: Set up Godot 4.7.2 and Android export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+
+      - name: Configure Godot Android export paths
+        run: |
+          sdk_path="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$sdk_path"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Import Godot resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Run native scene boot smoke test
+        run: |
+          set +e
+          timeout 60s godot --headless --path . --script ci/native_boot_smoke.gd 2>&1 | tee /tmp/godot-smoke.log
+          result=${PIPESTATUS[0]}
+          set -e
+          if [ "$result" -ne 0 ]; then
+            encoded_log=$(gzip -c /tmp/godot-smoke.log | base64 -w0)
+            for ((offset=0; offset<${#encoded_log}; offset+=1800)); do
+              part=${encoded_log:offset:1800}
+              echo "::error::GODOT_SMOKE_LOG_PART_$((offset/1800))=$part"
+            done
+            exit "$result"
+          fi
+
+      - name: Upload native smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Native-smoke-log
+          path: /tmp/godot-smoke.log
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: Check release signing secrets
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -n "$ANDROID_KEYSTORE_BASE64" && -n "$ANDROID_KEYSTORE_PASSWORD" ]]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No release was exported. Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD as repository Actions secrets, then run this workflow again."
+            {
+              echo "## Android Release"
+              echo "Release export skipped: configure the two repository Actions secrets, then re-run this workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Prepare export presets and monotonic version
+        if: steps.signing.outputs.configured == 'true'
+        run: |
+          mkdir -p artifacts
+          cp ci/export_presets.android.cfg export_presets.cfg
+          release_code=$((1000 + GITHUB_RUN_NUMBER))
+          sed -i "s/^version\/code=3$/version\/code=$release_code/" export_presets.cfg
+          sed -i "s/^version\/name=\"1.2.0\"$/version\/name=\"1.2.$GITHUB_RUN_NUMBER\"/" export_presets.cfg
+
+      - name: Decode and validate persistent release key
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          key_path="$RUNNER_TEMP/se-toop-release.p12"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$key_path"
+          chmod 600 "$key_path"
+          keytool -list -storetype PKCS12 -keystore "$key_path" \
+            -alias se-toop-release -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
+
+      - name: Install official Godot Android Gradle template
+        if: steps.signing.outputs.configured == 'true'
+        run: |
+          templates_root="$HOME/.local/share/godot/export_templates"
+          source_zip=$(find "$templates_root" -path '*/4.7.2.stable/android_source.zip' -print -quit)
+          test -n "$source_zip"
+          test -s "$source_zip"
+          mkdir -p android/build
+          unzip -oq "$source_zip" -d android/build
+          test -f android/build/build.gradle
+          printf '%s\n' '4.7.2.stable' > android/.build_version
+          echo "Installed Android source template: $source_zip"
+          cat android/.build_version
+
+      - name: Export signed, arm64 release APK
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/se-toop-release.p12"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="se-toop-release"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          timeout 600s godot --headless --verbose --path . --export-release \
+            "Android Release APK" artifacts/SeToop-Android-release-arm64.apk
+          test -s artifacts/SeToop-Android-release-arm64.apk
+          sdk_path="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          "$sdk_path/build-tools/36.0.0/apksigner" verify \
+            artifacts/SeToop-Android-release-arm64.apk
+          ls -lh artifacts/SeToop-Android-release-arm64.apk
+
+      - name: Upload signed Android release APK
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeToop-Android-release-APK
+          path: artifacts/SeToop-Android-release-arm64.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Export Google Play AAB
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/se-toop-release.p12"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="se-toop-release"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          set +e
+          timeout 1800s godot --headless --verbose --path . --export-release \
+            "Android Release AAB" artifacts/SeToop-Android-release.aab 2>&1 | tee /tmp/aab-export.log
+          result=${PIPESTATUS[0]}
+          set -e
+          if [ "$result" -ne 0 ]; then
+            {
+              echo '### AAB export failure details'
+              echo '```text'
+              tail -n 100 /tmp/aab-export.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            details=$(tail -n 100 /tmp/aab-export.log | tr '\n' ' ' | cut -c1-6000)
+            echo "::error title=AAB export failed::$details"
+            exit "$result"
+          fi
+          test -s artifacts/SeToop-Android-release.aab
+          jarsigner -verify artifacts/SeToop-Android-release.aab >/dev/null
+          ls -lh artifacts/SeToop-Android-release.aab
+
+      - name: Upload Google Play AAB
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeToop-Android-release-AAB
+          path: artifacts/SeToop-Android-release.aab
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload AAB export diagnostics
+        if: always() && steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeToop-AAB-export-diagnostics
+          path: /tmp/aab-export.log
+          if-no-files-found: ignore
+          retention-days: 7
