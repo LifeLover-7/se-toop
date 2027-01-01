@@ -13,13 +13,13 @@ func _run() -> void:
 	await process_frame
 	print("Smoke checkpoint: scene booted")
 	var setup_failures: Array[String] = []
-	if game.menu_tab_buttons.size() != 4:
-		setup_failures.append("Pre-release settings and offline progress tabs are missing")
+	if game.menu_tab_buttons.size() != 3:
+		setup_failures.append("The native menu should match the HTML game's play, arena, and progress tabs")
 	if game.daily_challenge_button == null or game.quick_game_button == null \
 			or game.practice_button == null:
 		setup_failures.append("Daily challenge or quick play control is missing")
-	if game.pause_overlay == null or game.theme_cycle_button == null:
-		setup_failures.append("Pause overlay or unlockable visual theme control is missing")
+	if game.pause_overlay == null or game.ball_style_button == null:
+		setup_failures.append("Pause overlay or HTML ball-style selector is missing")
 	var bracket_test_log: Array[String] = ["Round 1 · Team A vs Team B"]
 	game.tournament_log = bracket_test_log
 	game._refresh_tournament_bracket()
@@ -126,16 +126,17 @@ func _run() -> void:
 		failures.append("Resume did not restore the active turn")
 	game.stats["goals"] = 5
 	game.theme_index = 0
-	game._cycle_visual_theme()
+	game._refresh_progress_ui()
 	if game.theme_index != 1:
 		failures.append("Five-goal milestone did not unlock the ocean theme")
 	game.stats["goals"] = 0
 	game.theme_index = 0
+	game._refresh_progress_ui()
 	if game._minimum_configured_moves() != 2:
 		failures.append("Normal-mode minimum move count is not two")
 	game.professional_mode = true
-	if game._minimum_configured_moves() != 2:
-		failures.append("Professional-mode minimum move count is not two")
+	if game._minimum_configured_moves() != 3:
+		failures.append("Professional-mode minimum move count should match the table-specific goal threshold")
 	game.professional_mode = false
 	game.selected_surface = 4
 	if game._professional_move_cap() != 2:
